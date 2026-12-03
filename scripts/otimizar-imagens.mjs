@@ -6,9 +6,9 @@ import { mkdir } from 'node:fs/promises'
 await mkdir('public/telas', { recursive: true })
 
 // Telas de computador: a seção Sobre e os cartões de produto
-const DESK = ['gtrestaurante-desk-1', 'gtrestaurante-desk-3', 'mordomo-desk-1', 'mordomo-desk-2', 'plantemo-site-desk-1', 'plantemo-site-desk-5', 'ctma-site-desk-2', 'ctma-site-desk-3']
+const DESK = ['gtrestaurante-desk-1', 'gtrestaurante-desk-3', 'mordomo-desk-1', 'mordomo-desk-2', 'plantemo-site-desk-1', 'plantemo-site-desk-5', 'ctma-site-desk-2', 'ctma-site-desk-3', 'pgdistribuicao-desk-1', 'pgdistribuicao-desk-2']
 // Telas de celular: a moldura de celular nos cartões de produto
-const CEL = ['gtrestaurante-cel-1', 'mordomo-cel-1', 'plantemo-site-cel-1', 'ctma-site-cel-1']
+const CEL = ['gtrestaurante-cel-1', 'mordomo-cel-1', 'plantemo-site-cel-1', 'ctma-site-cel-1', 'pgdistribuicao-cel-1']
 
 // Captura que nao esta na pasta e pulada, e nao derruba o resto. Quase nunca
 // se recaptura o site inteiro: o normal e refazer as telas de um produto so, e

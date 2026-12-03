@@ -240,6 +240,7 @@ const PRODUTOS_RODAPE = [
     privacidade: 'https://mordomotec.com.br/politica-de-privacidade',
   },
   { nome: 'Plantemo', site: '/plantemo', termos: '/plantemo/termos', privacidade: '/plantemo/privacidade' },
+  { nome: 'PG Distribuição', site: '/pgdistribuicao', termos: '/pgdistribuicao/termos', privacidade: '/pgdistribuicao/privacidade' },
 ]
 
 export function Rodape() {
