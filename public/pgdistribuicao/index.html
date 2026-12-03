@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="canonical" href="https://pectecs.com.br/pgdistribuicao" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PG Distribuição · botijão, sêmen e rebanho no celular</title>
+    <meta
+      name="description"
+      content="App para o produtor: mede o botijão em cm, avisa antes de faltar nitrogênio, mostra o sêmen de cada caneca e pede recarga, sêmen e materiais. Grátis para começar."
+    />
+    <meta property="og:title" content="PG Distribuição · botijão, sêmen e rebanho no celular" />
+    <meta
+      property="og:description"
+      content="Botijão seguro, sêmen organizado e rebanho em dia. Grátis para começar."
+    />
+    <meta name="theme-color" content="#0B2A3C" />
+    <link rel="icon" href="/pgdistribuicao/img/favicon.png" />
+    <link rel="stylesheet" href="/pgdistribuicao/fontes/fontes.css" />
+    <style>
+      :root {
+        --laranja: #ff5000;
+        --laranja-escuro: #c73e00;
+        --marinho: #0b2a3c;
+        --marinho-suave: #1c4258;
+        --verde: #1fa855;
+        --fundo: #f4f6f7;
+        --cartao: #ffffff;
+        --texto: #0b2a3c;
+        --suave: #5a6b76;
+        --borda: #dce2e6;
+        --creme: #fff1e8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--fundo);
+        color: var(--texto);
+        font: 400 17px/1.55 Inter, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Archivo, Inter, sans-serif;
+        line-height: 1.12;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      a {
+        color: inherit;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      .miolo {
+        width: min(1120px, 100% - 32px);
+        margin-inline: auto;
+      }
+      .botao {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px 22px;
+        border-radius: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 2px solid transparent;
+        transition: transform 0.15s, background 0.15s;
+      }
+      .botao:hover {
+        transform: translateY(-1px);
+      }
+      .botao.laranja {
+        background: var(--laranja);
+        color: #fff;
+      }
+      .botao.laranja:hover {
+        background: var(--laranja-escuro);
+      }
+      .botao.contorno {
+        border-color: currentColor;
+      }
+      .rotulo {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--laranja);
+        margin-bottom: 12px;
+      }
+
+      /* topo */
+      header {
+        background: var(--marinho);
+        color: #fff;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      header .miolo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: 68px;
+      }
+      .marca {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: #fff;
+        font: 800 22px Archivo, sans-serif;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .marca b {
+        color: var(--laranja);
+        font-weight: 800;
+      }
+      .marca img {
+        height: 40px;
+        width: 40px;
+        border-radius: 10px;
+      }
+      header nav {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      header nav a {
+        text-decoration: none;
+        opacity: 0.85;
+      }
+      header nav a:hover {
+        opacity: 1;
+      }
+      header nav .botao {
+        opacity: 1;
+        padding: 10px 18px;
+      }
+      @media (max-width: 760px) {
+        header nav a:not(.botao) {
+          display: none;
+        }
+        .marca {
+          font-size: 19px;
+        }
+        .marca img {
+          height: 34px;
+          width: 34px;
+        }
+        header nav .botao {
+          padding: 9px 14px;
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 340px) {
+        .marca span {
+          display: none;
+        }
+      }
+
+      /* abertura */
+      .abertura {
+        background: var(--marinho);
+        color: #fff;
+        overflow: hidden;
+        position: relative;
+      }
+      .abertura::after {
+        content: '';
+        position: absolute;
+        width: 680px;
+        height: 680px;
+        right: -180px;
+        top: -120px;
+        background: radial-gradient(circle, rgba(255, 80, 0, 0.28), transparent 65%);
+        pointer-events: none;
+      }
+      .abertura .miolo {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 40px;
+        align-items: center;
+        padding: 72px 0 0;
+        position: relative;
+        z-index: 1;
+      }
+      .abertura h1 {
+        font-size: clamp(36px, 5.4vw, 60px);
+        font-weight: 800;
+      }
+      .abertura h1 em {
+        font-style: normal;
+        color: var(--laranja);
+      }
+      .abertura p.lead {
+        font-size: 19px;
+        color: #c9d6de;
+        max-width: 540px;
+        margin: 20px 0 30px;
+      }
+      .acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .abertura .nota {
+        margin-top: 18px;
+        font-size: 14px;
+        color: #93a9b6;
+      }
+      .abertura .foto {
+        align-self: end;
+        display: flex;
+        justify-content: center;
+      }
+      @media (max-width: 860px) {
+        .abertura .miolo {
+          grid-template-columns: 1fr;
+          padding-top: 48px;
+        }
+      }
+
+      /* celular */
+      .celular {
+        width: 300px;
+        max-width: 100%;
+        border-radius: 42px 42px 0 0;
+        padding: 12px 12px 0;
+        background: #08202e;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #24485e;
+      }
+      .celular img {
+        border-radius: 32px 32px 0 0;
+        width: 100%;
+        height: 470px;
+        object-fit: cover;
+        object-position: top;
+      }
+
+      /* faixa de três */
+      .tres {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: -1px;
+        padding: 56px 0;
+      }
+      .tres article {
+        background: var(--cartao);
+        border-radius: 20px;
+        padding: 26px;
+        border: 1px solid var(--borda);
+      }
+      .tres .icone {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--creme);
+        color: var(--laranja);
+        display: grid;
+        place-items: center;
+        margin-bottom: 16px;
+      }
+      .tres h3 {
+        font-size: 21px;
+        margin-bottom: 8px;
+      }
+      .tres p {
+        margin: 0;
+        color: var(--suave);
+      }
+      @media (max-width: 860px) {
+        .tres {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      section.bloco {
+        padding: 72px 0;
+      }
+      .titulo-bloco {
+        max-width: 720px;
+        margin-bottom: 40px;
+      }
+      .titulo-bloco h2 {
+        font-size: clamp(30px, 4vw, 42px);
+        font-weight: 800;
+      }
+      .titulo-bloco p {
+        color: var(--suave);
+        font-size: 18px;
+        margin: 14px 0 0;
+      }
+
+      /* recursos */
+      .recurso {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 56px;
+        align-items: center;
+        margin-bottom: 72px;
+      }
+      .recurso:last-child {
+        margin-bottom: 0;
+      }
+      .recurso.inverso .texto {
+        order: 2;
+      }
+      .recurso h3 {
+        font-size: clamp(26px, 3vw, 34px);
+        font-weight: 800;
+        margin-bottom: 14px;
+      }
+      .recurso p {
+        color: var(--suave);
+        margin: 0 0 18px;
+      }
+      .lista {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 10px;
+      }
+      .lista li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .lista li::before {
+        content: '';
+        flex: none;
+        width: 20px;
+        height: 20px;
+        margin-top: 3px;
+        border-radius: 50%;
+        background: var(--verde)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+          center/13px no-repeat;
+      }
+      .moldura {
+        background: var(--cartao);
+        border-radius: 28px;
+        padding: 28px;
+        border: 1px solid var(--borda);
+        display: flex;
+        justify-content: center;
+      }
+      .moldura img {
+        border-radius: 18px;
+        box-shadow: 0 14px 40px rgba(11, 42, 60, 0.14);
+        max-height: 520px;
+        width: min(100%, 440px);
+        height: auto;
+      }
+      .moldura.foto-cheia {
+        padding: 0;
+        overflow: hidden;
+      }
+      .moldura.foto-cheia img {
+        border-radius: 0;
+        box-shadow: none;
+        width: 100%;
+        max-height: 420px;
+        object-fit: cover;
+      }
+      @media (max-width: 860px) {
+        .recurso {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+        .recurso.inverso .texto {
+          order: 0;
+        }
+      }
+
+      /* passos */
+      .passos {
+        background: var(--marinho);
+        color: #fff;
+      }
+      .passos .titulo-bloco p {
+        color: #c9d6de;
+      }
+      .passos ol {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        counter-reset: passo;
+      }
+      .passos li {
+        background: var(--marinho-suave);
+        border-radius: 20px;
+        padding: 26px;
+        counter-increment: passo;
+      }
+      .passos li::before {
+        content: counter(passo);
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--laranja);
+        font: 800 19px Archivo, sans-serif;
+        margin-bottom: 16px;
+      }
+      .passos li strong {
+        display: block;
+        font-size: 19px;
+        margin-bottom: 6px;
+      }
+      .passos li span {
+        color: #c9d6de;
+      }
+      @media (max-width: 860px) {
+        .passos ol {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* planos */
+      .periodo {
+        display: inline-flex;
+        background: var(--cartao);
+        border: 1px solid var(--borda);
+        border-radius: 999px;
+        padding: 4px;
+        margin-bottom: 28px;
+      }
+      .periodo button {
+        border: 0;
+        background: transparent;
+        font: 600 15px Inter, sans-serif;
+        color: var(--suave);
+        padding: 10px 18px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .periodo button[aria-pressed='true'] {
+        background: var(--marinho);
+        color: #fff;
+      }
+      .planos {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        align-items: stretch;
+      }
+      .plano {
+        background: var(--cartao);
+        border: 1px solid var(--borda);
+        border-radius: 22px;
+        padding: 26px 22px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .plano.destaque {
+        border: 2px solid var(--laranja);
+        box-shadow: 0 18px 50px rgba(255, 80, 0, 0.14);
+      }
+      .plano .selo {
+        position: absolute;
+        top: -13px;
+        right: 18px;
+        background: var(--laranja);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 5px 12px;
+        border-radius: 999px;
+      }
+      .plano h3 {
+        font-size: 22px;
+      }
+      .plano .resumo {
+        color: var(--suave);
+        font-size: 15px;
+        margin: 2px 0 16px;
+      }
+      .plano .preco {
+        font: 800 34px Archivo, sans-serif;
+        letter-spacing: -0.02em;
+      }
+      .plano .preco small {
+        font: 400 15px Inter, sans-serif;
+        color: var(--suave);
+        letter-spacing: 0;
+      }
+      .plano .lista {
+        margin: 20px 0;
+        font-size: 15px;
+        gap: 9px;
+      }
+      .plano .lista li.mais::before {
+        background: var(--creme);
+        content: '+';
+        color: var(--laranja);
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+      }
+      .plano .breve {
+        font-size: 14px;
+        color: var(--suave);
+        margin: 0 0 20px;
+      }
+      .plano .breve b {
+        color: var(--texto);
+      }
+      .plano .botao {
+        margin-top: auto;
+        width: 100%;
+        padding: 14px 10px;
+        text-align: center;
+      }
+      .plano .botao.claro {
+        background: var(--creme);
+        color: var(--laranja-escuro);
+      }
+      .plano .botao.escuro {
+        background: var(--marinho);
+        color: #fff;
+      }
+      .rodape-planos {
+        color: var(--suave);
+        font-size: 15px;
+        margin-top: 22px;
+      }
+      @media (max-width: 1040px) {
+        .planos {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 620px) {
+        .planos {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* veterinário */
+      .vet {
+        background: var(--creme);
+        border-radius: 28px;
+        padding: 44px;
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 32px;
+        align-items: center;
+      }
+      .vet h2 {
+        font-size: clamp(28px, 3.6vw, 38px);
+        font-weight: 800;
+      }
+      .vet p {
+        color: var(--suave);
+        margin: 12px 0 0;
+      }
+      @media (max-width: 860px) {
+        .vet {
+          grid-template-columns: 1fr;
+          padding: 28px;
+        }
+      }
+
+      /* perguntas */
+      .perguntas {
+        max-width: 820px;
+      }
+      details {
+        background: var(--cartao);
+        border: 1px solid var(--borda);
+        border-radius: 16px;
+        padding: 18px 22px;
+        margin-bottom: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 18px;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::after {
+        content: '+';
+        color: var(--laranja);
+        font: 800 22px Archivo, sans-serif;
+        line-height: 1;
+      }
+      details[open] summary::after {
+        content: '–';
+      }
+      details p {
+        color: var(--suave);
+        margin: 12px 0 0;
+      }
+
+      /* baixar */
+      .baixar {
+        background: var(--marinho);
+        color: #fff;
+        text-align: center;
+      }
+      .baixar h2 {
+        font-size: clamp(30px, 4.4vw, 46px);
+        font-weight: 800;
+      }
+      .baixar p {
+        color: #c9d6de;
+        font-size: 18px;
+        margin: 14px auto 30px;
+        max-width: 560px;
+      }
+      .lojas {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .loja {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #000;
+        color: #fff;
+        border: 1px solid #3c5b6d;
+        border-radius: 14px;
+        padding: 10px 20px;
+        min-width: 210px;
+        text-align: left;
+      }
+      .loja small {
+        display: block;
+        font-size: 12px;
+        color: #b9c6ce;
+      }
+      .loja b {
+        font-size: 18px;
+      }
+
+      footer {
+        background: #071c28;
+        color: #93a9b6;
+        font-size: 14px;
+        padding: 32px 0;
+      }
+      footer .miolo {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+      }
+      footer .marca {
+        font-size: 18px;
+      }
+      footer .marca img {
+        height: 32px;
+        width: 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="miolo">
+        <a class="marca" href="/pgdistribuicao" aria-label="PG Distribuição, início"
+          ><img src="/pgdistribuicao/img/icone.png" alt="" /><span>PG <b>Distribuição</b></span></a
+        >
+        <nav>
+          <a href="#recursos">Recursos</a>
+          <a href="#planos">Planos</a>
+          <a href="#veterinario">Veterinário</a>
+          <a href="#perguntas">Dúvidas</a>
+          <a class="botao laranja" href="#baixar">Baixar o app</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="abertura">
+        <div class="miolo">
+          <div>
+            <span class="rotulo">App para o produtor</span>
+            <h1>O botijão, o sêmen e o rebanho da sua fazenda <em>na palma da mão.</em></h1>
+            <p class="lead">
+              Meça o botijão com a régua e o app avisa antes de faltar nitrogênio. Veja quantas doses tem em cada
+              caneca, peça recarga, sêmen e materiais, e acompanhe a rota de entrega.
+            </p>
+            <div class="acoes">
+              <a class="botao laranja" href="#baixar">Começar grátis</a>
+              <a class="botao contorno" href="#planos">Ver os planos</a>
+            </div>
+            <p class="nota">Grátis para começar. Sem cartão de crédito.</p>
+          </div>
+          <div class="foto">
+            <div class="celular">
+              <img src="/pgdistribuicao/img/tela-fazenda.jpg" alt="Tela Minha fazenda do app, com os botijões, as doses e os atalhos" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="miolo tres">
+        <article>
+          <div class="icone">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h3>Botijão seguro</h3>
+          <p>Medição em cm, alerta quando chega a hora de abastecer e pedido de recarga direto pelo app.</p>
+        </article>
+        <article>
+          <div class="icone">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7.5 15h9"/></svg>
+          </div>
+          <h3>Sêmen organizado</h3>
+          <p>As doses de cada caneca, por touro e por raça, com aviso quando um touro está acabando.</p>
+        </article>
+        <article>
+          <div class="icone">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15l2.5 2.5L16 13"/></svg>
+          </div>
+          <h3>Rebanho em dia</h3>
+          <p>Vacas inseminadas, diagnóstico, taxa de prenhez e agenda de IATF, com o seu veterinário junto.</p>
+        </article>
+      </div>
+
+      <section class="bloco" id="recursos" style="padding-top: 24px">
+        <div class="miolo">
+          <div class="titulo-bloco">
+            <span class="rotulo">Recursos</span>
+            <h2>Feito para o dia a dia da fazenda</h2>
+            <p>Tudo o que o produtor precisa para não perder dose, não deixar o botijão secar e saber o que pedir.</p>
+          </div>
+
+          <div class="recurso">
+            <div class="texto">
+              <h3>O botijão sob controle</h3>
+              <p>Coloque a medida da régua e o app mostra na hora se está seguro, se é hora de abastecer ou se já não é seguro.</p>
+              <ul class="lista">
+                <li>Medição em centímetros, com a faixa de segurança de cada botijão</li>
+                <li>Alerta quando o nitrogênio está baixando</li>
+                <li>Pedido de recarga e acompanhamento da rota de entrega</li>
+                <li>Histórico das medições</li>
+              </ul>
+            </div>
+            <div class="moldura">
+              <img src="/pgdistribuicao/img/tela-botijao.jpg" alt="Tela do botijão com 11 cm de nitrogênio e o aviso Abastecer" />
+            </div>
+          </div>
+
+          <div class="recurso inverso">
+            <div class="texto">
+              <h3>Sêmen e materiais sem surpresa</h3>
+              <p>Saiba quantas doses tem em cada caneca e quais materiais estão acabando antes de começar a inseminar.</p>
+              <ul class="lista">
+                <li>Doses por caneca, por touro e por raça</li>
+                <li>Materiais da fazenda com aviso de mínimo e reposição</li>
+                <li>Planejamento da estação de monta: quantas doses vão ser precisas</li>
+                <li>Pedido de sêmen e materiais pelo app</li>
+              </ul>
+            </div>
+            <div class="moldura foto-cheia">
+              <img src="/pgdistribuicao/img/botijao-2.jpg" alt="Botijões de sêmen" />
+            </div>
+          </div>
+
+          <div class="recurso">
+            <div class="texto">
+              <h3>Catálogo de touros com a ficha completa</h3>
+              <p>Corte e leite, com foto e com os dados da ficha técnica de cada touro, para escolher com calma.</p>
+              <ul class="lista">
+                <li>Busca por nome, código, registro ou raça</li>
+                <li>Favoritos e touros em promoção</li>
+                <li>Pedido de orçamento direto do touro escolhido</li>
+              </ul>
+            </div>
+            <div class="moldura" style="background: var(--marinho); border: 0; flex-direction: column; gap: 18px; color: #fff">
+              <div style="font: 800 64px Archivo, sans-serif; color: var(--laranja); line-height: 1">520</div>
+              <div style="font-size: 20px; font-weight: 600">touros no catálogo, em 24 raças</div>
+              <div style="color: #93a9b6; font-size: 14px">Número do catálogo atual no app (dezembro de 2026).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bloco passos">
+        <div class="miolo">
+          <div class="titulo-bloco">
+            <span class="rotulo">Como funciona</span>
+            <h2>Em poucos minutos o app já está trabalhando</h2>
+            <p>Sem instalar nada no computador. É só o celular.</p>
+          </div>
+          <ol>
+            <li><strong>Baixe e crie a conta</strong><span>Pela Google Play ou App Store, com o seu e-mail.</span></li>
+            <li><strong>Cadastre o botijão</strong><span>Escolha o modelo, coloque a medida da régua e anote as doses de cada caneca.</span></li>
+            <li><strong>Deixe o app avisar</strong><span>Ele avisa na hora de abastecer e de repor, e você pede tudo em poucos toques.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="bloco" id="planos">
+        <div class="miolo">
+          <div class="titulo-bloco">
+            <span class="rotulo">Planos</span>
+            <h2>Grátis para começar. Assine para controlar tudo.</h2>
+            <p>Mude ou cancele quando quiser, direto pela loja do seu celular.</p>
+          </div>
+          <div class="periodo" role="group" aria-label="Período">
+            <button type="button" aria-pressed="true" data-periodo="mensal">Mensal</button>
+            <button type="button" aria-pressed="false" data-periodo="anual">Anual · 2 meses grátis</button>
+          </div>
+          <div class="planos" id="lista-planos"></div>
+          <p class="rodape-planos">
+            Catálogo de touros e pedidos são sempre gratuitos. A assinatura é cobrada pela Google Play ou pela App Store.
+          </p>
+        </div>
+      </section>
+
+      <section class="bloco" id="veterinario" style="padding-top: 0">
+        <div class="miolo">
+          <div class="vet">
+            <div>
+              <span class="rotulo">Para veterinários</span>
+              <h2>Atende fazendas? Traga seus clientes para o app.</h2>
+              <p>
+                O veterinário acompanha as fazendas que atende, faz pedidos para os clientes e recebe comissão pelos
+                clientes que trouxer, liberada quando o pagamento é feito.
+              </p>
+            </div>
+            <div>
+              <ul class="lista">
+                <li>Pedidos e clientes num lugar só</li>
+                <li>Acesso à estação de monta das fazendas que atende</li>
+                <li>Comissões acompanhadas no app</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bloco" id="perguntas" style="padding-top: 0">
+        <div class="miolo"><div class="perguntas">
+          <div class="titulo-bloco">
+            <span class="rotulo">Dúvidas</span>
+            <h2>Perguntas frequentes</h2>
+          </div>
+          <details>
+            <summary>Preciso pagar para começar?</summary>
+            <p>Não. O plano Grátis não tem prazo e já tem 1 botijão com medição e alerta, catálogo de touros, pedidos e acompanhamento da rota.</p>
+          </details>
+          <details>
+            <summary>Como funciona a assinatura?</summary>
+            <p>Ela é feita dentro do app e cobrada pela Google Play ou pela App Store, como qualquer assinatura do celular. Você muda de plano ou cancela pela própria loja.</p>
+          </details>
+          <details>
+            <summary>O produtor vê o preço do sêmen no app?</summary>
+            <p>Não. O produtor escolhe os touros e pede um orçamento, que chega para a PG Distribuição ou para o veterinário que atende a fazenda.</p>
+          </details>
+          <details>
+            <summary>Quem faz a recarga do botijão?</summary>
+            <p>A recarga é feita por uma empresa parceira, na rota de entrega. Pelo app você pede a recarga e acompanha quando a rota passa.</p>
+          </details>
+          <details>
+            <summary>Tenho mais de uma fazenda. Funciona?</summary>
+            <p>Sim. No plano Fazenda Total você cadastra várias propriedades na mesma conta e dá acesso limitado aos funcionários.</p>
+          </details>
+        </div></div>
+      </section>
+
+      <section class="bloco baixar" id="baixar">
+        <div class="miolo">
+          <h2>Comece grátis hoje</h2>
+          <p>O app da PG Distribuição está chegando às lojas. Em breve na Google Play e na App Store.</p>
+          <div class="lojas">
+            <span class="loja" aria-label="Google Play, em breve">
+              <svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true"><path d="M1 1.5l13.2 12.5L1 26.5c-.5-.3-.8-.9-.8-1.6V3.1c0-.7.3-1.3.8-1.6z" fill="#00d7fe"/><path d="M18.6 18.2l-4.4-4.2 4.4-4.2 5 2.8c1.4.8 1.4 2.1 0 2.9z" fill="#ffd000"/><path d="M18.6 18.2L14.2 14 1 26.5c.5.3 1.2.3 2-.1z" fill="#ff3a44"/><path d="M18.6 9.8L3 1.6C2.2 1.2 1.5 1.2 1 1.5L14.2 14z" fill="#00f076"/></svg>
+              <span><small>Em breve na</small><b>Google Play</b></span>
+            </span>
+            <span class="loja" aria-label="App Store, em breve">
+              <svg width="24" height="28" viewBox="0 0 24 28" fill="#fff" aria-hidden="true"><path d="M19.6 14.9c0-3.3 2.7-4.9 2.8-5-1.5-2.2-3.9-2.5-4.7-2.6-2-.2-3.9 1.2-4.9 1.2s-2.6-1.2-4.3-1.1C6.3 7.4 4.3 8.7 3.2 10.6c-2.3 4-.6 9.9 1.7 13.1 1.1 1.6 2.4 3.4 4.1 3.3 1.6-.1 2.3-1.1 4.3-1.1s2.5 1.1 4.3 1 2.8-1.6 3.9-3.2c1.2-1.8 1.7-3.6 1.8-3.7-.1 0-3.5-1.3-3.7-5.1zM16.4 5.2c.9-1.1 1.5-2.6 1.3-4.2-1.3.1-2.9.9-3.8 2-.8.9-1.6 2.5-1.4 4 1.5.1 3-.7 3.9-1.8z"/></svg>
+              <span><small>Em breve na</small><b>App Store</b></span>
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="miolo">
+        <span class="marca"><img src="/pgdistribuicao/img/icone.png" alt="" /><span>PG <b>Distribuição</b></span></span>
+        <span
+          >PG Distribuição é um produto da <a href="https://pectecs.com.br/">P&amp;C Tec</a> · Perdigão &amp; Carneiro
+          Tecnologias LTDA · CNPJ 68.508.547/0001-36 · © 2026 ·
+          <a href="/pgdistribuicao/termos">Termos de uso</a> ·
+          <a href="/pgdistribuicao/privacidade">Privacidade</a></span
+        >
+      </div>
+    </footer>
+
+    <script>
+      // Mesmo conteúdo de app/src/dominio/planos.ts (decisão 51). Mudou lá, muda aqui.
+      const PLANOS = [
+        {
+          nome: 'Grátis',
+          resumo: 'Seu botijão seguro',
+          mensal: 0,
+          itens: [
+            '1 botijão com medição em cm e alerta',
+            'Acompanhar a rota de entrega',
+            'Quantidade de sêmen por caneca',
+            'Catálogo de touros',
+            'Pedido de materiais',
+            'Histórico das medições',
+          ],
+          emBreve: [],
+        },
+        {
+          nome: 'Essencial',
+          resumo: 'Controle do botijão e dos insumos',
+          mensal: 59.9,
+          itens: ['+Tudo do Grátis', 'Até 2 botijões', 'Materiais na fazenda com alertas e avisos', 'Histórico completo de medição'],
+          emBreve: ['Consumo de nitrogênio por botijão', 'Lembrete semanal de medição'],
+        },
+        {
+          nome: 'Rebanho',
+          resumo: 'Controle reprodutivo',
+          mensal: 129.9,
+          recomendado: true,
+          itens: [
+            '+Tudo do Essencial',
+            'Até 5 botijões',
+            'Vacas inseminadas, diagnóstico e taxa de prenhez',
+            'Agenda de IATF',
+            'Acesso do veterinário',
+          ],
+          emBreve: ['Prenhez por touro e por inseminador', 'Exportar planilha'],
+        },
+        {
+          nome: 'Fazenda Total',
+          resumo: 'Gestão completa',
+          mensal: 199.9,
+          itens: [
+            '+Tudo do Rebanho',
+            'Até 5 botijões',
+            'Várias propriedades',
+            'Funcionários com acesso limitado',
+            'Planejamento da estação de monta: touros e doses necessárias',
+            'Atendimento prioritário',
+            'Relatório de custo',
+          ],
+          emBreve: [],
+        },
+      ];
+
+      const reais = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+      const lista = document.getElementById('lista-planos');
+
+      function desenhar(anual) {
+        lista.innerHTML = '';
+        PLANOS.forEach((p, i) => {
+          const el = document.createElement('article');
+          el.className = 'plano' + (p.recomendado ? ' destaque' : '');
+          const preco =
+            p.mensal === 0
+              ? 'R$ 0 <small>para sempre</small>'
+              : anual
+                ? reais(p.mensal * 10) + ' <small>/ano</small>'
+                : reais(p.mensal) + ' <small>/mês</small>';
+          const itens = p.itens
+            .map((t) => (t.startsWith('+') ? `<li class="mais">${t.slice(1)}</li>` : `<li>${t}</li>`))
+            .join('');
+          const breve = p.emBreve.length
+            ? `<p class="breve"><b>Em breve, sem custo a mais:</b> ${p.emBreve.join(' · ')}</p>`
+            : '';
+          const botao =
+            p.mensal === 0
+              ? '<a class="botao claro" href="#baixar">Começar grátis</a>'
+              : `<a class="botao ${p.recomendado ? 'laranja' : 'escuro'}" href="#baixar">Assinar ${p.nome}</a>`;
+          el.innerHTML = `${p.recomendado ? '<span class="selo">Recomendado</span>' : ''}
+            <h3>${p.nome}</h3><p class="resumo">${p.resumo}</p>
+            <div class="preco">${preco}</div>
+            <ul class="lista">${itens}</ul>${breve}${botao}`;
+          lista.appendChild(el);
+        });
+      }
+
+      document.querySelectorAll('.periodo button').forEach((b) =>
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.periodo button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          desenhar(b.dataset.periodo === 'anual');
+        }),
+      );
+      desenhar(false);
+    </script>
+  </body>
+</html>

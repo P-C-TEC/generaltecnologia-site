@@ -96,4 +96,12 @@ export const PRODUTOS: Produto[] = [
     imagens: [tela('caradepau-desk-1'), tela('caradepau-desk-2'), tela('caradepau-cel-1')],
     cor: '#E3B862',
   },
+  {
+    nome: 'PG Distribuição',
+    status: 'Em teste',
+    resumo: 'Gestão do botijão, do sêmen e do rebanho para o produtor, com recarga e pedido em poucos toques.',
+    href: '/pgdistribuicao',
+    imagens: [tela('pgdistribuicao-desk-1'), tela('pgdistribuicao-desk-2'), tela('pgdistribuicao-cel-1')],
+    cor: '#FF5000',
+  },
 ]
