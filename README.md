@@ -43,6 +43,7 @@ node scripts/gtrestaurante/capturar-app.mjs [perfil]   # telas internas do app (
 node scripts/gtrestaurante/otimizar-telas.mjs         # telas, imagem de compartilhamento e ícones
 node scripts/gtrestaurante/gerar-legais.mjs           # termos e privacidade do GTRestaurante
 node scripts/pec3d/gerar-imagens.mjs <pasta-final>    # logo, cards, recortes das peças e og da P&C TEC 3D
+node scripts/pec3d/capturar-pagina.mjs [url]          # telas do /3d para o cartão da home
 ```
 
 ## Indexação
@@ -190,8 +191,9 @@ As regras do `/plantemo` são separadas e não foram tocadas.
 
 A página `/3d` usa as cores e as letras dos cards da Laryssa: bege, nude e marrom chocolate
 (`#7a5236`), Fredoka nos títulos e Dancing Script nas frases. As imagens vêm de
-`marca/pec-3d/final/` da pasta da empresa (fora do repositório): `logo.svg`, `logo.png`,
-`card-1.jpg` e `card-2.jpg`. O `gerar-imagens.mjs` copia a logo, recomprime os cards, recorta as
+`marca/pec-3d/final/` da pasta da empresa (fora do repositório): `logo.png`, `card-1.jpg` e
+`card-2.jpg`. A logo é quadrada (o nome dentro de um coração); o `logo.svg` da marca não entra,
+porque pesa 1,2 MB. O `gerar-imagens.mjs` faz a logo em WebP, recomprime os cards, recorta as
 peças (caixas fixas, medidas na composição dos cards) e monta a imagem de compartilhamento.
 Se os cards mudarem de composição, as caixas dos recortes precisam ser revistas.
 

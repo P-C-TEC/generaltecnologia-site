@@ -34,8 +34,9 @@ a { color: var(--chocolate); }
 /* ---------- topo ---------- */
 .topo { position: sticky; top: 0; z-index: 20; background: rgba(246, 239, 231, .88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--linha); }
 .topo__in { max-width: 1140px; margin: 0 auto; display: flex; align-items: center; gap: 22px; padding: 10px 20px; }
-.marca { display: flex; align-items: center; text-decoration: none; flex: none; }
-.marca img { height: 40px; width: auto; }
+.marca { display: flex; align-items: center; gap: 8px; text-decoration: none; flex: none; }
+.marca img { height: 46px; width: auto; }
+.marca__nome { font-family: var(--titulo); font-weight: 700; font-size: 1.25rem; color: var(--chocolate); letter-spacing: .3px; }
 .topo__menu { display: flex; gap: 22px; margin-left: auto; }
 .topo__menu a { color: var(--suave); text-decoration: none; font-weight: 600; }
 .topo__menu a:hover { color: var(--chocolate); }
@@ -54,7 +55,7 @@ a { color: var(--chocolate); }
 /* ---------- hero ---------- */
 .hero { max-width: 1140px; margin: 0 auto; padding: 48px 20px 40px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
 .hero__titulo { margin: 0; line-height: 1; }
-.hero__logo { width: min(440px, 100%); }
+.hero__logo { width: min(290px, 100%); margin-left: -8px; filter: drop-shadow(0 14px 24px rgba(94, 61, 39, .18)); }
 .slogan, .frase { font-family: var(--cursiva); font-weight: 700; color: var(--chocolate); }
 .slogan { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; margin: 14px 0 4px; }
 .hero .enfeite { margin: 0 0 18px; }
@@ -105,7 +106,7 @@ h2 { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.8rem, 3.4v
 /* ---------- celular e tablet ---------- */
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 28px; text-align: center; }
-  .hero__logo { margin: 0 auto; width: min(340px, 90%); }
+  .hero__logo { margin: 0 auto; width: min(270px, 78%); }
   .hero .enfeite { margin: 0 auto 16px; display: block; }
   .hero__lead { margin-left: auto; margin-right: auto; }
   .hero__acoes { justify-content: center; }
@@ -116,7 +117,8 @@ h2 { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.8rem, 3.4v
   body { font-size: 16px; }
   .topo__menu { display: none; }
   .topo__botao { margin-left: auto; }
-  .marca img { height: 34px; }
+  .marca img { height: 40px; }
+  .marca__nome { font-size: 1.1rem; }
   .destaques ul { grid-template-columns: 1fr; padding: 10px 18px; }
   .destaques li { padding: 16px 6px; }
   .destaques li + li { border-left: 0; border-top: 1px solid var(--linha); }
