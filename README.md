@@ -273,6 +273,12 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
 - **Capas de biblioteca:** `scripts/pec3d/capas-ilustrativas.mjs <pasta>` converte as capas de
   `<pasta>/<slug>/` para `/3d/fotos/<slug>-ilustrativa-N.webp` e imprime o SQL que as grava no
   produto como `ilustrativa` (selo "Foto ilustrativa"), atrás das fotos reais.
+- **Modelos do MakerWorld:** a lista fica em `scripts/pec3d/makerworld-modelos.mjs` (autor, licença,
+  categoria, nome e descrição em português). `scripts/pec3d/makerworld.mjs <pasta das capas> <capas.tsv>`
+  gera `/3d/fotos/<slug>-mw.webp` e o SQL (em `supabase/pec3d/dados/20261215_makerworld.sql`, com a
+  URL de origem de cada capa). Todos entram **sob encomenda**, sem preço, com o crédito
+  "Modelo: <autor>, CC …, MakerWorld" na página. Nunca usar modelos SDFL/Exclusive, personagens ou marcas;
+  capas com texto por cima, logos, nomes ou rostos ficam de fora ("Foto em breve").
 - **Quem escreve:** só quem entrou com e-mail e senha, confirmou o **segundo fator** (código de 6
   dígitos de um app autenticador, TOTP do Supabase; no token, `aal2`) **e** tem o e-mail na tabela
   `admins` (RLS em `produtos` e nas fotos do bucket, pela função `private.is_admin()`). Ninguém
