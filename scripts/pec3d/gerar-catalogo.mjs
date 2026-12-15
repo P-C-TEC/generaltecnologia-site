@@ -2,7 +2,7 @@
 // Uso: node scripts/pec3d/gerar-catalogo.mjs <pasta-export>
 //   <pasta-export> = catalogo/_export da pasta da impressora (fora do repositório). Só são lidos o
 //   catalogo.json e as fotos que ele cita: o resto daquela pasta tem custos internos.
-// Grava as fotos em public/3d/catalogo/ e escreve o HTML da seção em public/3d/index.html, entre
+// Grava as fotos em public/3d/fotos/ e escreve o HTML da seção em public/3d/catalogo/index.html, entre
 // <!-- CATALOGO:INICIO --> e <!-- CATALOGO:FIM --> (a página fica sem script, dentro da CSP rígida).
 import sharp from 'sharp'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
@@ -13,8 +13,8 @@ if (!ORIGEM) {
   console.error('informe a pasta do export: node scripts/pec3d/gerar-catalogo.mjs <pasta>')
   process.exit(1)
 }
-const PAGINA = 'public/3d/index.html'
-const FOTOS = 'public/3d/catalogo'
+const PAGINA = 'public/3d/catalogo/index.html'
+const FOTOS = 'public/3d/fotos'
 const INSTAGRAM = 'https://instagram.com/pectec3d'
 
 const dados = JSON.parse(await readFile(join(ORIGEM, 'catalogo.json'), 'utf8'))
@@ -25,6 +25,7 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // Preço de venda; vazio = "Sob consulta"
 const real = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 function preco(p) {
+  if (p.status === 'esgotado') return 'Esgotado'
   const v = p.preco
   if (v === null || v === undefined || v === '') return 'Sob consulta'
   const n = typeof v === 'number' ? v : Number(String(v).replace(/\./g, '').replace(',', '.'))
@@ -42,7 +43,7 @@ for (const p of produtos) {
   if (!rel.startsWith(`fotos${sep}`) || rel.includes('..')) throw new Error(`foto fora do export: ${f.arquivo}`)
   const nome = `${p.slug}.webp`
   const saida = await sharp(join(ORIGEM, rel)).resize({ width: 640, height: 640, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(join(FOTOS, nome))
-  fotoDe.set(p.slug, { src: `/3d/catalogo/${nome}`, largura: saida.width, altura: saida.height, legenda: f.legenda, tipo: f.tipo })
+  fotoDe.set(p.slug, { src: `/3d/fotos/${nome}`, largura: saida.width, altura: saida.height, legenda: f.legenda, tipo: f.tipo })
 }
 
 const ICONE_INSTA = '<svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>'
@@ -68,7 +69,7 @@ const cartoes = produtos.map((p) => {
 
 const secao = `<!-- CATALOGO:INICIO (gerado por scripts/pec3d/gerar-catalogo.mjs; não edite à mão) -->
     <section class="secao" id="catalogo">
-      <h2>Catálogo</h2>
+      <h1 class="titulo-pagina">Catálogo</h1>
       <p class="frase">Escolha a sua e fale com a gente!</p>
       <div class="catalogo">
 ${cartoes.join('\n')}

@@ -17,7 +17,8 @@
   --corpo: 'Nunito', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--fundo); }
+body { min-height: 100vh; }
 body {
   margin: 0; color: var(--texto); font-family: var(--corpo); font-size: 17px; line-height: 1.65; overflow-x: hidden;
   background:
@@ -39,7 +40,8 @@ a { color: var(--chocolate); }
 .marca__nome { font-family: var(--titulo); font-weight: 700; font-size: 1.25rem; color: var(--chocolate); letter-spacing: .3px; }
 .topo__menu { display: flex; gap: 22px; margin-left: auto; }
 .topo__menu a { color: var(--suave); text-decoration: none; font-weight: 600; }
-.topo__menu a:hover { color: var(--chocolate); }
+.topo__menu a:hover, .topo__menu a[aria-current="page"] { color: var(--chocolate); }
+.topo__menu a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .topo__botao { flex: none; font-family: var(--titulo); font-weight: 600; text-decoration: none; color: #fff; background: var(--chocolate); padding: 7px 16px; border-radius: 999px; }
 .topo__botao:hover { background: var(--chocolate2); }
 
@@ -98,6 +100,16 @@ h2 { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.8rem, 3.4v
 .link-insta { white-space: nowrap; }
 .link-insta .ico-insta { margin-right: .25em; }
 
+/* ---------- páginas internas e atalhos do início ---------- */
+.titulo-pagina { font-family: var(--titulo); font-weight: 700; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; margin: 0; color: var(--chocolate); }
+.encomendas .titulo-pagina { font-size: clamp(1.8rem, 3.4vw, 2.4rem); }
+.atalhos { max-width: 1140px; margin: 0 auto; padding: 24px 20px 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.atalho { display: grid; text-decoration: none; background: #fff; border-radius: var(--raio); overflow: hidden; box-shadow: 0 18px 40px -26px rgba(94, 61, 39, .6); transition: transform .2s; }
+.atalho:hover { transform: translateY(-3px); }
+.atalho img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.atalho b { font-family: var(--titulo); font-weight: 600; font-size: 1.25rem; color: var(--chocolate2); padding: 14px 18px 0; }
+.atalho span { color: var(--suave); padding: 2px 18px 18px; }
+
 /* ---------- catálogo ---------- */
 .catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; text-align: left; }
 .produto { display: flex; flex-direction: column; background: #fff; border-radius: var(--raio); overflow: hidden; box-shadow: 0 18px 40px -26px rgba(94, 61, 39, .6); }
@@ -112,6 +124,8 @@ h2 { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.8rem, 3.4v
 .produto__pe { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--linha); }
 .produto__preco { font-family: var(--titulo); font-weight: 600; font-size: 1.05rem; color: var(--chocolate); }
 .botao--pequeno { font-size: .95rem; padding: 8px 18px; display: inline-flex; align-items: center; }
+.produto__selo { position: absolute; right: 10px; top: 10px; font-family: var(--titulo); font-weight: 600; font-size: .8rem; color: #fff; background: var(--chocolate); padding: 3px 11px; border-radius: 999px; }
+.catalogo__vazio { grid-column: 1 / -1; text-align: center; color: var(--suave); }
 .catalogo__aviso { margin: 26px auto 0; max-width: 36em; color: var(--suave); font-size: .95rem; }
 
 /* ---------- encomendas ---------- */
@@ -135,10 +149,13 @@ h2 { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.8rem, 3.4v
   .hero__acoes { justify-content: center; }
   .hero__card { width: min(360px, 88%); }
   .pecas { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .atalhos { grid-template-columns: 1fr; max-width: 520px; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
-  .topo__menu { display: none; }
+  .topo__in { flex-wrap: wrap; row-gap: 6px; padding-bottom: 8px; }
+  .topo__menu { order: 3; width: 100%; margin: 0; justify-content: space-around; gap: 8px; }
+  .topo__menu a { padding: 4px 6px; }
   .topo__botao { margin-left: auto; }
   .marca img { height: 40px; }
   .marca__nome { font-size: 1.1rem; }
@@ -153,5 +170,5 @@ h2 { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.8rem, 3.4v
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .botao, .card { transition: none; }
+  .botao, .card, .atalho { transition: none; }
 }

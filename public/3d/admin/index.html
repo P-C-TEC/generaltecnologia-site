@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Gestor de produtos — P&amp;C TEC 3D</title>
+  <meta name="theme-color" content="#f3e9df" />
+  <link rel="icon" type="image/png" href="/3d/icone-64.png" />
+  <link rel="apple-touch-icon" href="/3d/icone-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/3d/p3d.css" />
+  <link rel="stylesheet" href="/3d/admin/admin.css" />
+  <script type="module" src="/3d/admin/admin.js"></script>
+</head>
+<body class="admin">
+  <header class="topo">
+    <div class="topo__in">
+      <a class="marca" href="/3d" aria-label="P&amp;C TEC 3D, ver o site">
+        <img src="/3d/logo-sm.webp" width="120" height="107" alt="" />
+        <span class="marca__nome">Gestor 3D</span>
+      </a>
+      <span class="admin__quem" id="quem" hidden></span>
+      <button class="botao botao--leve botao--pequeno" type="button" id="sair" hidden>Sair</button>
+    </div>
+  </header>
+
+  <main class="admin__main">
+    <p class="admin__aviso" id="aviso" role="status" hidden></p>
+
+    <!-- carregando -->
+    <section id="tela-carregando" class="admin__cartao">
+      <p>Carregando…</p>
+    </section>
+
+    <!-- entrar -->
+    <section id="tela-entrar" class="admin__cartao" hidden>
+      <h1>Entrar</h1>
+      <p>Digite o seu e-mail. Se ele tiver acesso ao gestor, chega um link para entrar, sem senha.</p>
+      <form id="form-entrar" class="admin__form" novalidate>
+        <label>E-mail
+          <input type="email" name="email" autocomplete="email" inputmode="email" required />
+        </label>
+        <button class="botao" type="submit">Receber o link de acesso</button>
+      </form>
+      <p class="admin__dica">O link vale por pouco tempo e só funciona uma vez. Confira também a caixa de spam.</p>
+    </section>
+
+    <!-- sem acesso -->
+    <section id="tela-sem-acesso" class="admin__cartao" hidden>
+      <h1>Sem acesso</h1>
+      <p>Este e-mail entrou, mas não está na lista de quem pode mexer nos produtos. Peça ao responsável para incluir o seu e-mail.</p>
+    </section>
+
+    <!-- lista -->
+    <section id="tela-lista" hidden>
+      <div class="admin__barra">
+        <h1>Produtos</h1>
+        <button class="botao" type="button" id="novo">+ Novo produto</button>
+      </div>
+      <p class="admin__dica">Os produtos aparecem no site na ordem abaixo. “Pausado” fica escondido do site.</p>
+      <ul class="admin__lista" id="lista"></ul>
+    </section>
+
+    <!-- editor -->
+    <section id="tela-editor" class="admin__cartao" hidden>
+      <div class="admin__barra">
+        <h1 id="editor-titulo">Produto</h1>
+        <button class="botao botao--leve botao--pequeno" type="button" id="voltar">Voltar</button>
+      </div>
+      <form id="form-produto" class="admin__form" novalidate>
+        <label>Nome
+          <input name="nome" required maxlength="120" />
+        </label>
+        <label>Endereço curto (slug)
+          <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" autocapitalize="off" spellcheck="false" />
+          <small>Só letras minúsculas, números e hífen. Não muda depois de criado.</small>
+        </label>
+        <div class="admin__linha">
+          <label>Preço (R$)
+            <input name="preco" inputmode="decimal" placeholder="Vazio = Sob consulta" />
+          </label>
+          <label>Status
+            <select name="status">
+              <option value="ativo">Ativo</option>
+              <option value="rascunho">Rascunho (aparece no site)</option>
+              <option value="esgotado">Esgotado</option>
+              <option value="pausado">Pausado (escondido)</option>
+            </select>
+          </label>
+          <label>Ordem
+            <input name="ordem" type="number" step="1" inputmode="numeric" />
+          </label>
+        </div>
+        <label>Descrição
+          <textarea name="descricao" rows="4" maxlength="1200"></textarea>
+        </label>
+        <label>Cores (uma por linha)
+          <textarea name="cores" rows="3"></textarea>
+        </label>
+        <label>Personalização (uma por linha)
+          <textarea name="personalizacao" rows="3"></textarea>
+        </label>
+        <label>Crédito / licença (aparece pequeno no produto)
+          <input name="credito" maxlength="300" />
+        </label>
+
+        <fieldset class="admin__fotos">
+          <legend>Fotos</legend>
+          <p class="admin__dica">A primeira foto é a que aparece no site. Fotos novas são reduzidas no próprio celular antes de enviar.</p>
+          <ul id="fotos" class="admin__fotos-lista"></ul>
+          <label class="botao botao--leve botao--pequeno admin__enviar">
+            + Adicionar foto
+            <input type="file" accept="image/*" multiple id="arquivo" />
+          </label>
+        </fieldset>
+
+        <div class="admin__acoes">
+          <button class="botao" type="submit" id="salvar">Salvar</button>
+          <button class="botao botao--leve" type="button" id="esconder">Esconder do site</button>
+          <button class="botao botao--perigo" type="button" id="remover">Remover</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

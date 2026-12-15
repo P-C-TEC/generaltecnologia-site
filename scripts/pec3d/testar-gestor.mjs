@@ -1,0 +1,138 @@
+// Testes de navegador do catálogo e do gestor da P&C TEC 3D.
+// Uso: npm run build && npx vite preview --port 5192 (em outro terminal)
+//      node scripts/pec3d/testar-gestor.mjs [base]        (padrão http://localhost:5192)
+// O catálogo lê o Supabase de verdade (só leitura pública). O gestor roda com a API simulada
+// (rotas interceptadas): nenhuma conta é criada e nada é gravado no banco.
+import { chromium } from 'playwright'
+import sharp from 'sharp'
+import { mkdir, writeFile } from 'node:fs/promises'
+
+const BASE = process.argv[2] ?? 'http://localhost:5192'
+const SB = 'https://wxhbcgqnscrxkntrpoyb.supabase.co'
+let falhas = 0
+const ok = (cond, msg) => {
+  console.log(`${cond ? 'ok  ' : 'FALHA'} ${msg}`)
+  if (!cond) falhas++
+}
+await mkdir('teste', { recursive: true })
+
+const navegador = await chromium.launch()
+const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR', ...opcoes })).newPage()
+
+// 1) catálogo ao vivo
+{
+  const p = await nova()
+  await p.goto(`${BASE}/3d/catalogo/index.html`)
+  await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte, null, { timeout: 10000 })
+  const fonte = await p.$eval('.catalogo', (e) => e.dataset.fonte)
+  const n = await p.$$eval('.catalogo .produto', (l) => l.length)
+  ok(fonte === 'supabase' && n > 0, `catálogo lido do Supabase (${n} produtos)`)
+  ok(await p.$$eval('.produto a.botao', (l) => l.every((a) => a.href === 'https://instagram.com/pectec3d' && a.target === '_blank')), 'todo "Comprar" abre o Instagram em nova aba')
+  ok((await p.$$eval('.produto .ico-insta', (l) => l.length)) === n, 'ícone do Instagram em cada botão')
+  await p.context().close()
+}
+
+// 2) reserva: Supabase fora do ar
+{
+  const p = await nova()
+  await p.route(`${SB}/**`, (r) => r.abort())
+  await p.goto(`${BASE}/3d/catalogo/index.html`)
+  await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte, null, { timeout: 10000 })
+  const fonte = await p.$eval('.catalogo', (e) => e.dataset.fonte)
+  const n = await p.$$eval('.catalogo .produto', (l) => l.length)
+  ok(fonte === 'estatico' && n > 0, `sem Supabase, fica o catálogo estático (${n} produtos)`)
+  await p.context().close()
+}
+
+// 3) gestor: entrar sem sessão
+{
+  const p = await nova()
+  let corpoOtp = null
+  await p.route(`${SB}/auth/v1/otp**`, async (r) => {
+    corpoOtp = { url: r.request().url(), corpo: JSON.parse(r.request().postData()) }
+    await r.fulfill({ status: 422, contentType: 'application/json', body: '{"error_code":"otp_disabled"}' })
+  })
+  await p.goto(`${BASE}/3d/admin/index.html`)
+  ok(await p.isVisible('#tela-entrar'), 'sem sessão, mostra a tela de entrar')
+  ok((await p.getAttribute('meta[name="robots"]', 'content')) === 'noindex, nofollow', 'gestor com noindex')
+  await p.fill('input[name="email"]', 'Alguem@Exemplo.com')
+  await p.click('#form-entrar button')
+  await p.waitForSelector('#aviso:not([hidden])')
+  ok(corpoOtp?.corpo.create_user === false && corpoOtp.corpo.email === 'alguem@exemplo.com', 'pede o link com create_user: false (não cria conta)')
+  ok(corpoOtp?.url.includes(encodeURIComponent('/3d/admin')), 'o link volta para /3d/admin')
+  ok((await p.textContent('#aviso')).includes('Se este e-mail tiver acesso'), 'resposta não revela se o e-mail tem acesso')
+  await p.context().close()
+}
+
+// sessão simulada (token falso só para a página; a API é interceptada)
+const corpoJwt = Buffer.from(JSON.stringify({ email: 'dono@exemplo.com', role: 'authenticated' })).toString('base64url')
+const sessao = JSON.stringify({ access_token: `x.${corpoJwt}.y`, refresh_token: 'r', expira_em: Date.now() + 3600_000 })
+const PRODUTOS = [
+  { id: 'a1', slug: 'chaveiro-nome', nome: 'Chaveiro com nome', descricao: 'Desc', preco: null, status: 'ativo', ordem: 10, cores: ['bege'], personalizacao: [], credito: null, fotos: [{ caminho: '/3d/fotos/chaveiro-nome-2-linhas.webp', legenda: 'x', tipo: 'previa', largura: 640, altura: 296 }] },
+  { id: 'a2', slug: 'nossa-senhora', nome: 'Nossa Senhora', descricao: 'Desc', preco: 89.9, status: 'pausado', ordem: 20, cores: [], personalizacao: [], credito: null, fotos: [] },
+]
+
+// 4) gestor: e-mail fora da allowlist
+{
+  const p = await nova()
+  await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessao)
+  await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[]' }))
+  await p.goto(`${BASE}/3d/admin/index.html`)
+  await p.waitForSelector('#tela-sem-acesso:not([hidden])')
+  ok(true, 'e-mail fora da lista de admins: tela "Sem acesso"')
+  await p.context().close()
+}
+
+// 5) gestor: admin edita preço e envia foto (redimensionada no navegador)
+{
+  const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+  await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessao)
+  let patch = null
+  let envio = null
+  await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"dono@exemplo.com"}]' }))
+  await p.route(`${SB}/rest/v1/produtos**`, async (r) => {
+    const req = r.request()
+    if (req.method() === 'GET') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(PRODUTOS) })
+    if (req.method() === 'PATCH') {
+      patch = { url: req.url(), corpo: JSON.parse(req.postData()), auth: req.headers().authorization }
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify([{ ...PRODUTOS[0], ...patch.corpo }]) })
+    }
+    return r.fulfill({ status: 400, body: '{}' })
+  })
+  await p.route(`${SB}/storage/v1/object/**`, async (r) => {
+    const req = r.request()
+    envio = { url: req.url(), tipo: req.headers()['content-type'], corpo: req.postDataBuffer() }
+    await r.fulfill({ contentType: 'application/json', body: '{"Key":"x"}' })
+  })
+  await p.goto(`${BASE}/3d/admin/index.html`)
+  await p.waitForSelector('#tela-lista:not([hidden])')
+  ok((await p.$$eval('#lista li', (l) => l.length)) === 2, 'admin vê a lista (inclusive o pausado)')
+  await p.screenshot({ path: 'teste/gestor-lista-celular.png', fullPage: true })
+
+  await p.click('#lista li:first-child button')
+  await p.waitForSelector('#tela-editor:not([hidden])')
+  await p.fill('input[name="preco"]', '49,90')
+  await p.fill('textarea[name="cores"]', 'bege\nmarrom')
+  const foto = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#c08a60' } }).jpeg().toBuffer()
+  await writeFile('teste/foto-grande.jpg', foto)
+  await p.setInputFiles('#arquivo', 'teste/foto-grande.jpg')
+  await p.waitForFunction(() => document.querySelectorAll('#fotos li').length === 2)
+  await p.screenshot({ path: 'teste/gestor-editor-celular.png', fullPage: true })
+  await p.click('#salvar')
+  await p.waitForSelector('#tela-lista:not([hidden])')
+  ok(patch?.corpo.preco === 49.9, 'preço "49,90" gravado como 49.9')
+  ok(JSON.stringify(patch?.corpo.cores) === '["bege","marrom"]', 'cores gravadas uma por linha')
+  ok(patch?.auth?.startsWith('Bearer x.'), 'gravação vai com o token de quem entrou')
+  ok(envio && /^image\/(webp|jpeg)$/.test(envio.tipo) && envio.url.includes('/storage/v1/object/produtos/chaveiro-nome/'), `foto enviada ao bucket como ${envio?.tipo}`)
+  if (envio) {
+    const meta = await sharp(envio.corpo).metadata()
+    ok(Math.max(meta.width, meta.height) === 1200, `foto reduzida no navegador para ${meta.width}x${meta.height} (${Math.round(envio.corpo.length / 1024)} KB)`)
+  }
+  const fotos = patch?.corpo.fotos || []
+  ok(fotos.length === 2 && fotos[1].caminho.startsWith('chaveiro-nome/') && fotos[1].largura === 1200, 'produto passa a citar a foto nova')
+  await p.context().close()
+}
+
+await navegador.close()
+console.log(falhas ? `\n${falhas} falha(s)` : '\ntudo certo')
+process.exit(falhas ? 1 : 0)
