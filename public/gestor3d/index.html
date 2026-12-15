@@ -85,7 +85,11 @@
         </label>
         <button class="botao" type="submit">Entrar</button>
       </form>
-      <p class="admin__dica">Perdeu o celular ou trocou de aparelho? Fale com o responsável.</p>
+      <div id="pendente" hidden>
+        <p class="admin__dica">O cadastro do app autenticador desta conta foi começado e não terminou. Se o app já mostra a “P&amp;C TEC 3D”, digite o código dela acima. Se não mostra, gere um QR novo (o cadastro pela metade é trocado pelo novo).</p>
+        <button class="botao botao--leve botao--pequeno" type="button" id="novo-qr">Não tenho no app: mostrar um QR novo</button>
+      </div>
+      <p class="admin__dica" id="dica-perdeu">Perdeu o celular ou trocou de aparelho? Fale com o responsável.</p>
     </section>
 
     <!-- lista -->

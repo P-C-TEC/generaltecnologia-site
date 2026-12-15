@@ -132,11 +132,14 @@ const PRODUTOS = [
   await p.context().close()
 }
 
-// 4b) gestor: primeiro acesso (nenhum fator confirmado) cadastra o app autenticador
-{
+// 4b) gestor: primeiro acesso — sem fator nenhum (QR) e com cadastro pela metade (reaproveita)
+const QR_CRU = 'data:image/svg+xml;utf-8,<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect width="50" height="50" style="fill:#ffffff"/><rect x="10" y="10" width="30" height="30" fill="#000000"/></svg>'
+for (const caso of ['sem-fator', 'pela-metade']) {
   const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2 })
   await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessaoCom('aal1'))
   const chamadas = []
+  // o app da pessoa tem o cadastro f-velho (pela-metade) ou o f1 recém-criado (sem-fator)
+  const fatorDoApp = caso === 'pela-metade' ? 'f-velho' : 'f1'
   await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"dono@exemplo.com"}]' }))
   await p.route(`${SB}/rest/v1/produtos**`, (r) => {
     chamadas.push(`produtos com ${r.request().headers().authorization.includes(jwt('aal2').split('.')[1]) ? 'aal2' : 'aal1'}`)
@@ -146,37 +149,68 @@ const PRODUTOS = [
     const u = new URL(r.request().url())
     const m = r.request().method()
     chamadas.push(`${m} ${u.pathname}`)
-    // conta com um cadastro antigo pela metade (como a do dono em 15/12)
-    if (u.pathname === '/auth/v1/user') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ factors: [{ id: 'f0', factor_type: 'totp', status: 'unverified' }] }) })
-    if (u.pathname === '/auth/v1/factors' && m === 'POST') {
-      // igual ao Supabase: SVG cru, com "#" nas cores
-      const qr = 'data:image/svg+xml;utf-8,<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect width="50" height="50" style="fill:#ffffff"/><rect x="10" y="10" width="30" height="30" fill="#000000"/></svg>'
-      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'f1', type: 'totp', totp: { qr_code: qr, secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://x' } }) })
+    if (u.pathname === '/auth/v1/user') {
+      const factors = caso === 'pela-metade'
+        ? [{ id: 'f-velho', factor_type: 'totp', status: 'unverified', created_at: '2026-12-15T04:57:00Z' }, { id: 'f-novo', factor_type: 'totp', status: 'unverified', created_at: '2026-12-15T05:24:00Z' }]
+        : []
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ factors }) })
     }
-    if (u.pathname === '/auth/v1/factors/f1/challenge') return r.fulfill({ contentType: 'application/json', body: '{"id":"c1"}' })
-    if (u.pathname === '/auth/v1/factors/f1/verify') {
+    if (u.pathname === '/auth/v1/factors' && m === 'POST') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'f1', type: 'totp', totp: { qr_code: QR_CRU, secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://x' } }) })
+    const desafio = u.pathname.match(/^\/auth\/v1\/factors\/([^/]+)\/challenge$/)
+    if (desafio) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: `c-${desafio[1]}` }) })
+    const verifica = u.pathname.match(/^\/auth\/v1\/factors\/([^/]+)\/verify$/)
+    if (verifica) {
       const { code } = JSON.parse(r.request().postData())
-      if (code !== '123456') return r.fulfill({ status: 422, contentType: 'application/json', body: '{"error_code":"mfa_verification_failed"}' })
+      if (verifica[1] !== fatorDoApp || code !== '123456') return r.fulfill({ status: 422, contentType: 'application/json', body: '{"error_code":"mfa_verification_failed"}' })
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: jwt('aal2'), refresh_token: 'r2', expires_in: 3600 }) })
     }
     return r.fulfill({ status: 404, body: '{}' })
   })
   await p.goto(`${BASE}/gestor3d/index.html`)
-  await p.waitForSelector('#tela-2fa-cadastro:not([hidden])')
-  await p.waitForFunction(() => document.getElementById('qr').complete)
-  const larguraQr = await p.$eval('#qr', (i) => i.naturalWidth)
-  ok((await p.textContent('#chave-totp')) === 'JBSWY3DPEHPK3PXP' && larguraQr > 0, `primeiro acesso: o QR code carrega de verdade (${larguraQr} px) e a chave aparece`)
-  ok(chamadas.includes('POST /auth/v1/factors') && !chamadas.some((c) => c.startsWith('DELETE')), 'primeiro acesso: cadastra um fator novo sem apagar o cadastro antigo pela metade')
-  ok(!chamadas.some((c) => c.startsWith('produtos')), 'primeiro acesso: sem confirmar o código, a lista nem é pedida')
-  await p.screenshot({ path: 'teste/gestor3d-cadastro-celular.png', fullPage: true })
-  await p.fill('#tela-2fa-cadastro input[name="codigo"]', '000000')
-  await p.click('#tela-2fa-cadastro button')
-  await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
-  ok(await p.isVisible('#tela-2fa-cadastro'), 'primeiro acesso: código errado não entra')
-  await p.fill('#tela-2fa-cadastro input[name="codigo"]', '123456')
-  await p.click('#tela-2fa-cadastro button')
+  if (caso === 'sem-fator') {
+    await p.waitForSelector('#tela-2fa-cadastro:not([hidden])')
+    await p.waitForFunction(() => document.getElementById('qr').complete)
+    const larguraQr = await p.$eval('#qr', (i) => i.naturalWidth)
+    ok((await p.textContent('#chave-totp')) === 'JBSWY3DPEHPK3PXP' && larguraQr > 0, `sem fator: mostra o QR code (carrega de verdade, ${larguraQr} px) e a chave`)
+    ok(!chamadas.some((c) => c.startsWith('produtos')), 'sem fator: sem confirmar o código, a lista nem é pedida')
+    await p.fill('#tela-2fa-cadastro input[name="codigo"]', '000000')
+    await p.click('#tela-2fa-cadastro button')
+    await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
+    ok(await p.isVisible('#tela-2fa-cadastro'), 'sem fator: código errado não entra')
+    await p.fill('#tela-2fa-cadastro input[name="codigo"]', '123456')
+    await p.click('#tela-2fa-cadastro button')
+  } else {
+    await p.waitForSelector('#tela-2fa:not([hidden])')
+    ok((await p.isVisible('#pendente')) && !chamadas.includes('POST /auth/v1/factors') && !chamadas.some((c) => c.startsWith('DELETE')), 'pela metade: não cria outro cadastro nem apaga nada; pede o código do app que já tem')
+    await p.screenshot({ path: 'teste/gestor3d-pela-metade-celular.png', fullPage: true })
+    await p.fill('#tela-2fa input[name="codigo"]', '123456')
+    await p.click('#tela-2fa button')
+  }
   await p.waitForSelector('#tela-lista:not([hidden])')
-  ok(chamadas.includes('produtos com aal2'), 'primeiro acesso: código certo confirma o app e abre a lista (aal2)')
+  ok(chamadas.includes('produtos com aal2') && (caso === 'sem-fator' || chamadas.includes('POST /auth/v1/factors/f-velho/verify')), `${caso}: código do app confirma o cadastro e abre a lista (aal2)`)
+  await p.context().close()
+}
+
+// 4b0) cadastro pela metade, mas o app não tem: botão gera um QR novo
+{
+  const p = await nova()
+  await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessaoCom('aal1'))
+  let cadastros = 0
+  await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"dono@exemplo.com"}]' }))
+  await p.route(`${SB}/auth/v1/**`, (r) => {
+    const u = new URL(r.request().url())
+    if (u.pathname === '/auth/v1/user') return r.fulfill({ contentType: 'application/json', body: '{"factors":[{"id":"f-velho","factor_type":"totp","status":"unverified","created_at":"2026-12-15T04:57:00Z"}]}' })
+    if (u.pathname === '/auth/v1/factors' && r.request().method() === 'POST') {
+      cadastros++
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'f1', totp: { qr_code: QR_CRU, secret: 'NOVACHAVE' } }) })
+    }
+    return r.fulfill({ status: 404, body: '{}' })
+  })
+  await p.goto(`${BASE}/gestor3d/index.html`)
+  await p.waitForSelector('#tela-2fa:not([hidden])')
+  await p.click('#novo-qr')
+  await p.waitForSelector('#tela-2fa-cadastro:not([hidden])')
+  ok(cadastros === 1 && (await p.textContent('#chave-totp')) === 'NOVACHAVE', 'pela metade + "mostrar um QR novo": cria um cadastro novo e mostra QR e chave')
   await p.context().close()
 }
 
