@@ -5,7 +5,4 @@ Allow: /
 # Ficam acessiveis a quem tem o endereco, mas fora do indice de busca.
 Disallow: /brand/manual-
 
-# Gestor de produtos da P&C TEC 3D (login)
-Disallow: /gestor3d
-
 Sitemap: https://pectecs.com.br/sitemap.xml

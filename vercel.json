@@ -243,17 +243,5 @@
         }
       ]
     }
-  ],
-  "redirects": [
-    {
-      "source": "/3d/admin",
-      "destination": "/gestor3d",
-      "permanent": true
-    },
-    {
-      "source": "/3d/admin/:resto*",
-      "destination": "/gestor3d",
-      "permanent": true
-    }
   ]
 }
