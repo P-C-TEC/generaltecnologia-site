@@ -248,7 +248,8 @@ a.produto__midia { display: block; }
 .pp__lista li { background: #fff; border: 1px solid var(--linha); border-radius: 999px; padding: 5px 12px; font-size: .92rem; }
 .pp__ficha { margin: 14px 0 0; color: var(--suave); font-size: .9rem; }
 .pp__info .produto__credito { margin: 10px 0 0; color: var(--suave); font-size: .7rem; }
-.pp__acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.pp__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+.pp__acoes .botao { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; }
 .pp__como { margin: 14px 0 0; color: var(--suave); font-size: .88rem; line-height: 1.5; }
 .pp__relacionados { margin-top: 54px; text-align: center; }
 .pp__relacionados .catalogo { margin: 18px 0 22px; }
