@@ -19,7 +19,8 @@ export function urlFoto(caminho) {
 export const fotoNoBucket = (caminho) => Boolean(caminho) && !caminho.startsWith('/')
 
 // O catálogo só mostra fotos tiradas das peças: imagens do computador (prévia do fatiador,
-// simulação) ficam de fora mesmo que estejam cadastradas.
+// simulação) ficam de fora mesmo que estejam cadastradas. Foto de modelo de terceiros (tipo
+// "ilustrativa") aparece, com o selo "Foto ilustrativa".
 export const IMAGEM_DO_COMPUTADOR = ['previa', 'simulacao']
 export const fotoDaPeca = (p) => (Array.isArray(p.fotos) ? p.fotos : []).find((f) => f && f.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo)) || null
 
@@ -49,6 +50,11 @@ export function cartaoProduto(p) {
       img.height = foto.altura
     }
     midia.append(img)
+    // imagem de modelo (ex.: capa da biblioteca de STL), não da nossa peça: avisa
+    if (foto.tipo === 'ilustrativa') {
+      aviso.textContent = 'Foto ilustrativa'
+      midia.append(aviso)
+    }
   } else {
     img.src = '/3d/logo-sm.webp'
     img.alt = ''

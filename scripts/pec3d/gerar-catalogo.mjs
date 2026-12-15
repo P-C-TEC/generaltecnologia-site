@@ -32,7 +32,7 @@ const fotoDe = new Map(
   produtos
     .map((p) => [p.slug, (p.fotos || []).find((f) => f?.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo))])
     .filter(([, f]) => f)
-    .map(([slug, f]) => [slug, { src: urlFoto(f.caminho), largura: f.largura, altura: f.altura, legenda: f.legenda }]),
+    .map(([slug, f]) => [slug, { src: urlFoto(f.caminho), largura: f.largura, altura: f.altura, legenda: f.legenda, tipo: f.tipo }]),
 )
 
 const ICONE_INSTA = '<svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>'
@@ -40,7 +40,8 @@ const ICONE_INSTA = '<svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="tru
 const cartoes = produtos.map((p) => {
   const foto = fotoDe.get(p.slug)
   const midia = foto
-    ? `<img src="${esc(foto.src)}"${foto.largura && foto.altura ? ` width="${foto.largura}" height="${foto.altura}"` : ''} alt="${esc(foto.legenda || p.nome)}" loading="lazy" />`
+    ? `<img src="${esc(foto.src)}"${foto.largura && foto.altura ? ` width="${foto.largura}" height="${foto.altura}"` : ''} alt="${esc(foto.legenda || p.nome)}" loading="lazy" />`+
+      (foto.tipo === 'ilustrativa' ? '<span class="produto__aviso">Foto ilustrativa</span>' : '')
     : '<img class="produto__sem-foto" src="/3d/logo-sm.webp" width="120" height="107" alt="" loading="lazy" /><span class="produto__aviso">Foto em breve</span>'
   return `        <article class="produto">
           <div class="produto__midia">${midia}</div>

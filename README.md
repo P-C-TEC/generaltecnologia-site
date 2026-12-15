@@ -216,6 +216,11 @@ simulação): fotos com `tipo` `previa` ou `simulacao` são ignoradas no site e 
 inicial. Produto sem foto aparece com a logo e "Foto em breve" até alguém enviar a foto pelo
 gestor.
 
+**Foto ilustrativa.** Foto de modelo que não é da nossa peça (por exemplo, a capa de um modelo da
+biblioteca de STL comprada pelo dono) é gravada com `tipo: "ilustrativa"`: aparece no catálogo com
+o selo "Foto ilustrativa". Só entram capas sem marca d'água, logo, texto de terceiros ou
+personagem de marca. Os "Chaveiros personalizados" usam 5 capas assim (`/3d/fotos/chaveiros-personalizados-*.webp`).
+
 **Peças.** Em `/3d/pecas`, tocar numa peça ou num card abre a foto ampliada (`ampliar.js`, um
 `<dialog>`; fecha no X, no Esc ou tocando fora). Sem script, o link abre a imagem sozinha.
 

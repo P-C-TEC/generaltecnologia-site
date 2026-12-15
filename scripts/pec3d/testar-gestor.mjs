@@ -41,6 +41,7 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
       body: JSON.stringify([
         { slug: 'a', nome: 'Só prévia', descricao: '', preco: null, status: 'ativo', fotos: [{ caminho: '/3d/peca-bandeja.jpg', tipo: 'previa' }] },
         { slug: 'b', nome: 'Com foto', descricao: '', preco: 25, status: 'ativo', fotos: [{ caminho: '/3d/peca-ore-confie.jpg', tipo: 'simulacao' }, { caminho: 'b/1.webp', tipo: 'foto', largura: 1200, altura: 900 }] },
+        { slug: 'c', nome: 'Ilustrativa', descricao: '', preco: null, status: 'ativo', fotos: [{ caminho: '/3d/peca-bandeja.jpg', tipo: 'ilustrativa' }] },
       ]),
     }),
   )
@@ -48,7 +49,9 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte === 'supabase')
   const srcs = await p.$$eval('.produto__midia img', (l) => l.map((i) => i.getAttribute('src')))
   ok(srcs[0] === '/3d/logo-sm.webp' && srcs[1].endsWith('/storage/v1/object/public/produtos/b/1.webp'), 'catálogo mostra só foto tirada da peça (prévia e simulação ficam de fora)')
-  ok((await p.$$eval('.produto__preco', (l) => l.map((e) => e.textContent))).join('|') === 'Sob consulta|R$ 25,00', 'preço formatado e "Sob consulta" quando vazio')
+  const avisos = await p.$$eval('.produto', (l) => l.map((e) => e.querySelector('.produto__aviso')?.textContent || ''))
+  ok(srcs[2] === '/3d/peca-bandeja.jpg' && avisos[2] === 'Foto ilustrativa' && avisos[1] === '', 'foto ilustrativa aparece com o selo "Foto ilustrativa" (foto nossa, sem selo)')
+  ok((await p.$$eval('.produto__preco', (l) => l.map((e) => e.textContent))).join('|') === 'Sob consulta|R$ 25,00|Sob consulta', 'preço formatado e "Sob consulta" quando vazio')
   await p.context().close()
 }
 
