@@ -22,14 +22,17 @@ function guardarSessao(s) {
   if (s) localStorage.setItem(CHAVE_SESSAO, JSON.stringify(s))
   else localStorage.removeItem(CHAVE_SESSAO)
 }
-function emailDoToken(token) {
+function dadosDoToken(token) {
   try {
     const corpo = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    return JSON.parse(decodeURIComponent(escape(atob(corpo)))).email || ''
+    return JSON.parse(decodeURIComponent(escape(atob(corpo)))) || {}
   } catch {
-    return ''
+    return {}
   }
 }
+const emailDoToken = (token) => dadosDoToken(token).email || ''
+// "aal2" no token = esta sessão já confirmou o código do app autenticador (segundo fator)
+const temSegundoFator = () => Boolean(sessao) && dadosDoToken(sessao.access_token).aal === 'aal2'
 
 // O link do e-mail volta para cá com os tokens depois do "#"
 function lerRetornoDoLink() {
@@ -135,6 +138,52 @@ async function apagarFotos(caminhos) {
   }
 }
 
+// ---------------- segundo fator (código do app autenticador, TOTP) ----------------
+// O banco só deixa gravar com sessão aal2 (ver supabase/pec3d/migrations/*segundo_fator*).
+let fatorAtual = null
+const jsonSimples = { 'Content-Type': 'application/json' }
+
+async function pedirSegundoFator() {
+  const usuario = await api('/auth/v1/user')
+  const totp = (usuario?.factors || []).filter((f) => f.factor_type === 'totp')
+  const confirmado = totp.find((f) => f.status === 'verified')
+  if (confirmado) {
+    fatorAtual = confirmado.id
+    mostrar('2fa')
+    return
+  }
+  // primeira vez: limpa cadastros pela metade e cadastra o app autenticador
+  for (const f of totp) await api(`/auth/v1/factors/${f.id}`, { metodo: 'DELETE' }).catch(() => {})
+  const novo = await api('/auth/v1/factors', {
+    metodo: 'POST',
+    corpo: JSON.stringify({ factor_type: 'totp', issuer: 'P&C TEC 3D', friendly_name: `Gestor ${new Date().toISOString().slice(0, 16)}` }),
+    cabecalhos: jsonSimples,
+  })
+  fatorAtual = novo.id
+  $('qr').src = novo.totp.qr_code
+  $('chave-totp').textContent = novo.totp.secret
+  mostrar('2fa-cadastro')
+}
+
+async function confirmarCodigo(codigo) {
+  codigo = codigo.replace(/\s/g, '')
+  if (!/^\d{6}$/.test(codigo)) throw new ErroApi('Digite os 6 números que aparecem no app.')
+  const desafio = await api(`/auth/v1/factors/${fatorAtual}/challenge`, { metodo: 'POST', corpo: '{}', cabecalhos: jsonSimples })
+  // código errado não pode derrubar a sessão: por isso este pedido não passa pelo api()
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/factors/${fatorAtual}/verify`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_CHAVE, Authorization: `Bearer ${await token()}`, ...jsonSimples },
+    body: JSON.stringify({ challenge_id: desafio.id, code: codigo }),
+  })
+  if (r.status === 429) throw new ErroApi('Muitas tentativas. Espere um pouco e tente de novo.')
+  if (!r.ok) throw new ErroApi('Código incorreto ou vencido. Confira o app e tente de novo.')
+  const d = await r.json()
+  guardarSessao({ access_token: d.access_token, refresh_token: d.refresh_token, expira_em: Date.now() + (d.expires_in || 3600) * 1000 })
+  if (!temSegundoFator()) throw new ErroApi('O segundo fator não foi confirmado. Tente de novo.')
+  avisar('Acesso confirmado.')
+  await abrirLista()
+}
+
 // ---------------- foto: reduzir no navegador ----------------
 async function abrirImagem(arquivo) {
   try {
@@ -170,7 +219,7 @@ async function reduzir(arquivo) {
 }
 
 // ---------------- telas ----------------
-const TELAS = ['carregando', 'entrar', 'sem-acesso', 'lista', 'editor']
+const TELAS = ['carregando', 'entrar', 'sem-acesso', '2fa-cadastro', '2fa', 'lista', 'editor']
 function mostrar(tela) {
   for (const t of TELAS) $(`tela-${t}`).hidden = t !== tela
   const logado = Boolean(sessao) && tela !== 'entrar'
@@ -194,6 +243,7 @@ let produtos = []
 const NOMES_STATUS = { ativo: 'Ativo', rascunho: 'Rascunho', esgotado: 'Esgotado', pausado: 'Pausado' }
 
 async function abrirLista() {
+  if (!temSegundoFator()) return pedirSegundoFator()
   produtos = (await listarProdutos()) || []
   const ul = $('lista')
   ul.replaceChildren(
@@ -385,6 +435,7 @@ async function iniciar() {
   if (!sessao || !(await token())) return mostrar('entrar')
   try {
     if (!(await ehAdmin())) return mostrar('sem-acesso')
+    if (!temSegundoFator()) return await pedirSegundoFator()
     await abrirLista()
   } catch (e) {
     avisar(e.message, 'erro')
@@ -419,6 +470,21 @@ $('form-entrar').addEventListener(
   }),
 )
 $('sair').addEventListener('click', sair)
+for (const id of ['form-2fa', 'form-2fa-cadastro']) {
+  $(id).addEventListener(
+    'submit',
+    comErro(async (ev) => {
+      const bt = ev.target.querySelector('button')
+      bt.disabled = true
+      try {
+        await confirmarCodigo(ev.target.codigo.value)
+      } finally {
+        bt.disabled = false
+        ev.target.codigo.value = ''
+      }
+    }),
+  )
+}
 $('novo').addEventListener('click', () => abrirEditor(null))
 $('voltar').addEventListener('click', comErro(abrirLista))
 $('form-produto').addEventListener('submit', comErro(() => salvar()))
