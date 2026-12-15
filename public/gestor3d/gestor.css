@@ -70,3 +70,25 @@ body.admin { min-height: 100vh; }
 .admin__chave { text-align: center; font-size: .85rem; color: var(--suave); word-break: break-all; }
 .admin__chave code { font-size: .95rem; color: var(--chocolate2); font-weight: 700; letter-spacing: .5px; user-select: all; }
 #tela-2fa input[name="codigo"], #tela-2fa-cadastro input[name="codigo"] { font-size: 1.5rem; letter-spacing: 8px; text-align: center; }
+
+/* lista agrupada por categoria */
+.gabas { display: flex; gap: 8px; overflow-x: auto; min-width: 0; padding: 4px 2px 10px; margin: 14px 0 4px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.gabas button { flex: none; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-family: var(--titulo); font-weight: 600; font-size: .95rem; color: var(--chocolate); background: #fff; border: 1.5px solid var(--nude2); border-radius: 999px; padding: 7px 8px 7px 14px; cursor: pointer; }
+.gabas button span { min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--bege); font-family: var(--corpo); font-size: .78rem; text-align: center; }
+.gabas button[aria-selected="true"] { color: #fff; background: var(--chocolate); border-color: var(--chocolate); }
+.gabas button[aria-selected="true"] span { background: rgba(255, 255, 255, .2); color: #fff; }
+.gfiltros { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 6px; min-width: 0; }
+#tela-lista { min-width: 0; max-width: 100%; }
+.gfiltros input { flex: 1 1 220px; font: inherit; padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--nude2); background: #fff; min-height: 42px; }
+.gfiltros input:focus { outline: none; border-color: var(--chocolate); }
+.gstatus { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; max-width: 100%; }
+.gstatus::-webkit-scrollbar { display: none; }
+.gstatus button { flex: none; font: inherit; font-size: .82rem; font-weight: 700; color: var(--suave); background: none; border: 1px solid var(--linha); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.gstatus button[aria-pressed="true"] { color: var(--chocolate2); border-color: var(--chocolate); background: var(--bege); }
+.admin__vazio { list-style: none; padding: 18px; text-align: center; color: var(--suave); background: #fff; border-radius: 16px; }
+@media (max-width: 640px) {
+  .gabas { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; }
+  .gabas::-webkit-scrollbar { display: none; }
+  .gfiltros { flex-direction: column; align-items: stretch; }
+  .gfiltros input { flex: none; width: 100%; }
+}

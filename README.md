@@ -48,6 +48,7 @@ node scripts/pec3d/capturar-pagina.mjs [url]          # telas do /3d para o cart
 node scripts/pec3d/gerar-catalogo.mjs                 # catálogo de reserva do /3d/catalogo, a partir do Supabase
 node scripts/pec3d/sql-carga-inicial.mjs <pasta-export> # SQL da carga inicial dos produtos no Supabase
 node scripts/pec3d/testar-gestor.mjs [url]            # testes do catálogo e do gestor (com vite preview na 5192)
+node scripts/pec3d/capas-ilustrativas.mjs <pasta>      # capas de biblioteca → fotos ilustrativas + SQL
 ```
 
 ## Indexação
@@ -246,6 +247,13 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
   "Sob encomenda" no lugar do preço: são os produtos sugeridos na análise das bibliotecas, ainda
   sem peça pronta nem foto (mostram a logo e "Foto em breve"). Quando houver foto real, troque
   para "Ativo" no gestor. Os dados ficam em `supabase/pec3d/dados/`.
+- **Lista do gestor:** abas por categoria com contador (as 5 e "Sem categoria"; no celular,
+  deslizam para o lado), busca pelo nome (em todas as categorias, sem ligar para acento) e filtro
+  rápido de status. Dentro da categoria, a ordem é a do campo `ordem`. A categoria do produto é uma
+  lista fixa (`CATEGORIAS`, no `sb.js`); produto novo já vem na categoria da aba aberta.
+- **Capas de biblioteca:** `scripts/pec3d/capas-ilustrativas.mjs <pasta>` converte as capas de
+  `<pasta>/<slug>/` para `/3d/fotos/<slug>-ilustrativa-N.webp` e imprime o SQL que as grava no
+  produto como `ilustrativa` (selo "Foto ilustrativa"), atrás das fotos reais.
 - **Quem escreve:** só quem entrou com e-mail e senha, confirmou o **segundo fator** (código de 6
   dígitos de um app autenticador, TOTP do Supabase; no token, `aal2`) **e** tem o e-mail na tabela
   `admins` (RLS em `produtos` e nas fotos do bucket, pela função `private.is_admin()`). Ninguém
