@@ -240,6 +240,12 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
 - **Quem lê:** qualquer pessoa lê os produtos que não estão `pausado`. Rascunho aparece, como já
   aparecia no catálogo publicado; para tirar um produto do site, use "Esconder do site" (= pausado).
   `esgotado` aparece com o selo "Esgotado".
+- **Categorias e "sob encomenda"** (15/12): cada produto tem `categoria` (texto: Fé e Devoção,
+  Personalizados com nome, Lembrancinhas, Natal, Decoração; a ordem está em `CATEGORIAS`, no
+  `sb.js`), que vira o filtro do catálogo. O status `sob_encomenda` aparece no site com
+  "Sob encomenda" no lugar do preço: são os produtos sugeridos na análise das bibliotecas, ainda
+  sem peça pronta nem foto (mostram a logo e "Foto em breve"). Quando houver foto real, troque
+  para "Ativo" no gestor. Os dados ficam em `supabase/pec3d/dados/`.
 - **Quem escreve:** só quem entrou com e-mail e senha, confirmou o **segundo fator** (código de 6
   dígitos de um app autenticador, TOTP do Supabase; no token, `aal2`) **e** tem o e-mail na tabela
   `admins` (RLS em `produtos` e nas fotos do bucket, pela função `private.is_admin()`). Ninguém

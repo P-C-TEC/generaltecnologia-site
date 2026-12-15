@@ -25,8 +25,13 @@ export const IMAGEM_DO_COMPUTADOR = ['previa', 'simulacao']
 export const fotoDaPeca = (p) => (Array.isArray(p.fotos) ? p.fotos : []).find((f) => f && f.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo)) || null
 
 const real = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+// Categorias na ordem em que aparecem (as que não estiverem aqui vêm depois, em ordem alfabética)
+export const CATEGORIAS = ['Fé e Devoção', 'Personalizados com nome', 'Lembrancinhas', 'Natal', 'Decoração']
+export const ordemCategoria = (c) => (CATEGORIAS.includes(c) ? CATEGORIAS.indexOf(c) : CATEGORIAS.length)
+
 export function textoPreco(produto) {
   if (produto.status === 'esgotado') return 'Esgotado'
+  if (produto.status === 'sob_encomenda') return 'Sob encomenda'
   const n = produto.preco === null || produto.preco === undefined || produto.preco === '' ? NaN : Number(produto.preco)
   return Number.isFinite(n) && n > 0 ? real.format(n) : 'Sob consulta'
 }
@@ -35,6 +40,7 @@ export function textoPreco(produto) {
 export function cartaoProduto(p) {
   const art = document.createElement('article')
   art.className = 'produto'
+  art.dataset.categoria = p.categoria || 'Outros'
   const midia = document.createElement('div')
   midia.className = 'produto__midia'
   const foto = fotoDaPeca(p)

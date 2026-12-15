@@ -29,6 +29,13 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   ok(fonte === 'supabase' && n > 0, `catálogo lido do Supabase (${n} produtos)`)
   ok(await p.$$eval('.produto a.botao', (l) => l.every((a) => a.href === 'https://instagram.com/pectec3d' && a.target === '_blank')), 'todo "Comprar" abre o Instagram em nova aba')
   ok((await p.$$eval('.produto .ico-insta', (l) => l.length)) === n, 'ícone do Instagram em cada botão')
+  const cats = await p.$$eval('#filtro button', (l) => l.map((b) => b.textContent))
+  ok(cats[0] === 'Todas' && cats.length > 2, `filtro por categoria: ${cats.join(' · ')}`)
+  await p.click('#filtro button:nth-child(2)')
+  const vis = await p.$$eval('.catalogo .produto', (l) => l.filter((c) => !c.hidden).map((c) => c.dataset.categoria))
+  ok(vis.length > 0 && vis.length < n && vis.every((c) => c === cats[1]), `filtro "${cats[1]}" mostra só a categoria (${vis.length} de ${n})`)
+  await p.click('#filtro button:first-child')
+  ok((await p.$$eval('.catalogo .produto', (l) => l.filter((c) => !c.hidden).length)) === n, 'filtro "Todas" volta a mostrar tudo')
   await p.context().close()
 }
 
@@ -42,6 +49,7 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
         { slug: 'a', nome: 'Só prévia', descricao: '', preco: null, status: 'ativo', fotos: [{ caminho: '/3d/peca-bandeja.jpg', tipo: 'previa' }] },
         { slug: 'b', nome: 'Com foto', descricao: '', preco: 25, status: 'ativo', fotos: [{ caminho: '/3d/peca-ore-confie.jpg', tipo: 'simulacao' }, { caminho: 'b/1.webp', tipo: 'foto', largura: 1200, altura: 900 }] },
         { slug: 'c', nome: 'Ilustrativa', descricao: '', preco: null, status: 'ativo', fotos: [{ caminho: '/3d/peca-bandeja.jpg', tipo: 'ilustrativa' }] },
+        { slug: 'd', nome: 'Sob encomenda', descricao: '', preco: null, status: 'sob_encomenda', categoria: 'Natal', fotos: [] },
       ]),
     }),
   )
@@ -51,7 +59,7 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   ok(srcs[0] === '/3d/logo-sm.webp' && srcs[1].endsWith('/storage/v1/object/public/produtos/b/1.webp'), 'catálogo mostra só foto tirada da peça (prévia e simulação ficam de fora)')
   const avisos = await p.$$eval('.produto', (l) => l.map((e) => e.querySelector('.produto__aviso')?.textContent || ''))
   ok(srcs[2] === '/3d/peca-bandeja.jpg' && avisos[2] === 'Foto ilustrativa' && avisos[1] === '', 'foto ilustrativa aparece com o selo "Foto ilustrativa" (foto nossa, sem selo)')
-  ok((await p.$$eval('.produto__preco', (l) => l.map((e) => e.textContent))).join('|') === 'Sob consulta|R$ 25,00|Sob consulta', 'preço formatado e "Sob consulta" quando vazio')
+  ok((await p.$$eval('.produto__preco', (l) => l.map((e) => e.textContent))).join('|') === 'Sob consulta|R$ 25,00|Sob consulta|Sob encomenda', 'preço formatado, "Sob consulta" e "Sob encomenda" e "Sob consulta" quando vazio')
   await p.context().close()
 }
 
@@ -313,6 +321,8 @@ for (const caso of ['senha']) {
   await p.waitForSelector('#tela-editor:not([hidden])')
   await p.fill('input[name="preco"]', '49,90')
   await p.fill('textarea[name="cores"]', 'bege\nmarrom')
+  await p.fill('input[name="categoria"]', 'Natal')
+  await p.selectOption('select[name="status"]', 'sob_encomenda')
   const foto = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#c08a60' } }).jpeg().toBuffer()
   await writeFile('teste/foto-grande.jpg', foto)
   await p.setInputFiles('#arquivo', 'teste/foto-grande.jpg')
@@ -322,6 +332,7 @@ for (const caso of ['senha']) {
   await p.waitForSelector('#tela-lista:not([hidden])')
   ok(patch?.corpo.preco === 49.9, 'preço "49,90" gravado como 49.9')
   ok(JSON.stringify(patch?.corpo.cores) === '["bege","marrom"]', 'cores gravadas uma por linha')
+  ok(patch?.corpo.categoria === 'Natal' && patch?.corpo.status === 'sob_encomenda', 'gestor grava a categoria e o status "sob encomenda"')
   ok(patch?.auth?.startsWith('Bearer x.'), 'gravação vai com o token de quem entrou')
   ok(envio && /^image\/(webp|jpeg)$/.test(envio.tipo) && envio.url.includes('/storage/v1/object/produtos/chaveiro-nome/'), `foto enviada ao bucket como ${envio?.tipo}`)
   if (envio) {
