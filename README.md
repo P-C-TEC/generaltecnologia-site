@@ -237,8 +237,8 @@ Menu: **Vitrine · Personalizar**, mais o ícone do Instagram e o botão **Encom
   consulta"/"Sob encomenda", descrição, cores, variações e personalização, "Comprar" e, no
   celular, uma barra de compra fixa no rodapé; embaixo, peças da mesma categoria. Montada pelo
   `produto.js` a partir do Supabase.
-- **Personalizar (`/3d/personalizar`):** como pedir uma peça do seu jeito, em 3 passos, e o botão
-  para o Instagram.
+- **Personalizar (`/3d/personalizar`):** bloco "Faça sua encomenda" (frase, texto, e-mail e o botão
+  para o Instagram), sem o passo a passo, como o dono pediu.
 - **Vitrine (`/3d/vitrine`):** passear pelas peças em nichos, por categoria (deslizando), e ir
   para a compra ("Comprar" ou "Ver detalhes da peça", que abre a página do produto). Tem busca
   ("Buscar peça", sem ligar para acento, nome primeiro) e aceita `?cat=<categoria>`.
