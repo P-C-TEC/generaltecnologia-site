@@ -105,7 +105,7 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
   await p.waitForSelector('.pp__vazio')
   ok(true, 'produto inexistente: mensagem e link para o catálogo')
   await p.goto(pagina('personalizar'))
-  ok((await p.$$eval('.passos3 li', (l) => l.length)) === 0 && (await p.$eval('.encomendas h1', (h) => h.textContent)) === 'Faça sua encomenda' && (await p.$$eval('.encomendas a.botao', (l) => l.some((a) => a.protocol === 'mailto:' && a.pathname === 'pec3d@pectecs.com.br'))) && (await p.$$eval('.encomendas a.botao', (l) => l.some((a) => a.hostname === 'instagram.com' && a.pathname === '/pectec3d'))), 'Personalizar: "Faça sua encomenda" (sem passo a passo), e-mail e Instagram')
+  ok((await p.$$eval('.passos3 li', (l) => l.length)) === 3 && (await p.$eval('.encomendas h1', (h) => h.textContent)) === 'Faça sua encomenda' && (await p.$$eval('.encomendas a.botao', (l) => l.some((a) => a.protocol === 'mailto:' && a.pathname === 'pec3d@pectecs.com.br'))) && (await p.$$eval('.encomendas a.botao', (l) => l.some((a) => a.hostname === 'instagram.com' && a.pathname === '/pectec3d'))), 'Personalizar: "Faça sua encomenda", passo a passo de 3 itens, e-mail e Instagram')
   await p.goto(pagina('vitrine'))
   await p.waitForFunction(() => document.querySelectorAll('.alvo').length > 0, null, { timeout: 10000 })
   ok((await p.$$eval('.cats button', (l) => l.length)) >= 2, 'vitrine: abas por categoria')

@@ -256,3 +256,9 @@ body.celular .nicho__selo { left: 4px; bottom: 4px; font-size: 8px; padding: 2px
   .vtopo .vtopo__botao { margin-left: 8px; }
 }
 @media (max-width: 1180px), (max-aspect-ratio: 4/5) { .busca input, .busca input:focus { background: #2a1a10; } }
+/* celular: menu em pílula equilibrado — Vitrine e Personalizar em metades iguais, Instagram na ponta */
+@media (max-width: 820px), (max-aspect-ratio: 4/5) {
+  .pilula { justify-content: flex-start; padding: 0 calc(6 * var(--p)); }
+  .pilula a:not(.bolha) { flex: 1; text-align: center; }
+  .pilula .bolha { flex: none; }
+}
