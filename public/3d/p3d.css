@@ -172,3 +172,15 @@ h2 { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.8rem, 3.4v
   html { scroll-behavior: auto; }
   .botao, .card, .atalho { transition: none; }
 }
+
+/* ---------- foto ampliada (Peças) ---------- */
+.ampliavel { display: block; cursor: zoom-in; }
+.peca .ampliavel img { transition: transform .3s; }
+.peca .ampliavel:hover img { transform: scale(1.03); }
+.ampliar { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 96vh; overflow: visible; }
+.ampliar::backdrop { background: rgba(46, 30, 20, .82); }
+.ampliar img { display: block; width: auto; height: auto; max-width: min(92vw, 760px); max-height: 84vh; border-radius: 18px; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7); background: var(--bege); cursor: zoom-out; }
+.ampliar__legenda { margin: 12px 0 0; text-align: center; color: #fff; font-family: var(--titulo); font-weight: 600; font-size: 1.15rem; }
+.ampliar__fechar { position: absolute; top: -14px; right: -14px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; color: var(--chocolate); font-size: 1.7rem; line-height: 1; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+@media (max-width: 640px) { .ampliar__fechar { top: -18px; right: 0; } }
+@media (prefers-reduced-motion: reduce) { .peca .ampliavel img { transition: none; } }

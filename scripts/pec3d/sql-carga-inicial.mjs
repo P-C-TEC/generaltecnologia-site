@@ -1,8 +1,8 @@
 // SQL da carga inicial do catálogo da P&C TEC 3D no Supabase, a partir do export do catálogo.
 // Uso: node scripts/pec3d/sql-carga-inicial.mjs <pasta-export> > carga.sql
-//   Lê só o catalogo.json do export. As fotos apontam para os arquivos que o site já publica em
-//   /3d/fotos/ (gerados pelo gerar-catalogo.mjs); fotos novas entram pelo painel /3d/admin,
-//   no bucket "produtos". Reexecutar é seguro: atualiza pelo slug (on conflict).
+//   Lê só o catalogo.json do export. Imagens do computador (prévia do fatiador, simulação) não
+//   entram: as fotos das peças são as que a equipe envia pelo gestor /3d/admin (bucket "produtos").
+//   Reexecutar é seguro: atualiza pelo slug (on conflict).
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -18,7 +18,8 @@ const arr = (a) => `array[${(a ?? []).map(txt).join(', ')}]::text[]`
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? 'null' : String(Number(v)))
 
 const linhas = produtos.map((p, i) => {
-  const f = p.fotos?.[0]
+  // só fotos tiradas das peças; imagens do computador (prévia do fatiador, simulação) não entram
+  const f = (p.fotos ?? []).find((x) => !['previa', 'simulacao'].includes(x.tipo))
   const fotos = f ? [{ caminho: `/3d/fotos/${p.slug}.webp`, legenda: f.legenda ?? p.nome, tipo: f.tipo ?? 'foto', largura: f.largura, altura: f.altura }] : []
   return `  (${txt(p.slug)}, ${txt(p.nome)}, ${txt(p.descricao ?? '')}, ${num(p.preco)}, ${txt(p.status)}, ${(i + 1) * 10}, ${txt(p.linha)}, ${arr(p.cores)}, ${arr(p.variacoes)}, ${arr(p.personalizacao)}, ${txt(p.medidas_texto)}, ${txt(p.material)}, ${txt(p.credito)}, ${txt(JSON.stringify(fotos))}::jsonb)`
 })

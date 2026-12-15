@@ -45,7 +45,7 @@ node scripts/gtrestaurante/otimizar-telas.mjs         # telas, imagem de compart
 node scripts/gtrestaurante/gerar-legais.mjs           # termos e privacidade do GTRestaurante
 node scripts/pec3d/gerar-imagens.mjs <pasta-final>    # logo, cards, recortes das peças e og da P&C TEC 3D
 node scripts/pec3d/capturar-pagina.mjs [url]          # telas do /3d para o cartão da home
-node scripts/pec3d/gerar-catalogo.mjs <pasta-export>  # catálogo estático (reserva) do /3d/catalogo a partir do export
+node scripts/pec3d/gerar-catalogo.mjs                 # catálogo de reserva do /3d/catalogo, a partir do Supabase
 node scripts/pec3d/sql-carga-inicial.mjs <pasta-export> # SQL da carga inicial dos produtos no Supabase
 node scripts/pec3d/testar-gestor.mjs [url]            # testes do catálogo e do gestor (com vite preview na 5192)
 ```
@@ -209,12 +209,15 @@ biblioteca). O WhatsApp ainda não existe, e o lugar dele está comentado na se�
 
 **Catálogo.** A venda é pelo Instagram: cada produto tem foto, nome, descrição, preço e o botão
 "Comprar", que abre o @pectec3d em nova aba; frete, retirada e pagamento são combinados lá (não há
-carrinho). A seção é HTML estático gerado por `scripts/pec3d/gerar-catalogo.mjs` a partir do export
-do catálogo (`catalogo/_export/` da pasta da impressora, fora do repositório), entre os marcadores
-`CATALOGO:INICIO` e `CATALOGO:FIM` do `catalogo/index.html`; é a reserva do catálogo do Supabase (ver abaixo). O script lê só o `catalogo.json` e as fotos que
-ele cita (o resto daquela pasta tem custos internos), mostra todo produto que não esteja `pausado`,
-escreve "Sob consulta" quando o preço está vazio e mantém o crédito CC BY de cada produto. Para
-atualizar preços ou produtos: rode o export lá, depois este script, e publique.
+carrinho). Os produtos são cuidados pelo gestor `/3d/admin` (ver "Gestor de produtos").
+
+**Só fotos tiradas das peças.** O catálogo não mostra imagem do computador (prévia do fatiador,
+simulação): fotos com `tipo` `previa` ou `simulacao` são ignoradas no site e não entram na carga
+inicial. Produto sem foto aparece com a logo e "Foto em breve" até alguém enviar a foto pelo
+gestor.
+
+**Peças.** Em `/3d/pecas`, tocar numa peça ou num card abre a foto ampliada (`ampliar.js`, um
+`<dialog>`; fecha no X, no Esc ou tocando fora). Sem script, o link abre a imagem sozinha.
 
 ### Páginas
 
@@ -244,8 +247,9 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
   (*Authentication → Multi-Factor*); se um dia aparecer erro ao cadastrar, confira ali.
 - **Chaves:** o site usa só a chave publicável (`public/3d/sb.js`). A secreta (service_role)
   nunca entra no site nem no repositório.
-- **Página `/3d/catalogo`:** já vem com o catálogo estático (gerado do export); o
-  `catalogo.js` troca pelo do Supabase. Se o Supabase falhar ou demorar mais de 6 s, fica o
+- **Página `/3d/catalogo`:** já vem com um catálogo de reserva no HTML, entre os marcadores
+  `CATALOGO:INICIO` e `CATALOGO:FIM`, gerado do próprio Supabase por `gerar-catalogo.mjs` (rode e
+  publique de vez em quando, para a reserva não ficar velha); o `catalogo.js` troca pelo do Supabase. Se o Supabase falhar ou demorar mais de 6 s, fica o
   estático: a página nunca fica em branco.
 - **Gestor `/3d/admin`** (fora da busca: `noindex`, `robots.txt` e cabeçalho): entra por link
   mágico (`create_user: false`, então a página nunca cria conta); lista os produtos; inclui e edita
