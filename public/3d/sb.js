@@ -30,8 +30,21 @@ export const fotosDaPeca = (p) => (Array.isArray(p.fotos) ? p.fotos : []).filter
 export const fotoDaPeca = (p) => fotosDaPeca(p)[0] || null
 
 const real = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
-// Categorias na ordem em que aparecem (as que não estiverem aqui vêm depois, em ordem alfabética)
-export const CATEGORIAS = ['Fé e Devoção', 'Personalizados com nome', 'Lembrancinhas', 'Natal', 'Decoração']
+// Categorias na ordem em que aparecem (ranking de potencial de venda da análise de 15/12/2026;
+// as que não estiverem aqui vêm depois, em ordem alfabética)
+export const CATEGORIAS = [
+  'Personalizados com nome',
+  'Fé e Devoção',
+  'Lembrancinhas',
+  'Datas comemorativas',
+  'Natal',
+  'Luminárias',
+  'Chaveiros fofos',
+  'Decoração',
+  'Acessórios',
+  'Casa e cozinha',
+  'Escritório',
+]
 export const ordemCategoria = (c) => (CATEGORIAS.includes(c) ? CATEGORIAS.indexOf(c) : CATEGORIAS.length)
 
 export function textoPreco(produto) {

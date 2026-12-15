@@ -1,0 +1,64 @@
+// P&C TEC 3D — modelos do MakerWorld que vendemos sob encomenda (licença conferida na página de cada um
+// em 15/12/2026; ver docs/produtos/pec-3d-analise-makerworld.md na pasta da empresa).
+// foto: false = a capa do modelo não serve (texto por cima, logo de terceiros, nomes ou rostos de pessoas,
+// ou é só a tela do fatiador); o produto entra com "Foto em breve".
+// junta: o modelo entra num produto que já existe (ganha a capa como 2ª foto e o crédito).
+export const MODELOS = [
+  // Personalizados com nome (os geradores de chaveiro com nome já estão em "Chaveiros personalizados")
+  { id: 3280391, autor: 'GK3D', lic: 'BY-SA', junta: 'marcador-de-biblia-com-nome' },
+  { id: 2217530, autor: 'Specter', lic: 'BY', categoria: 'Personalizados com nome', ordem: 220, slug: 'placa-com-nome', nome: 'Placa com nome', descricao: 'Placa com o nome que você quiser e um desenho de enfeite: para a porta de casa, do quarto, da loja ou da baia do cavalo.' },
+  // Fé e Devoção
+  { id: 2579838, autor: 'RamonZin', lic: 'BY', categoria: 'Fé e Devoção', ordem: 155, slug: 'divino-espirito-santo', nome: 'Divino Espírito Santo', descricao: 'A pomba do Divino Espírito Santo com raios em volta: símbolo de paz e proteção para a parede, o oratório ou para presentear.' },
+  { id: 3272633, autor: 'Elkabong58', lic: 'BY', categoria: 'Fé e Devoção', ordem: 160, slug: 'chaveiro-nossa-senhora-aparecida', nome: 'Chaveiro Nossa Senhora Aparecida', descricao: 'Chaveiro de Nossa Senhora Aparecida, com 6,5 cm: a Padroeira sempre com você, e uma ótima lembrancinha de fé.' },
+  { id: 2707957, autor: 'dougpazini', lic: 'BY', categoria: 'Fé e Devoção', ordem: 165, slug: 'cruz-decorativa-com-base', nome: 'Cruz decorativa com base', descricao: 'Cruz vazada com a face de Jesus e símbolos da fé, de pé numa base de encaixe: para a estante, o oratório ou a mesa.' },
+  { id: 3516975, autor: 'THREE_D_LAB', lic: 'BY', categoria: 'Fé e Devoção', ordem: 170, slug: 'nossa-senhora-com-vela-de-led', nome: 'Nossa Senhora com vela de LED', descricao: 'Nossa Senhora com manto em textura de crochê, numa bandejinha com vela de LED: uma luz suave para o cantinho de oração.' },
+  // Lembrancinhas (batizado e comunhão; o anjinho de lembrancinha já existe)
+  { id: 2325698, autor: 'Jael', lic: 'BY', categoria: 'Lembrancinhas', ordem: 320, slug: 'lembranca-de-batizado-com-anjo', nome: 'Lembrança de batizado com anjo', descricao: 'Plaquinha de batizado com um anjinho em relevo, o nome e a data: uma lembrança para os padrinhos e convidados guardarem.', foto: false },
+  { id: 3302348, autor: 'Emiliano Fiorotto', lic: 'BY-SA', categoria: 'Lembrancinhas', ordem: 325, slug: 'chaveiro-cruz-e-pomba', nome: 'Chaveiro cruz e pomba', descricao: 'Chaveiro de cruz vazada com a pomba do Espírito Santo: delicado e leve, perfeito para lembrancinha de batizado, comunhão ou crisma.' },
+  // Datas comemorativas
+  { id: 2526988, autor: '3d_creativa', lic: 'BY-SA', categoria: 'Datas comemorativas', ordem: 600, slug: 'topo-de-bolo-terco', nome: 'Topo de bolo terço', descricao: 'Terço para enfeitar o bolo da Primeira Comunhão, do batizado ou da crisma, na cor que combinar com a festa.' },
+  { id: 1198412, autor: 'nxbalazs', lic: 'BY', categoria: 'Datas comemorativas', ordem: 605, slug: 'topo-de-bolo-aniversario', nome: 'Topo de bolo de aniversário', descricao: 'Topo de bolo em letra cursiva, para deixar o bolo de aniversário ainda mais bonito, na cor da festa.' },
+  { id: 1950623, autor: 'zelvacrafting', lic: 'BY', categoria: 'Datas comemorativas', ordem: 610, slug: 'numeros-de-aniversario-rendados', nome: 'Números de aniversário rendados', descricao: 'Números vazados com desenho rendado, para a idade do aniversariante ou os anos de casados: no bolo, na mesa ou na decoração.' },
+  { id: 89698, autor: 'soukup273', lic: 'BY', categoria: 'Datas comemorativas', ordem: 615, slug: 'rosa-com-caule', nome: 'Rosa com caule', descricao: 'Uma rosa que não murcha: presente para o Dia das Mães, o Dia da Mulher, o Dia dos Namorados ou qualquer dia especial. Avulsa ou em buquê.' },
+  { id: 2271321, autor: 'S3D Studio', lic: 'BY-SA', categoria: 'Datas comemorativas', ordem: 620, slug: 'plaquinha-de-pet-com-nome', nome: 'Plaquinha de pet com nome', descricao: 'Plaquinha em forma de ossinho com o nome do seu pet e o seu telefone, para a coleira.', foto: false },
+  // Natal (o presépio já existe)
+  { id: 3661922, autor: 'RhianSampaio', lic: 'BY', junta: 'presepio-sagrada-familia' },
+  { id: 3537527, autor: 'astavr', lic: 'CC0', categoria: 'Natal', ordem: 420, slug: 'bandeja-de-natal-para-doces', nome: 'Bandeja de Natal para doces', descricao: 'Bandeja com uma vilinha de Natal, casinha, pinheiros e presentes, para servir doces e chocolates na ceia.' },
+  { id: 1946907, autor: '3DSolutionNahe', lic: 'CC0', categoria: 'Natal', ordem: 425, slug: 'enfeite-sagrada-familia', nome: 'Enfeite Sagrada Família', descricao: 'Enfeite redondo para a árvore com a silhueta de Maria, José e o Menino Jesus sob a Estrela de Belém.' },
+  { id: 2083789, autor: 'ORI_3D', lic: 'BY', categoria: 'Natal', ordem: 430, slug: 'anjinho-para-a-arvore', nome: 'Anjinho para a árvore', descricao: 'Anjinho de mãos postas para pendurar na árvore de Natal, nas cores que você escolher.' },
+  // Luminárias
+  { id: 31191, autor: 'TBone_427120', lic: 'BY-SA', categoria: 'Luminárias', ordem: 700, slug: 'luminaria-lua-globo', nome: 'Luminária Lua', descricao: 'Luminária em forma de Lua cheia, com as crateras em relevo que aparecem quando acende: para o quarto ou a sala.' },
+  { id: 1218659, autor: 'Bigfoot', lic: 'CC0', categoria: 'Luminárias', ordem: 705, slug: 'luminaria-lua-15-cm', nome: 'Luminária Lua 15 cm', descricao: 'Lua de 15 cm sobre uma base de pedra: um abajur de luz suave para a mesa de cabeceira.' },
+  { id: 696973, autor: 'Maxime Labelle', lic: 'BY-SA', categoria: 'Luminárias', ordem: 710, slug: 'cubo-de-litofania-com-suas-fotos', nome: 'Cubo de litofania com suas fotos', descricao: 'Luminária em cubo com as suas fotos em litofania: apagada parece branca, acesa mostra as imagens. Presente para guardar.' },
+  { id: 38209, autor: 'I3ddruckmarc', lic: 'CC0', categoria: 'Luminárias', ordem: 715, slug: 'moldura-de-litofania', nome: 'Moldura de litofania com a sua foto', descricao: 'Porta-retrato de litofania: a sua foto aparece contra a luz da janela ou de um LED.', foto: false },
+  // Chaveiros fofos
+  { id: 1925739, autor: 'Amanda Roos', lic: 'CC0', categoria: 'Chaveiros fofos', ordem: 800, slug: 'cobrinha-articulada', nome: 'Cobrinha articulada', descricao: 'Cobrinha articulada que mexe e enrola: brinquedo antiestresse, em três tamanhos e em muitas cores.' },
+  { id: 2653169, autor: 'Amanda Roos', lic: 'CC0', categoria: 'Chaveiros fofos', ordem: 805, slug: 'axolote-articulado', nome: 'Axolote articulado', descricao: 'Axolote articulado e fofo, que mexe as patinhas e a cauda: para a mesa, a mochila ou para presentear.' },
+  { id: 2326479, autor: 'LukesWorkshopBuilds', lic: 'BY-SA', categoria: 'Chaveiros fofos', ordem: 810, slug: 'chaveiro-dinossauro-articulado', nome: 'Chaveiro dinossauro articulado', descricao: 'Chaveiro de dinossauro rex articulado, que balança o corpo todo: a criançada adora.' },
+  { id: 3056321, autor: 'Doxico', lic: 'BY', categoria: 'Chaveiros fofos', ordem: 815, slug: 'chaveiro-de-anjo', nome: 'Chaveiro de anjo', descricao: 'Chaveiro de anjinho com asas detalhadas: para as chaves, a bolsa ou como lembrancinha.' },
+  // Decoração (vasos e casa)
+  { id: 2185147, autor: 'DueMakers', lic: 'BY-SA', categoria: 'Decoração', ordem: 520, slug: 'vaso-moderno-ondulado', nome: 'Vaso moderno ondulado', descricao: 'Vaso decorativo de linhas onduladas, para flores secas e arranjos: um toque moderno na sala.', foto: false },
+  { id: 2647365, autor: 'LAYR Studio', lic: 'CC0', categoria: 'Decoração', ordem: 525, slug: 'vaso-torcido', nome: 'Vaso torcido', descricao: 'Vaso com frisos que giram de baixo para cima, em três tamanhos: bonito sozinho ou com flores secas.' },
+  { id: 3073778, autor: 'OskarEmde', lic: 'CC0', categoria: 'Decoração', ordem: 530, slug: 'vaso-canelado', nome: 'Vaso canelado', descricao: 'Vaso canelado de estilo escandinavo, para flores secas e arranjos, em cores neutras.' },
+  { id: 1972600, autor: 'KJ Design', lic: 'BY-SA', categoria: 'Decoração', ordem: 535, slug: 'vasinho-de-aneis', nome: 'Vasinho de anéis', descricao: 'Vasinho em forma de anéis empilhados, para uma plantinha na mesa, na estante ou na janela.' },
+  { id: 1514079, autor: 'KL Worx', lic: 'BY-SA', categoria: 'Decoração', ordem: 540, slug: 'fruteira-vazada', nome: 'Fruteira vazada', descricao: 'Tigela de trama vazada para frutas, chaves ou enfeites: leve e moderna.', foto: false },
+  { id: 896204, autor: 'JakeAceBlade', lic: 'BY-SA', categoria: 'Decoração', ordem: 545, slug: 'bandeja-topografica', nome: 'Bandeja topográfica', descricao: 'Bandeja com desenho de curvas de nível, para chaves, relógio e miudezas na mesa ou na entrada.' },
+  { id: 210805, autor: 'peter.erwig', lic: 'BY-SA', categoria: 'Decoração', ordem: 550, slug: 'porta-retrato-com-suporte', nome: 'Porta-retrato com suporte', descricao: 'Porta-retrato simples, de pé num suporte redondo, para a foto que você mais gosta.' },
+  { id: 1936577, autor: 'PediMR', lic: 'BY-ND', categoria: 'Decoração', ordem: 555, slug: 'arvore-porta-retratos', nome: 'Árvore porta-retratos', descricao: 'Árvore com galhos que seguram fotos da família e um coração no meio: presente para pais e avós.', foto: false },
+  // Acessórios
+  { id: 2669566, autor: 'alainpoli147', lic: 'BY-SA', categoria: 'Acessórios', ordem: 900, slug: 'suporte-de-celular-de-mesa', nome: 'Suporte de celular de mesa', descricao: 'Suporte de celular inclinado, firme e minimalista, para assistir, fazer chamadas ou carregar na mesa.' },
+  { id: 481259, autor: 'Gugly', lic: 'BY', categoria: 'Acessórios', ordem: 905, slug: 'suporte-de-fone-para-mesa', nome: 'Suporte de fone para mesa', descricao: 'Suporte de fone de ouvido que prende na lateral da mesa com rosca: o fone sempre à mão e fora do caminho.' },
+  { id: 1164732, autor: 'Erik Kancler', lic: 'BY', categoria: 'Acessórios', ordem: 910, slug: 'caixa-com-gavetas', nome: 'Caixa com gavetas', descricao: 'Caixinha com três gavetas para joias, bijuterias ou miudezas, com divisórias do jeito que você precisar.' },
+  { id: 1467246, autor: 'pj_hack', lic: 'BY-SA', categoria: 'Acessórios', ordem: 915, slug: 'suporte-de-celular-para-carro', nome: 'Suporte de celular para carro', descricao: 'Suporte de celular reforçado para a saída de ar do carro, com garras largas e ajuste por rosca.' },
+  // Casa e cozinha
+  { id: 2266167, autor: 'Monalisa', lic: 'CC0', categoria: 'Casa e cozinha', ordem: 1000, slug: 'porta-chaves-deus-e-bom', nome: 'Porta-chaves “Deus é bom o tempo todo”', descricao: 'Porta-chaves de parede com a frase “Deus é bom o tempo todo”: fé e organização logo na entrada de casa.' },
+  { id: 229816, autor: 'SF3DPrints', lic: 'CC0', categoria: 'Casa e cozinha', ordem: 1005, slug: 'gancho-gatinho-na-caixa', nome: 'Gancho gatinho na caixa', descricao: 'Gancho de chaves em forma de caixinha: quando você pendura a chave, um gatinho espia lá de dentro.' },
+  { id: 125270, autor: 'Baughn', lic: 'BY-SA', categoria: 'Casa e cozinha', ordem: 1010, slug: 'porta-temperos-para-armario', nome: 'Porta-temperos para armário', descricao: 'Prateleirinha de temperos para parafusar na porta do armário: os potinhos à vista e a bancada livre.' },
+  { id: 1855416, autor: 'kobe', lic: 'BY', categoria: 'Casa e cozinha', ordem: 1015, slug: 'porta-temperos-em-degraus', nome: 'Porta-temperos em degraus', descricao: 'Organizador de temperos em degraus, para ver todos os potinhos de uma vez na bancada ou no armário.', foto: false },
+  // Escritório
+  { id: 13849, autor: 'squinn', lic: 'BY', categoria: 'Escritório', ordem: 1100, slug: 'enrolador-de-cabos', nome: 'Enrolador de cabos', descricao: 'Enrolador de cabo com manivela, para levar o carregador na bolsa sem embolar.' },
+  { id: 2525397, autor: 'Gekko', lic: 'BY', categoria: 'Escritório', ordem: 1105, slug: 'porta-canetas-bonequinhos', nome: 'Porta-canetas bonequinhos', descricao: 'Trio de bonequinhos de palito que seguram canetas e lápis: organização divertida para a mesa.', foto: false },
+  { id: 2842943, autor: 'crabinloan', lic: 'CC0', categoria: 'Escritório', ordem: 1110, slug: 'gaveta-sob-a-mesa', nome: 'Gaveta sob a mesa', descricao: 'Gaveta que parafusa embaixo do tampo da mesa, para guardar teclado, cadernos e miudezas.' },
+  { id: 1724626, autor: 'Tinker Link', lic: 'BY', categoria: 'Escritório', ordem: 1115, slug: 'prateleiras-em-degraus', nome: 'Prateleiras em degraus', descricao: 'Trio de degraus que se encaixam, para expor miniaturas, coleções e enfeites em alturas diferentes.' },
+]
+export const credito = (m) => `Modelo: ${m.autor}, ${m.lic === 'CC0' ? 'CC0 (domínio público)' : `CC ${m.lic}`}, MakerWorld`
