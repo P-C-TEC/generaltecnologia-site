@@ -280,3 +280,10 @@ a.produto__midia { display: block; }
 .passagem-dica:hover { opacity: 1; }
 @keyframes pec3d-dica { 0%, 100% { transform: none; } 50% { transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .passagem-dica b { animation: none; } }
+
+/* Início: dois cards em leque; de tempos em tempos (ou ao tocar no de trás) eles trocam de lugar */
+.hero__cards { display: grid; }
+.hero__cards img { grid-area: 1 / 1; transition: transform .7s cubic-bezier(.22, 1, .36, 1), filter .7s; }
+.hero__cards .frente { position: relative; z-index: 1; }
+.hero__cards .atras { z-index: 0; transform: rotate(-7deg) translate(-9%, 3%) scale(.93); filter: brightness(.97); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .hero__cards img { transition: none; } }
