@@ -84,23 +84,37 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   await p.context().close()
 }
 
-// 3) gestor: entrar sem sessão
+// 3) gestor: entrar com e-mail e senha (1º fator), e "esqueci minha senha"
 {
   const p = await nova()
-  let corpoOtp = null
-  await p.route(`${SB}/auth/v1/otp**`, async (r) => {
-    corpoOtp = { url: r.request().url(), corpo: JSON.parse(r.request().postData()) }
-    await r.fulfill({ status: 422, contentType: 'application/json', body: '{"error_code":"otp_disabled"}' })
+  let login = null
+  let recuperar = null
+  await p.route(`${SB}/auth/v1/token**`, async (r) => {
+    login = { url: r.request().url(), corpo: JSON.parse(r.request().postData()) }
+    await r.fulfill({ status: 400, contentType: 'application/json', body: '{"error_code":"invalid_credentials"}' })
   })
-  await p.goto(`${BASE}/3d/admin/index.html`)
-  ok(await p.isVisible('#tela-entrar'), 'sem sessão, mostra a tela de entrar')
+  await p.route(`${SB}/auth/v1/recover**`, async (r) => {
+    recuperar = { url: r.request().url(), corpo: JSON.parse(r.request().postData()) }
+    await r.fulfill({ contentType: 'application/json', body: '{}' })
+  })
+  await p.route(`${SB}/auth/v1/otp**`, (r) => {
+    ok(false, 'não deve mais pedir link mágico para entrar')
+    return r.abort()
+  })
+  await p.goto(`${BASE}/gestor3d/index.html`)
+  ok(await p.isVisible('#tela-entrar'), 'sem sessão, mostra a tela de entrar com e-mail e senha')
   ok((await p.getAttribute('meta[name="robots"]', 'content')) === 'noindex, nofollow', 'gestor com noindex')
-  await p.fill('input[name="email"]', 'Alguem@Exemplo.com')
+  await p.fill('#form-entrar input[name="email"]', 'Alguem@Exemplo.com')
+  await p.fill('#form-entrar input[name="senha"]', 'senha-errada')
   await p.click('#form-entrar button')
-  await p.waitForSelector('#aviso:not([hidden])')
-  ok(corpoOtp?.corpo.create_user === false && corpoOtp.corpo.email === 'alguem@exemplo.com', 'pede o link com create_user: false (não cria conta)')
-  ok(corpoOtp?.url.includes(encodeURIComponent('/3d/admin')), 'o link volta para /3d/admin')
-  ok((await p.textContent('#aviso')).includes('Se este e-mail tiver acesso'), 'resposta não revela se o e-mail tem acesso')
+  await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
+  ok(login?.url.includes('grant_type=password') && login.corpo.email === 'alguem@exemplo.com' && login.corpo.password === 'senha-errada', 'entra pelo e-mail e senha (grant_type=password)')
+  ok((await p.textContent('#aviso')).includes('E-mail ou senha incorretos') && (await p.isVisible('#tela-entrar')), 'senha errada: avisa e continua na tela de entrar')
+  await p.click('#esqueci')
+  await p.fill('#form-esqueci input[name="email"]', 'alguem@exemplo.com')
+  await p.click('#form-esqueci button')
+  await p.waitForFunction(() => document.querySelector('#aviso')?.textContent.includes('Se este e-mail'))
+  ok(recuperar?.corpo.email === 'alguem@exemplo.com' && recuperar.url.includes(encodeURIComponent('/gestor3d')), '"Esqueci minha senha" pede o link que volta para /gestor3d')
   await p.context().close()
 }
 
@@ -118,7 +132,7 @@ const PRODUTOS = [
   const p = await nova()
   await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessao)
   await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[]' }))
-  await p.goto(`${BASE}/3d/admin/index.html`)
+  await p.goto(`${BASE}/gestor3d/index.html`)
   await p.waitForSelector('#tela-sem-acesso:not([hidden])')
   ok(true, 'e-mail fora da lista de admins: tela "Sem acesso"')
   await p.context().close()
@@ -157,7 +171,7 @@ for (const caso of ['cadastro', 'codigo']) {
     }
     return r.fulfill({ status: 404, body: '{}' })
   })
-  await p.goto(`${BASE}/3d/admin/index.html`)
+  await p.goto(`${BASE}/gestor3d/index.html`)
   const tela = caso === 'cadastro' ? '#tela-2fa-cadastro' : '#tela-2fa'
   await p.waitForSelector(`${tela}:not([hidden])`)
   ok(!chamadas.some((c) => c.startsWith('produtos')), `${caso}: sem o segundo fator, a lista nem é pedida`)
@@ -175,6 +189,54 @@ for (const caso of ['cadastro', 'codigo']) {
   await p.waitForSelector('#tela-lista:not([hidden])')
   ok(tentativas === 2 && chamadas.includes('produtos com aal2'), `${caso}: código certo leva à lista, já com a sessão aal2`)
   if (caso === 'codigo') await p.screenshot({ path: 'teste/gestor-2fa-codigo-celular.png' })
+  await p.context().close()
+}
+
+// 4c) senha certa -> pede o código; link de "esqueci" -> código -> senha nova
+for (const caso of ['senha', 'recuperacao']) {
+  const p = await nova()
+  let novaSenha = null
+  await p.route(`${SB}/auth/v1/token**`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: jwt('aal1'), refresh_token: 'r1', expires_in: 3600 }) }))
+  await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"dono@exemplo.com"}]' }))
+  await p.route(`${SB}/rest/v1/produtos**`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(PRODUTOS) }))
+  await p.route(`${SB}/auth/v1/user`, async (r) => {
+    if (r.request().method() === 'PUT') {
+      novaSenha = { corpo: JSON.parse(r.request().postData()), auth: r.request().headers().authorization }
+      return r.fulfill({ contentType: 'application/json', body: '{"id":"u1"}' })
+    }
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ factors: [{ id: 'f1', factor_type: 'totp', status: 'verified' }] }) })
+  })
+  await p.route(`${SB}/auth/v1/factors/f1/challenge`, (r) => r.fulfill({ contentType: 'application/json', body: '{"id":"c1"}' }))
+  await p.route(`${SB}/auth/v1/factors/f1/verify`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: jwt('aal2'), refresh_token: 'r2', expires_in: 3600 }) }))
+  if (caso === 'senha') {
+    await p.goto(`${BASE}/gestor3d/index.html`)
+    await p.fill('#form-entrar input[name="email"]', 'dono@exemplo.com')
+    await p.fill('#form-entrar input[name="senha"]', 'senha-certa-123')
+    await p.click('#form-entrar button')
+  } else {
+    await p.goto(`${BASE}/gestor3d/index.html#access_token=${jwt('aal1')}&refresh_token=r1&expires_in=3600&type=recovery`)
+  }
+  await p.waitForSelector('#tela-2fa:not([hidden])')
+  ok(true, `${caso}: depois do 1º fator, pede o código do app (2º fator)`)
+  ok(!(await p.url()).includes('access_token'), `${caso}: nenhum token fica no endereço`)
+  await p.fill('#tela-2fa input[name="codigo"]', '123456')
+  await p.click('#tela-2fa button')
+  if (caso === 'senha') {
+    await p.waitForSelector('#tela-lista:not([hidden])')
+    ok(true, 'senha: código certo leva à lista')
+  } else {
+    await p.waitForSelector('#tela-nova-senha:not([hidden])')
+    await p.fill('#form-nova-senha input[name="senha"]', 'curta')
+    await p.fill('#form-nova-senha input[name="repetir"]', 'curta')
+    await p.click('#form-nova-senha button')
+    await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
+    ok(novaSenha === null, 'recuperação: senha curta é recusada antes de enviar')
+    await p.fill('#form-nova-senha input[name="senha"]', 'uma-senha-nova-boa')
+    await p.fill('#form-nova-senha input[name="repetir"]', 'uma-senha-nova-boa')
+    await p.click('#form-nova-senha button')
+    await p.waitForSelector('#tela-lista:not([hidden])')
+    ok(novaSenha?.corpo.password === 'uma-senha-nova-boa' && novaSenha.auth.includes(jwt('aal2').split('.')[1]), 'recuperação: senha nova só é salva depois do código (sessão aal2)')
+  }
   await p.context().close()
 }
 
@@ -199,7 +261,7 @@ for (const caso of ['cadastro', 'codigo']) {
     envio = { url: req.url(), tipo: req.headers()['content-type'], corpo: req.postDataBuffer() }
     await r.fulfill({ contentType: 'application/json', body: '{"Key":"x"}' })
   })
-  await p.goto(`${BASE}/3d/admin/index.html`)
+  await p.goto(`${BASE}/gestor3d/index.html`)
   await p.waitForSelector('#tela-lista:not([hidden])')
   ok((await p.$$eval('#lista li', (l) => l.length)) === 2, 'admin vê a lista (inclusive o pausado)')
   await p.screenshot({ path: 'teste/gestor-lista-celular.png', fullPage: true })

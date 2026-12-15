@@ -1,7 +1,7 @@
 // SQL da carga inicial do catálogo da P&C TEC 3D no Supabase, a partir do export do catálogo.
 // Uso: node scripts/pec3d/sql-carga-inicial.mjs <pasta-export> > carga.sql
 //   Lê só o catalogo.json do export. Imagens do computador (prévia do fatiador, simulação) não
-//   entram: as fotos das peças são as que a equipe envia pelo gestor /3d/admin (bucket "produtos").
+//   entram: as fotos das peças são as que a equipe envia pelo gestor /gestor3d (bucket "produtos").
 //   Reexecutar é seguro: atualiza pelo slug (on conflict).
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'

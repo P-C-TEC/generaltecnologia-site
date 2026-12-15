@@ -209,7 +209,7 @@ biblioteca). O WhatsApp ainda não existe, e o lugar dele está comentado na se�
 
 **Catálogo.** A venda é pelo Instagram: cada produto tem foto, nome, descrição, preço e o botão
 "Comprar", que abre o @pectec3d em nova aba; frete, retirada e pagamento são combinados lá (não há
-carrinho). Os produtos são cuidados pelo gestor `/3d/admin` (ver "Gestor de produtos").
+carrinho). Os produtos são cuidados pelo gestor `/gestor3d` (ver "Gestor de produtos").
 
 **Só fotos tiradas das peças.** O catálogo não mostra imagem do computador (prévia do fatiador,
 simulação): fotos com `tipo` `previa` ou `simulacao` são ignoradas no site e não entram na carga
@@ -235,11 +235,11 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
 - **Quem lê:** qualquer pessoa lê os produtos que não estão `pausado`. Rascunho aparece, como já
   aparecia no catálogo publicado; para tirar um produto do site, use "Esconder do site" (= pausado).
   `esgotado` aparece com o selo "Esgotado".
-- **Quem escreve:** só quem entrou pelo link mágico, confirmou o **segundo fator** (código de 6
+- **Quem escreve:** só quem entrou com e-mail e senha, confirmou o **segundo fator** (código de 6
   dígitos de um app autenticador, TOTP do Supabase; no token, `aal2`) **e** tem o e-mail na tabela
   `admins` (RLS em `produtos` e nas fotos do bucket, pela função `private.is_admin()`). Ninguém
   lista o bucket.
-- **Segundo fator no gestor:** no primeiro acesso depois do link, o gestor mostra um QR code para
+- **Segundo fator no gestor:** no primeiro acesso depois da senha, o gestor mostra um QR code para
   cadastrar o app autenticador (Google Authenticator, Microsoft Authenticator, Authy…); nos
   seguintes, pede o código. Sem o código não abre a lista e o banco recusa qualquer gravação.
   Perdeu o celular: no painel, *Authentication → Users →* a pessoa *→* remova o fator (MFA);
@@ -251,33 +251,36 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
   `CATALOGO:INICIO` e `CATALOGO:FIM`, gerado do próprio Supabase por `gerar-catalogo.mjs` (rode e
   publique de vez em quando, para a reserva não ficar velha); o `catalogo.js` troca pelo do Supabase. Se o Supabase falhar ou demorar mais de 6 s, fica o
   estático: a página nunca fica em branco.
-- **Gestor `/3d/admin`** (fora da busca: `noindex`, `robots.txt` e cabeçalho): entra por link
-  mágico (`create_user: false`, então a página nunca cria conta); lista os produtos; inclui e edita
-  nome, preço (vazio = "Sob consulta"), status, ordem, descrição, cores, personalização, crédito e
-  fotos; esconde ou remove. Fotos tiradas no celular são reduzidas no navegador (lado maior
-  1200 px, WebP, ou JPG onde o navegador não gera WebP) antes de subir.
-- **CSP:** `/3d` tem regra própria no `vercel.json`, igual à do site, liberando só
+- **Gestor `/gestor3d`** (o antigo `/3d/admin` redireciona para ele; fora da busca: `noindex`,
+  `robots.txt` e cabeçalho; arquivos em `public/gestor3d/`): entra com **e-mail e senha** (1º
+  fator, usuários criados no painel do Supabase; a página nunca cria conta) e o **código do app
+  autenticador** (2º fator). "Esqueci minha senha" manda um link que volta para `/gestor3d`; a
+  senha nova só é salva depois do código do app. Lista os produtos; inclui e edita nome, preço
+  (vazio = "Sob consulta"), status, ordem, descrição, cores, personalização, crédito e fotos;
+  esconde ou remove. Fotos tiradas no celular são reduzidas no navegador (lado maior 1200 px,
+  WebP, ou JPG onde o navegador não gera WebP) antes de subir.
+- **CSP:** `/3d` e `/gestor3d` têm regra própria no `vercel.json`, igual à do site, liberando só
   `https://wxhbcgqnscrxkntrpoyb.supabase.co` em `connect-src` e `img-src` (e `blob:` para a prévia
   das fotos no gestor).
 
-**Para o dono liberar o acesso (uma vez, no painel do Supabase, projeto pc-tec-3d):**
+**Para o dono liberar o acesso (no painel do Supabase, projeto pc-tec-3d):**
 
-1. *Authentication → URL Configuration*: em **Site URL**, `https://pectecs.com.br/3d/admin`; em
-   **Redirect URLs**, acrescente `https://pectecs.com.br/3d/admin`.
+1. *Authentication → URL Configuration*: em **Site URL**, `https://pectecs.com.br/gestor3d`; em
+   **Redirect URLs**, `https://pectecs.com.br/gestor3d` (é para onde volta o link de "esqueci
+   minha senha").
 2. *Authentication → Sign In / Providers*: deixe **Email** ligado e **desligue "Allow new users to
-   sign up"** (assim ninguém cria conta sozinho; o gestor já pede o link sem criar conta).
-3. *Authentication → Users → Add user → Create new user*: crie o usuário de cada pessoa (o e-mail
-   do dono e o da Laryssa), com "Auto Confirm User" marcado. Não precisa de senha: a entrada é
-   pelo link.
-4. *SQL Editor*: inclua os mesmos e-mails na allowlist (sempre em minúsculas):
+   sign up"** (ninguém cria conta sozinho).
+3. *Authentication → Users → Add user → Create new user*: e-mail e senha de cada pessoa, com
+   "Auto Confirm User" marcado.
+4. *SQL Editor*: inclua os mesmos e-mails na allowlist (sempre em minúsculas e entre aspas simples):
 
    ```sql
    insert into public.admins (email) values ('email-do-dono@...'), ('email-da-laryssa@...');
    ```
 
-5. Abra `https://pectecs.com.br/3d/admin`, digite o e-mail e use o link que chegar (no mesmo
-   aparelho). No primeiro acesso, cadastre o app autenticador pelo QR code; depois, é sempre link +
-   código de 6 dígitos. O e-mail de login sai pelo servidor de e-mail padrão do Supabase, que manda poucas
+5. Abra `https://pectecs.com.br/gestor3d`, entre com e-mail e senha e, no primeiro acesso,
+   cadastre o app autenticador pelo QR code; depois, é sempre senha + código de 6 dígitos.
+   O e-mail de "esqueci minha senha" sai pelo servidor padrão do Supabase, que manda poucas
    mensagens por hora; para mais, configure um SMTP próprio em *Authentication → Emails*.
 
 Para tirar alguém: `delete from public.admins where email = '...';` (e, se quiser, apague o

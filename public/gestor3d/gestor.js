@@ -1,7 +1,8 @@
-// P&C TEC 3D — gestor de produtos (/3d/admin). Sem biblioteca: fala direto com a API do Supabase.
-// Entrada por link mágico no e-mail (create_user: false: o gestor nunca cria conta). Quem pode
-// escrever é decidido no banco (RLS + tabela admins); esta página só mostra o que o banco deixa.
-import { SUPABASE_URL, SUPABASE_CHAVE, BUCKET, urlFoto, fotoNoBucket, textoPreco } from '../sb.js'
+// P&C TEC 3D — gestor de produtos (/gestor3d). Sem biblioteca: fala direto com a API do Supabase.
+// Entrada: e-mail e senha (1º fator) + código do app autenticador (2º fator, TOTP). O gestor nunca
+// cria conta: os usuários são criados no painel do Supabase. Quem pode escrever é decidido no banco
+// (RLS + tabela admins + aal2); esta página só mostra o que o banco deixa.
+import { SUPABASE_URL, SUPABASE_CHAVE, BUCKET, urlFoto, fotoNoBucket, textoPreco } from '/3d/sb.js'
 
 const CHAVE_SESSAO = 'pec3d-gestor-sessao'
 const LADO_MAX = 1200
@@ -40,13 +41,13 @@ function lerRetornoDoLink() {
   const h = new URLSearchParams(location.hash.slice(1))
   history.replaceState(null, '', location.pathname)
   if (h.get('error') || h.get('error_description')) {
-    return { erro: h.get('error_code') === 'otp_expired' ? 'O link expirou ou já foi usado. Peça um novo.' : 'Não foi possível entrar com esse link. Peça um novo.' }
+    return { erro: h.get('error_code') === 'otp_expired' ? 'O link expirou ou já foi usado. Peça um novo em "Esqueci minha senha".' : 'Esse link não funcionou. Peça um novo em "Esqueci minha senha".' }
   }
   const access = h.get('access_token')
   const refresh = h.get('refresh_token')
   if (!access || !refresh) return null
   guardarSessao({ access_token: access, refresh_token: refresh, expira_em: Date.now() + Number(h.get('expires_in') || 3600) * 1000 })
-  return { ok: true }
+  return { ok: true, recuperacao: h.get('type') === 'recovery' }
 }
 
 async function token() {
@@ -66,12 +67,26 @@ async function token() {
   return d.access_token
 }
 
-async function enviarLink(email) {
-  const volta = encodeURIComponent(`${location.origin}/3d/admin`)
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${volta}`, {
+// 1º fator: e-mail e senha
+async function entrarComSenha(email, senha) {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: 'POST',
     headers: { apikey: SUPABASE_CHAVE, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, create_user: false }),
+    body: JSON.stringify({ email, password: senha }),
+  })
+  if (r.status === 429) throw new ErroApi('Muitas tentativas seguidas. Espere alguns minutos e tente de novo.')
+  if (!r.ok) throw new ErroApi('E-mail ou senha incorretos.')
+  const d = await r.json()
+  guardarSessao({ access_token: d.access_token, refresh_token: d.refresh_token, expira_em: Date.now() + (d.expires_in || 3600) * 1000 })
+}
+
+// "Esqueci minha senha": o Supabase manda um link que volta para cá (type=recovery)
+async function pedirNovaSenha(email) {
+  const volta = encodeURIComponent(`${location.origin}/gestor3d`)
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${volta}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_CHAVE, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
   })
   return r.status
 }
@@ -181,7 +196,7 @@ async function confirmarCodigo(codigo) {
   guardarSessao({ access_token: d.access_token, refresh_token: d.refresh_token, expira_em: Date.now() + (d.expires_in || 3600) * 1000 })
   if (!temSegundoFator()) throw new ErroApi('O segundo fator não foi confirmado. Tente de novo.')
   avisar('Acesso confirmado.')
-  await abrirLista()
+  await depoisDoSegundoFator()
 }
 
 // ---------------- foto: reduzir no navegador ----------------
@@ -219,10 +234,11 @@ async function reduzir(arquivo) {
 }
 
 // ---------------- telas ----------------
-const TELAS = ['carregando', 'entrar', 'sem-acesso', '2fa-cadastro', '2fa', 'lista', 'editor']
+const TELAS = ['carregando', 'entrar', 'esqueci', 'nova-senha', 'sem-acesso', '2fa-cadastro', '2fa', 'lista', 'editor']
+const TELAS_SEM_SESSAO = ['entrar', 'esqueci']
 function mostrar(tela) {
   for (const t of TELAS) $(`tela-${t}`).hidden = t !== tela
-  const logado = Boolean(sessao) && tela !== 'entrar'
+  const logado = Boolean(sessao) && !TELAS_SEM_SESSAO.includes(tela)
   $('sair').hidden = !logado
   $('quem').hidden = !logado
   $('quem').textContent = logado ? emailDoToken(sessao.access_token) : ''
@@ -428,15 +444,40 @@ async function remover() {
   await abrirLista()
 }
 
+// Veio do link de "esqueci a senha": depois do código, cria a senha nova
+let trocandoSenha = sessionStorage.getItem('pec3d-trocar-senha') === '1'
+async function depoisDoSegundoFator() {
+  if (trocandoSenha) return mostrar('nova-senha')
+  await abrirLista()
+}
+async function salvarNovaSenha(senha, repetir) {
+  if (senha.length < 10) throw new ErroApi('A senha precisa ter pelo menos 10 caracteres.')
+  if (senha !== repetir) throw new ErroApi('As duas senhas não são iguais.')
+  await api('/auth/v1/user', { metodo: 'PUT', corpo: JSON.stringify({ password: senha }), cabecalhos: jsonSimples })
+  trocandoSenha = false
+  sessionStorage.removeItem('pec3d-trocar-senha')
+  avisar('Senha nova salva.')
+  await abrirLista()
+}
+
 // ---------------- início ----------------
 async function iniciar() {
   const retorno = lerRetornoDoLink()
   if (retorno?.erro) avisar(retorno.erro, 'erro')
+  if (retorno?.recuperacao) {
+    trocandoSenha = true
+    sessionStorage.setItem('pec3d-trocar-senha', '1')
+  }
   if (!sessao || !(await token())) return mostrar('entrar')
+  await continuarEntrada()
+}
+
+// depois do 1º fator: está na lista? já passou pelo 2º fator?
+async function continuarEntrada() {
   try {
     if (!(await ehAdmin())) return mostrar('sem-acesso')
     if (!temSegundoFator()) return await pedirSegundoFator()
-    await abrirLista()
+    await depoisDoSegundoFator()
   } catch (e) {
     avisar(e.message, 'erro')
     if (sessao) mostrar('sem-acesso')
@@ -452,21 +493,49 @@ const comErro = (fn) => async (ev) => {
   }
 }
 
+const emailValido = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)
+
 $('form-entrar').addEventListener(
   'submit',
   comErro(async (ev) => {
     const email = ev.target.email.value.trim().toLowerCase()
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new ErroApi('Digite um e-mail válido.')
+    const senha = ev.target.senha.value
+    if (!emailValido(email) || !senha) throw new ErroApi('Preencha o e-mail e a senha.')
     const bt = ev.target.querySelector('button')
     bt.disabled = true
     try {
-      const st = await enviarLink(email)
+      await entrarComSenha(email, senha)
+      ev.target.senha.value = ''
+      await continuarEntrada()
+    } finally {
+      bt.disabled = false
+    }
+  }),
+)
+$('esqueci').addEventListener('click', () => mostrar('esqueci'))
+$('voltar-entrar').addEventListener('click', () => mostrar('entrar'))
+$('form-esqueci').addEventListener(
+  'submit',
+  comErro(async (ev) => {
+    const email = ev.target.email.value.trim().toLowerCase()
+    if (!emailValido(email)) throw new ErroApi('Digite um e-mail válido.')
+    const bt = ev.target.querySelector('button')
+    bt.disabled = true
+    try {
+      const st = await pedirNovaSenha(email)
       if (st === 429) throw new ErroApi('Muitas tentativas seguidas. Espere alguns minutos e tente de novo.')
-      // 200 (enviado) e 422 (e-mail sem acesso) recebem a mesma resposta: a página não revela quem tem conta
+      // a resposta é a mesma para qualquer e-mail: a página não revela quem tem conta
       avisar('Se este e-mail tiver acesso, o link chega em instantes. Abra-o neste mesmo aparelho.')
     } finally {
       bt.disabled = false
     }
+  }),
+)
+$('form-nova-senha').addEventListener(
+  'submit',
+  comErro(async (ev) => {
+    await salvarNovaSenha(ev.target.senha.value, ev.target.repetir.value)
+    ev.target.reset()
   }),
 )
 $('sair').addEventListener('click', sair)
