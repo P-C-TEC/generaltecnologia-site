@@ -1,4 +1,4 @@
-// Imagens da página /3d (P&C 3D) a partir dos arquivos finais da marca.
+// Imagens da página /3d (P&C TEC 3D) a partir dos arquivos finais da marca.
 // Uso: node scripts/pec3d/gerar-imagens.mjs <pasta-final>
 //   <pasta-final> = marca/pec-3d/final da pasta da empresa (fora do repositório), com
 //   logo.svg, logo.png, card-1.jpg e card-2.jpg. A pasta de origem só é lida.
@@ -61,4 +61,4 @@ await sharp({ create: { width: 1200, height: 630, channels: 3, background: BEGE 
   .jpeg({ quality: 84, progressive: true, mozjpeg: true })
   .toFile(para('og-pec3d.jpg'))
 
-console.log(`ok  imagens da P&C 3D em ${SAIDA}`)
+console.log(`ok  imagens da P&C TEC 3D em ${SAIDA}`)
