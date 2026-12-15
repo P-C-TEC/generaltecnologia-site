@@ -1,4 +1,5 @@
 /* P&C TEC 3D — gestor de produtos. Usa as cores e letras do p3d.css; aqui só o que é do painel. */
+.admin [hidden] { display: none !important; }
 body.admin { min-height: 100vh; }
 .admin .topo__in { gap: 12px; }
 .admin__quem { margin-left: auto; color: var(--suave); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -68,3 +69,6 @@ body.admin { min-height: 100vh; }
 .admin__chave { text-align: center; font-size: .85rem; color: var(--suave); word-break: break-all; }
 .admin__chave code { font-size: .95rem; color: var(--chocolate2); font-weight: 700; letter-spacing: .5px; user-select: all; }
 #tela-2fa input[name="codigo"], #tela-2fa-cadastro input[name="codigo"] { font-size: 1.5rem; letter-spacing: 8px; text-align: center; }
+
+/* links em forma de texto (esqueci a senha, voltar) */
+.admin__link { margin-top: 14px; background: none; border: 0; padding: 6px 0; font: inherit; font-weight: 700; color: var(--chocolate); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

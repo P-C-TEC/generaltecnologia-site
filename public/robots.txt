@@ -6,6 +6,6 @@ Allow: /
 Disallow: /brand/manual-
 
 # Gestor de produtos da P&C TEC 3D (login)
-Disallow: /3d/admin
+Disallow: /gestor3d
 
 Sitemap: https://pectecs.com.br/sitemap.xml
