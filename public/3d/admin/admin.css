@@ -1,0 +1,61 @@
+/* P&C TEC 3D — gestor de produtos. Usa as cores e letras do p3d.css; aqui só o que é do painel. */
+body.admin { min-height: 100vh; }
+.admin .topo__in { gap: 12px; }
+.admin__quem { margin-left: auto; color: var(--suave); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.admin__main { max-width: 860px; margin: 0 auto; padding: 22px 16px 60px; }
+.admin h1 { font-family: var(--titulo); font-weight: 700; color: var(--chocolate); font-size: 1.6rem; margin: 0 0 10px; }
+.admin__cartao { background: #fff; border-radius: var(--raio); padding: 22px 20px; box-shadow: 0 18px 40px -28px rgba(94, 61, 39, .6); }
+.admin__dica { color: var(--suave); font-size: .88rem; margin: 6px 0 14px; }
+.admin__aviso { position: sticky; top: 70px; z-index: 10; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: #e9f3e6; color: #2f5a27; font-weight: 600; }
+.admin__aviso[data-tipo="erro"] { background: #f8e3df; color: #8a2b1d; }
+.admin__barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.admin__barra h1 { margin: 0; }
+
+.admin__form { display: grid; gap: 14px; margin-top: 12px; }
+.admin__form label { display: grid; gap: 5px; font-weight: 700; color: var(--chocolate2); font-size: .92rem; }
+.admin__form small { font-weight: 400; color: var(--suave); }
+.admin__form input, .admin__form select, .admin__form textarea {
+  font: inherit; font-weight: 400; color: var(--texto); width: 100%; padding: 11px 12px; border-radius: 12px;
+  border: 1.5px solid var(--nude2); background: var(--fundo); min-height: 46px;
+}
+.admin__form textarea { resize: vertical; }
+.admin__form input:focus, .admin__form select:focus, .admin__form textarea:focus { outline: none; border-color: var(--chocolate); background: #fff; }
+.admin__form input[readonly] { opacity: .7; }
+.admin__linha { display: grid; grid-template-columns: 1.2fr 1.4fr .8fr; gap: 12px; }
+
+.admin__lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.admin__item { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; background: #fff; border-radius: 16px; padding: 10px 12px; box-shadow: 0 10px 26px -22px rgba(94, 61, 39, .7); }
+.admin__item img { width: 64px; height: 64px; object-fit: contain; background: var(--bege); border-radius: 10px; }
+.admin__item div { display: grid; gap: 2px; min-width: 0; }
+.admin__item b { font-family: var(--titulo); font-weight: 600; color: var(--chocolate2); line-height: 1.25; }
+.admin__item span { font-size: .85rem; color: var(--suave); }
+.admin__item--pausado { opacity: .6; }
+.admin__status { justify-self: start; font-size: .72rem !important; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--bege); color: var(--chocolate) !important; }
+.admin__status--ativo { background: #e3f0de; color: #2f5a27 !important; }
+.admin__status--esgotado { background: #f6e6cf; color: #7a4a10 !important; }
+.admin__status--pausado { background: #e8e2dc; color: #6b625b !important; }
+
+.admin__fotos { border: 1.5px dashed var(--nude2); border-radius: 16px; padding: 12px 14px 16px; margin: 0; }
+.admin__fotos legend { font-weight: 700; color: var(--chocolate2); padding: 0 6px; }
+.admin__fotos-lista { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.admin__fotos-lista li { align-self: start; background: var(--bege); border-radius: 12px; overflow: hidden; }
+.admin__fotos-lista img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.admin__fotos-lista div { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 8px; background: #fff; }
+.admin__fotos-lista button { font: inherit; font-size: .8rem; font-weight: 700; color: var(--chocolate); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.admin__fotos-lista span { font-size: .78rem; font-weight: 700; color: var(--suave); }
+.admin__enviar { position: relative; overflow: hidden; cursor: pointer; display: inline-flex !important; width: auto !important; }
+.admin__enviar input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.admin__acoes { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+.botao--perigo { background: transparent; color: #8a2b1d; box-shadow: inset 0 0 0 2px #c9877b; }
+.botao--perigo:hover { background: #f8e3df; }
+.admin button.botao { border: 0; cursor: pointer; font: inherit; font-family: var(--titulo); font-weight: 600; }
+.admin button.botao:disabled { opacity: .6; cursor: wait; }
+
+@media (max-width: 640px) {
+  .admin__linha { grid-template-columns: 1fr 1fr; }
+  .admin__linha label:first-child { grid-column: 1 / -1; }
+  .admin__acoes .botao { flex: 1 1 100%; text-align: center; }
+  .admin__quem { display: none; }
+  .admin .topo__botao, .admin #sair { margin-left: auto; }
+}

@@ -18,7 +18,8 @@ horizontal. As páginas de produto e as legais continuam estáticas em `public/`
 - `public/gtrestaurante/` — página de vendas do GTRestaurante (HTML, `gtr.css` e `gtr.js` próprios, sem
   framework), termos e privacidade (gerados, ver abaixo) e as telas do app em `telas/`.
 - `public/plantemo/` — página do Plantemo, termos e privacidade (as legais são geradas, ver abaixo).
-- `public/3d/` — página da P&C TEC 3D, a marca de peças impressas em 3D (`p3d.css` próprio, sem script).
+- `public/3d/` — site da P&C TEC 3D, a marca de peças impressas em 3D (`p3d.css` próprio): início, `pecas/`,
+  `catalogo/` (lido do Supabase) e `encomendas/`, cada uma uma página; `admin/` é o gestor de produtos.
   As imagens saem dos arquivos finais da marca pelo `scripts/pec3d/gerar-imagens.mjs` (ver abaixo).
 - `public/brand/` — logos e os manuais de identidade (os manuais ficam fora da busca pelo
   `robots.txt`: não são segredo, mas não são linkados de lugar nenhum).
@@ -44,7 +45,9 @@ node scripts/gtrestaurante/otimizar-telas.mjs         # telas, imagem de compart
 node scripts/gtrestaurante/gerar-legais.mjs           # termos e privacidade do GTRestaurante
 node scripts/pec3d/gerar-imagens.mjs <pasta-final>    # logo, cards, recortes das peças e og da P&C TEC 3D
 node scripts/pec3d/capturar-pagina.mjs [url]          # telas do /3d para o cartão da home
-node scripts/pec3d/gerar-catalogo.mjs <pasta-export>  # seção Catálogo do /3d a partir do export
+node scripts/pec3d/gerar-catalogo.mjs <pasta-export>  # catálogo estático (reserva) do /3d/catalogo a partir do export
+node scripts/pec3d/sql-carga-inicial.mjs <pasta-export> # SQL da carga inicial dos produtos no Supabase
+node scripts/pec3d/testar-gestor.mjs [url]            # testes do catálogo e do gestor (com vite preview na 5192)
 ```
 
 ## Indexação
@@ -208,7 +211,61 @@ biblioteca). O WhatsApp ainda não existe, e o lugar dele está comentado na se�
 "Comprar", que abre o @pectec3d em nova aba; frete, retirada e pagamento são combinados lá (não há
 carrinho). A seção é HTML estático gerado por `scripts/pec3d/gerar-catalogo.mjs` a partir do export
 do catálogo (`catalogo/_export/` da pasta da impressora, fora do repositório), entre os marcadores
-`CATALOGO:INICIO` e `CATALOGO:FIM` do `index.html`. O script lê só o `catalogo.json` e as fotos que
+`CATALOGO:INICIO` e `CATALOGO:FIM` do `catalogo/index.html`; é a reserva do catálogo do Supabase (ver abaixo). O script lê só o `catalogo.json` e as fotos que
 ele cita (o resto daquela pasta tem custos internos), mostra todo produto que não esteja `pausado`,
 escreve "Sob consulta" quando o preço está vazio e mantém o crédito CC BY de cada produto. Para
 atualizar preços ou produtos: rode o export lá, depois este script, e publique.
+
+### Páginas
+
+Cada item do menu abre uma página (`/3d/pecas`, `/3d/catalogo`, `/3d/encomendas`); o início (`/3d`)
+fica só com a apresentação, os destaques e atalhos para as três. Topo e rodapé são repetidos em
+cada `index.html`: ao mudar um, mude os quatro (e o do `admin/`, que é mais simples).
+
+### Gestor de produtos (Supabase)
+
+O catálogo mora no projeto Supabase **pc-tec-3d** (ref `wxhbcgqnscrxkntrpoyb`, sa-east-1). As
+migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Supabase).
+
+- **Tabelas:** `produtos` (o que o site mostra) e `admins` (allowlist de e-mails do gestor).
+  Fotos no bucket público `produtos`.
+- **Quem lê:** qualquer pessoa lê os produtos que não estão `pausado`. Rascunho aparece, como já
+  aparecia no catálogo publicado; para tirar um produto do site, use "Esconder do site" (= pausado).
+  `esgotado` aparece com o selo "Esgotado".
+- **Quem escreve:** só quem entrou pelo link mágico **e** tem o e-mail na tabela `admins`
+  (RLS em `produtos` e nas fotos do bucket). Ninguém lista o bucket.
+- **Chaves:** o site usa só a chave publicável (`public/3d/sb.js`). A secreta (service_role)
+  nunca entra no site nem no repositório.
+- **Página `/3d/catalogo`:** já vem com o catálogo estático (gerado do export); o
+  `catalogo.js` troca pelo do Supabase. Se o Supabase falhar ou demorar mais de 6 s, fica o
+  estático: a página nunca fica em branco.
+- **Gestor `/3d/admin`** (fora da busca: `noindex`, `robots.txt` e cabeçalho): entra por link
+  mágico (`create_user: false`, então a página nunca cria conta); lista os produtos; inclui e edita
+  nome, preço (vazio = "Sob consulta"), status, ordem, descrição, cores, personalização, crédito e
+  fotos; esconde ou remove. Fotos tiradas no celular são reduzidas no navegador (lado maior
+  1200 px, WebP, ou JPG onde o navegador não gera WebP) antes de subir.
+- **CSP:** `/3d` tem regra própria no `vercel.json`, igual à do site, liberando só
+  `https://wxhbcgqnscrxkntrpoyb.supabase.co` em `connect-src` e `img-src` (e `blob:` para a prévia
+  das fotos no gestor).
+
+**Para o dono liberar o acesso (uma vez, no painel do Supabase, projeto pc-tec-3d):**
+
+1. *Authentication → URL Configuration*: em **Site URL**, `https://pectecs.com.br/3d/admin`; em
+   **Redirect URLs**, acrescente `https://pectecs.com.br/3d/admin`.
+2. *Authentication → Sign In / Providers*: deixe **Email** ligado e **desligue "Allow new users to
+   sign up"** (assim ninguém cria conta sozinho; o gestor já pede o link sem criar conta).
+3. *Authentication → Users → Add user → Create new user*: crie o usuário de cada pessoa (o e-mail
+   do dono e o da Laryssa), com "Auto Confirm User" marcado. Não precisa de senha: a entrada é
+   pelo link.
+4. *SQL Editor*: inclua os mesmos e-mails na allowlist (sempre em minúsculas):
+
+   ```sql
+   insert into public.admins (email) values ('email-do-dono@...'), ('email-da-laryssa@...');
+   ```
+
+5. Abra `https://pectecs.com.br/3d/admin`, digite o e-mail e use o link que chegar (no mesmo
+   aparelho). O e-mail de login sai pelo servidor de e-mail padrão do Supabase, que manda poucas
+   mensagens por hora; para mais, configure um SMTP próprio em *Authentication → Emails*.
+
+Para tirar alguém: `delete from public.admins where email = '...';` (e, se quiser, apague o
+usuário em *Authentication → Users*).
