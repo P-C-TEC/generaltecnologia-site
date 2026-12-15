@@ -6,6 +6,24 @@
 import { SUPABASE_URL, SUPABASE_CHAVE, urlFoto, fotoDaPeca, textoPreco, ordemCategoria, ligarComprar, urlProduto } from '/3d/sb.js'
 
 ligarComprar()
+import { criarPassagem, ligarGestos, PAGINAS } from '/3d/seguir.js'
+// a Vitrine fica entre o Início (em cima) e Personalizar (embaixo): passando da última categoria, desce;
+// voltando antes da primeira, sobe
+const passagem = criarPassagem({ ant: PAGINAS.inicio, prox: PAGINAS.personalizar })
+const seguir = {
+  el: null,
+  mostrar(sim) {
+    if (!this.el) {
+      this.el = document.createElement('button')
+      this.el.type = 'button'
+      this.el.className = 'vdica-prox'
+      this.el.innerHTML = '<span>Continue para Personalizar</span><b aria-hidden="true">↓</b>'
+      this.el.addEventListener('click', () => passagem.ir('baixo'))
+      document.body.append(this.el)
+    }
+    this.el.classList.toggle('vdica-prox--ver', !!sim)
+  },
+}
 
 const POR_PAREDE = 5
 const NOMES_LINHA = { religiosa: 'Religiosas', 'chaveiros-personalizados': 'Chaveiros', quadros: 'Quadros' }
@@ -189,7 +207,8 @@ function posicionar() {
       return Array.from({ length: qtd }, (_, j) => ({ x: k * W + (W - total) / 2 + j * (w + 14 * p), y: top, w, h: w * prop }))
     }
     // o chão fica na altura da parede mais cheia (2 + 3); paredes com menos nichos encostam nele
-    const fundo = 128 * p + 112 * p * prop + 32 * p + 92 * p * prop
+    const ESPACO = 58 * p // entre as filas: cabe o nome (2 linhas) e o preço da fila de cima
+    const fundo = 118 * p + 112 * p * prop + ESPACO + 92 * p * prop
     paredes.forEach((parede, k) => {
       const qtd = parede.indices.length
       let rs
@@ -197,7 +216,7 @@ function posicionar() {
       else if (qtd === 3) rs = linha(k, 3, 104 * p, 0)
       else {
         const cima = linha(k, 2, qtd === 4 ? 104 * p : 112 * p, 0)
-        const baixo = linha(k, qtd - 2, qtd === 4 ? 104 * p : 92 * p, cima[0].h + 32 * p)
+        const baixo = linha(k, qtd - 2, qtd === 4 ? 104 * p : 92 * p, cima[0].h + ESPACO)
         rs = [...cima, ...baixo]
       }
       const desce = fundo - Math.max(...rs.map((r) => r.y + r.h))
@@ -234,9 +253,10 @@ function atualizarTela() {
     const naTela = p.parede === paredeAtual
     const x = r.x - paredeAtual * W
     Object.assign(alvos[i].style, { left: `${x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, display: naTela ? '' : 'none' })
-    Object.assign(etiquetas[i].style, { left: `${x + r.w / 2}px`, top: `${r.y + r.h + (cel ? 6 : 16 * (r.w / 236))}px`, display: naTela ? '' : 'none' })
+    Object.assign(etiquetas[i].style, { left: `${x + r.w / 2}px`, top: `${r.y + r.h + (cel ? 6 : 16 * (r.w / 236))}px`, display: naTela ? '' : 'none', width: cel ? `${r.w + 10}px` : '' })
   })
   const pa = paredes[paredeAtual]
+  seguir.mostrar(estado === 'vitrine' && paredeAtual === paredes.length - 1)
   for (const b of $('cats').children) {
     const ativa = b.dataset.cat === pa.linha
     b.setAttribute('aria-current', ativa ? 'true' : 'false')
@@ -349,6 +369,7 @@ async function abrir(i) {
   atual = i
   preencher(i)
   document.body.classList.add('perto')
+  seguir.mostrar(false)
   etiquetas.forEach((e) => fade(e, 0, 300))
   nichos.forEach((n, k) => fade(n.querySelector('.nicho__brilho'), k === i ? 1 : 0, 600))
   fade($('texto'), 0, 300)
@@ -455,21 +476,41 @@ addEventListener('keydown', (ev) => {
 })
 // deslizar com o dedo ou o mouse, e rolagem lateral do trackpad
 let inicioToque = null
-$('cena').addEventListener('pointerdown', (ev) => (inicioToque = { x: ev.clientX, y: ev.clientY }))
-addEventListener('pointerup', (ev) => {
-  if (!inicioToque || estado !== 'vitrine') return (inicioToque = null)
-  const dx = ev.clientX - inicioToque.x
-  const dy = ev.clientY - inicioToque.y
+// deslizar: com o dedo (eventos de toque: o navegador cancela o "pointer" quando acha que é rolagem)
+// ou arrastando o mouse
+function deslizou(dx, dy) {
+  if (estado !== 'vitrine') return
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) return irParaParede(paredeAtual + (dx < 0 ? 1 : -1))
+  // para cima/baixo passa de categoria; nas pontas, quem cuida é a passagem entre páginas
+  if (dy < -50 && Math.abs(dy) > Math.abs(dx) && paredeAtual < paredes.length - 1) irParaParede(paredeAtual + 1)
+  if (dy > 50 && Math.abs(dy) > Math.abs(dx) && paredeAtual > 0) irParaParede(paredeAtual - 1)
+}
+$('cena').addEventListener('touchstart', (ev) => (inicioToque = ev.touches.length === 1 ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null), { passive: true })
+addEventListener('touchend', (ev) => {
+  if (!inicioToque) return
+  const t = ev.changedTouches[0]
+  const { x, y } = inicioToque
   inicioToque = null
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) irParaParede(paredeAtual + (dx < 0 ? 1 : -1))
+  deslizou(t.clientX - x, t.clientY - y)
+}, { passive: true })
+let inicioMouse = null
+$('cena').addEventListener('pointerdown', (ev) => (inicioMouse = ev.pointerType === 'mouse' ? { x: ev.clientX, y: ev.clientY } : null))
+addEventListener('pointerup', (ev) => {
+  if (!inicioMouse) return
+  const { x, y } = inicioMouse
+  inicioMouse = null
+  deslizou(ev.clientX - x, ev.clientY - y)
 })
 let rodaTravada = false
 addEventListener(
   'wheel',
   (ev) => {
-    if (estado !== 'vitrine' || rodaTravada) return
-    const d = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.shiftKey ? ev.deltaY : 0
-    if (Math.abs(d) < 20) return
+    if (estado !== 'vitrine') return
+    const d = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY
+    const vertical = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX)
+    // nas pontas, a rolagem vertical é da passagem entre páginas (ligarGestos, lá embaixo)
+    if (vertical && ((d > 0 && paredeAtual === paredes.length - 1) || (d < 0 && paredeAtual === 0))) return
+    if (rodaTravada || Math.abs(d) < 20) return
     rodaTravada = true
     irParaParede(paredeAtual + (d > 0 ? 1 : -1))
     setTimeout(() => (rodaTravada = false), 1000)
@@ -495,5 +536,66 @@ addEventListener('resize', () => {
 })
 
 montar(await carregarProdutos())
+const catPedida = new URLSearchParams(location.search).get('cat')
+if (catPedida) {
+  const k = paredes.findIndex((w) => w.linha === catPedida)
+  if (k >= 0) paredeAtual = k
+}
 posicionar()
 document.body.classList.add('pronto')
+
+// ---------- busca: acha a peça em qualquer categoria; tocar leva até ela ----------
+const semAcento = (x) => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const campo = $('busca')
+const caixa = $('resultados')
+function buscar() {
+  const termos = semAcento(campo.value).split(/\s+/).filter(Boolean)
+  if (!termos.length) return (caixa.hidden = true)
+  const achados = pecas
+    .map((p, i) => ({ p, i, texto: semAcento([p.nome, p.categoria, p.descricao, ...(p.cores || []), ...(p.personalizacao || [])].join(' ')) }))
+    .filter(({ texto }) => termos.every((t) => texto.includes(t)))
+    // primeiro quem tem a palavra no nome
+    .map((x) => ({ ...x, peso: termos.filter((t) => semAcento(x.p.nome).includes(t)).length }))
+    .sort((a, b) => b.peso - a.peso || a.i - b.i)
+  $('r-titulo').textContent = achados.length ? `${achados.length} ${achados.length === 1 ? 'peça' : 'peças'} para “${campo.value.trim()}”` : `Nada encontrado para “${campo.value.trim()}”`
+  const lista = $('r-lista')
+  lista.replaceChildren()
+  for (const { p, i } of achados.slice(0, 30)) {
+    const li = document.createElement('li')
+    const b = document.createElement('button')
+    b.type = 'button'
+    const foto = p.foto ? `<img src="${urlFoto(p.foto.caminho.replace(/\.webp$/, '-480.webp'))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${urlFoto(p.foto.caminho)}'">` : '<img src="/3d/logo-sm.webp" alt="" class="sem-foto">'
+    b.innerHTML = `${foto}<span><b></b><small></small></span>`
+    b.querySelector('b').textContent = p.nome
+    b.querySelector('small').textContent = `${p.categoria || ''} · ${textoPreco(p)}`
+    b.addEventListener('click', () => irParaPeca(i))
+    li.append(b)
+    lista.append(li)
+  }
+  if (!achados.length) lista.innerHTML = '<li class="resultados__nada">Tente outra palavra, ou <a href="/3d/personalizar">peça do seu jeito</a>.</li>'
+  caixa.hidden = false
+  // a lista abre acima do campo (ou abaixo, se não couber), sem cobri-lo
+  const r = campo.getBoundingClientRect()
+  const acima = r.top > 260
+  Object.assign(caixa.style, acima ? { top: 'auto', bottom: `${innerHeight - r.top + 8}px`, maxHeight: `${Math.min(440, r.top - 90)}px` } : { bottom: 'auto', top: `${r.bottom + 8}px`, maxHeight: `${Math.min(440, innerHeight - r.bottom - 16)}px` })
+}
+async function irParaPeca(i) {
+  caixa.hidden = true
+  campo.blur()
+  if (estado === 'perto') await voltar()
+  while (estado === 'ocupado') await new Promise((ok) => setTimeout(ok, 50))
+  if (pecas[i].parede !== paredeAtual) await irParaParede(pecas[i].parede)
+  abrir(i)
+}
+campo.addEventListener('input', buscar)
+campo.addEventListener('focus', () => campo.value && buscar())
+campo.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') { campo.value = ''; caixa.hidden = true; campo.blur() }
+  if (ev.key === 'Enter') caixa.querySelector('button:not(#r-fechar)')?.click()
+})
+$('r-fechar').addEventListener('click', () => { caixa.hidden = true; campo.value = '' })
+
+ligarGestos(passagem, {
+  podeDescer: () => estado === 'vitrine' && caixa.hidden && paredeAtual === paredes.length - 1,
+  podeSubir: () => estado === 'vitrine' && caixa.hidden && paredeAtual === 0,
+})

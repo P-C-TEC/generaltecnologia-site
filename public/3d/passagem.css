@@ -1,0 +1,13 @@
+/* cortina das passagens entre páginas (Início ⇄ Vitrine ⇄ Personalizar) */
+html { overscroll-behavior-y: none; }
+html.chegando::after {
+  content: attr(data-passagem); position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+  background: var(--passagem-cor); color: var(--passagem-tinta); font: 700 clamp(28px, 6vw, 56px)/1.1 Fredoka, Nunito, system-ui, sans-serif;
+  transition: opacity .45s ease .05s; pointer-events: none;
+}
+html.chegando.chegou::after { opacity: 0; }
+html.chegando body { animation: pec3d-sobe .6s cubic-bezier(.22,1,.36,1) both; }
+html.chegando.de-cima body { animation-name: pec3d-desce; }
+@keyframes pec3d-sobe { from { transform: translateY(48px); } to { transform: none; } }
+@keyframes pec3d-desce { from { transform: translateY(-48px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { html.chegando body { animation: none; } html.chegando::after { transition: none; } }

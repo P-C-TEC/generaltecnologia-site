@@ -276,3 +276,10 @@ a.produto__midia { display: block; }
   .barra-compra__texto span { font-size: .85rem; color: var(--chocolate); font-weight: 700; }
   .barra-compra .botao { flex: none; display: inline-flex; align-items: center; padding: 11px 20px; }
 }
+
+/* dica no pé da página: "Role para ver a Vitrine" */
+.passagem-dica { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 8px auto 26px; width: max-content; padding: 8px 18px; color: var(--chocolate); text-decoration: none; font: 700 15px/1.2 var(--titulo); opacity: .85; }
+.passagem-dica b { font-size: 20px; animation: pec3d-dica 1.8s ease-in-out infinite; }
+.passagem-dica:hover { opacity: 1; }
+@keyframes pec3d-dica { 0%, 100% { transform: none; } 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .passagem-dica b { animation: none; } }

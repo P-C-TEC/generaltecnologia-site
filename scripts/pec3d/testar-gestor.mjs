@@ -78,7 +78,7 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
     antigos: [...document.querySelectorAll('a')].filter((a) => /\/3d\/(pecas|encomendas)/.test(a.getAttribute('href') || '')).length,
     largura: document.documentElement.scrollWidth,
   }))
-  ok(inicio.menu === 'Vitrine|Catálogo|Personalizar', `menu: ${inicio.menu} (+ Instagram e Encomendar)`)
+  ok(inicio.menu === 'Vitrine|Personalizar', `menu: ${inicio.menu} (+ Instagram e Encomendar)`)
   ok(inicio.antigos === 0, 'início sem links para as páginas antigas (Peças, Encomendas)')
   ok(inicio.largura <= 390, 'início sem rolagem lateral no celular')
   await p.goto(pagina('catalogo'))
@@ -112,7 +112,12 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
   await p.locator('.alvo').first().click()
   await p.waitForSelector('#painel:not([hidden])')
   await p.waitForTimeout(1600)
-  ok((await p.$eval('#comprar', (a) => a.dataset.comprar)) && (await p.$eval('#ver-no-catalogo', (a) => a.getAttribute('href'))).startsWith('/3d/produto?p='), 'vitrine: painel com "Comprar" e "Ver no catálogo"')
+  ok((await p.$eval('#comprar', (a) => a.dataset.comprar)) && (await p.$eval('#ver-no-catalogo', (a) => a.getAttribute('href'))).startsWith('/3d/produto?p='), 'vitrine: painel com "Comprar" e "Ver detalhes da peça"')
+  await p.click('#voltar')
+  await p.waitForTimeout(1200)
+  await p.fill('#busca', 'presepio')
+  await p.waitForSelector('#resultados:not([hidden]) #r-lista li')
+  ok((await p.$$eval('#r-lista li', (l) => l.length)) >= 1 && /presépio/i.test(await p.textContent('#r-lista')), 'vitrine: busca sem acento acha o presépio')
   await p.context().close()
 }
 

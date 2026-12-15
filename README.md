@@ -225,14 +225,14 @@ personagem de marca. Os "Chaveiros personalizados" usam 5 capas assim (`/3d/foto
 
 ### Páginas (site de vendas)
 
-Menu: **Vitrine · Catálogo · Personalizar**, mais o ícone do Instagram e o botão **Encomendar**
+Menu: **Vitrine · Personalizar**, mais o ícone do Instagram e o botão **Encomendar**
 (leva a Personalizar). Topo e rodapé são repetidos em cada `index.html`: ao mudar um, mude todos
 (início, catálogo, produto, personalizar e, no estilo escuro, a vitrine).
 
 - **Início (`/3d`):** apresentação da marca (logo, slogan, texto de lançamento, destaques e
-  atalhos para Vitrine, Catálogo e Personalizar). O dono gosta dela assim: não mexer sem pedido.
-- **Catálogo (`/3d/catalogo`):** todas as peças, filtro por categoria, "Comprar" em todo cartão;
-  a foto e o nome levam à página do produto.
+  atalhos para Vitrine e Personalizar). O dono gosta dela assim: não mexer sem pedido.
+- **Catálogo (`/3d/catalogo`):** saiu do menu (a Vitrine tem tudo, com busca), mas continua no ar
+  como lista simples de todas as peças, com filtro por categoria e a reserva do HTML.
 - **Produto (`/3d/produto?p=<slug>`):** foto grande (e as outras em miniatura), preço ou "Sob
   consulta"/"Sob encomenda", descrição, cores, variações e personalização, "Comprar" e, no
   celular, uma barra de compra fixa no rodapé; embaixo, peças da mesma categoria. Montada pelo
@@ -240,7 +240,14 @@ Menu: **Vitrine · Catálogo · Personalizar**, mais o ícone do Instagram e o b
 - **Personalizar (`/3d/personalizar`):** como pedir uma peça do seu jeito, em 3 passos, e o botão
   para o Instagram.
 - **Vitrine (`/3d/vitrine`):** passear pelas peças em nichos, por categoria (deslizando), e ir
-  para a compra ("Comprar" ou "Ver no catálogo", que abre a página do produto).
+  para a compra ("Comprar" ou "Ver detalhes da peça", que abre a página do produto). Tem busca
+  ("Buscar peça", sem ligar para acento, nome primeiro) e aceita `?cat=<categoria>`.
+- **Passagem entre páginas:** Início → Vitrine → Personalizar ficam "empilhadas". No fim da página,
+  continuar rolando (roda) ou puxar com o dedo faz a de baixo subir; no topo, a de cima desce. Se
+  soltar antes, volta. Na Vitrine, rolar/deslizar troca de categoria e, nas pontas, de página.
+  Arquivos: `seguir.js` (`criarPassagem`, `ligarGestos`, `passagemDaPagina`), `passagem.js` e
+  `passagem.css` (cortina na chegada), `inicio-seguir.js` e `personalizar-seguir.js`. As páginas
+  com passagem desligam o puxar-para-atualizar (`overscroll-behavior-y: none`).
 - **Endereços antigos:** `/3d/pecas` vai para `/3d/catalogo` e `/3d/encomendas` para
   `/3d/personalizar` (redirecionamento permanente no `vercel.json`).
 - **"Comprar":** abre o Direct do @pectec3d (`https://ig.me/m/pectec3d`) e, como o Direct não aceita
