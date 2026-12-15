@@ -65,8 +65,9 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
 }
 
 // sessão simulada (token falso só para a página; a API é interceptada)
-const corpoJwt = Buffer.from(JSON.stringify({ email: 'dono@exemplo.com', role: 'authenticated' })).toString('base64url')
-const sessao = JSON.stringify({ access_token: `x.${corpoJwt}.y`, refresh_token: 'r', expira_em: Date.now() + 3600_000 })
+const jwt = (aal) => `x.${Buffer.from(JSON.stringify({ email: 'dono@exemplo.com', role: 'authenticated', aal })).toString('base64url')}.y`
+const sessaoCom = (aal) => JSON.stringify({ access_token: jwt(aal), refresh_token: 'r', expira_em: Date.now() + 3600_000 })
+const sessao = sessaoCom('aal2') // já passou pelo segundo fator
 const PRODUTOS = [
   { id: 'a1', slug: 'chaveiro-nome', nome: 'Chaveiro com nome', descricao: 'Desc', preco: null, status: 'ativo', ordem: 10, cores: ['bege'], personalizacao: [], credito: null, fotos: [{ caminho: '/3d/fotos/chaveiro-nome-2-linhas.webp', legenda: 'x', tipo: 'previa', largura: 640, altura: 296 }] },
   { id: 'a2', slug: 'nossa-senhora', nome: 'Nossa Senhora', descricao: 'Desc', preco: 89.9, status: 'pausado', ordem: 20, cores: [], personalizacao: [], credito: null, fotos: [] },
@@ -80,6 +81,60 @@ const PRODUTOS = [
   await p.goto(`${BASE}/3d/admin/index.html`)
   await p.waitForSelector('#tela-sem-acesso:not([hidden])')
   ok(true, 'e-mail fora da lista de admins: tela "Sem acesso"')
+  await p.context().close()
+}
+
+// 4b) gestor: segundo fator — primeira vez (cadastra o app) e nas próximas (pede o código)
+for (const caso of ['cadastro', 'codigo']) {
+  const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2 })
+  await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessaoCom('aal1'))
+  const chamadas = []
+  let tentativas = 0
+  await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"dono@exemplo.com"}]' }))
+  await p.route(`${SB}/rest/v1/produtos**`, (r) => {
+    chamadas.push(`produtos com ${r.request().headers().authorization.includes(jwt('aal2').split('.')[1]) ? 'aal2' : 'aal1'}`)
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(PRODUTOS) })
+  })
+  await p.route(`${SB}/auth/v1/**`, async (r) => {
+    const u = new URL(r.request().url())
+    const m = r.request().method()
+    chamadas.push(`${m} ${u.pathname}`)
+    if (u.pathname === '/auth/v1/user') {
+      const factors = caso === 'codigo' ? [{ id: 'f1', factor_type: 'totp', status: 'verified' }] : [{ id: 'f0', factor_type: 'totp', status: 'unverified' }]
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ email: 'dono@exemplo.com', factors }) })
+    }
+    if (u.pathname === '/auth/v1/factors/f0' && m === 'DELETE') return r.fulfill({ contentType: 'application/json', body: '{}' })
+    if (u.pathname === '/auth/v1/factors' && m === 'POST') {
+      const qr = 'data:image/svg+xml;utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>')
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'f1', type: 'totp', totp: { qr_code: qr, secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://x' } }) })
+    }
+    if (u.pathname.endsWith('/challenge')) return r.fulfill({ contentType: 'application/json', body: '{"id":"c1"}' })
+    if (u.pathname.endsWith('/verify')) {
+      tentativas++
+      const { code } = JSON.parse(r.request().postData())
+      if (code !== '123456') return r.fulfill({ status: 422, contentType: 'application/json', body: '{"error_code":"mfa_verification_failed"}' })
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: jwt('aal2'), refresh_token: 'r2', expires_in: 3600 }) })
+    }
+    return r.fulfill({ status: 404, body: '{}' })
+  })
+  await p.goto(`${BASE}/3d/admin/index.html`)
+  const tela = caso === 'cadastro' ? '#tela-2fa-cadastro' : '#tela-2fa'
+  await p.waitForSelector(`${tela}:not([hidden])`)
+  ok(!chamadas.some((c) => c.startsWith('produtos')), `${caso}: sem o segundo fator, a lista nem é pedida`)
+  if (caso === 'cadastro') {
+    ok((await p.textContent('#chave-totp')) === 'JBSWY3DPEHPK3PXP' && (await p.getAttribute('#qr', 'src')).startsWith('data:image/svg+xml'), 'primeira vez: mostra o QR code e a chave do app autenticador')
+    ok(chamadas.includes('DELETE /auth/v1/factors/f0'), 'primeira vez: descarta cadastro pela metade antes de criar outro')
+    await p.screenshot({ path: 'teste/gestor-2fa-cadastro-celular.png', fullPage: true })
+  }
+  await p.fill(`${tela} input[name="codigo"]`, '000000')
+  await p.click(`${tela} button`)
+  await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
+  ok((await p.isVisible(tela)) && (await p.textContent('#aviso')).includes('Código incorreto'), `${caso}: código errado não entra e não derruba a sessão`)
+  await p.fill(`${tela} input[name="codigo"]`, '123 456')
+  await p.click(`${tela} button`)
+  await p.waitForSelector('#tela-lista:not([hidden])')
+  ok(tentativas === 2 && chamadas.includes('produtos com aal2'), `${caso}: código certo leva à lista, já com a sessão aal2`)
+  if (caso === 'codigo') await p.screenshot({ path: 'teste/gestor-2fa-codigo-celular.png' })
   await p.context().close()
 }
 

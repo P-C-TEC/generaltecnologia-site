@@ -232,8 +232,16 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
 - **Quem lê:** qualquer pessoa lê os produtos que não estão `pausado`. Rascunho aparece, como já
   aparecia no catálogo publicado; para tirar um produto do site, use "Esconder do site" (= pausado).
   `esgotado` aparece com o selo "Esgotado".
-- **Quem escreve:** só quem entrou pelo link mágico **e** tem o e-mail na tabela `admins`
-  (RLS em `produtos` e nas fotos do bucket). Ninguém lista o bucket.
+- **Quem escreve:** só quem entrou pelo link mágico, confirmou o **segundo fator** (código de 6
+  dígitos de um app autenticador, TOTP do Supabase; no token, `aal2`) **e** tem o e-mail na tabela
+  `admins` (RLS em `produtos` e nas fotos do bucket, pela função `private.is_admin()`). Ninguém
+  lista o bucket.
+- **Segundo fator no gestor:** no primeiro acesso depois do link, o gestor mostra um QR code para
+  cadastrar o app autenticador (Google Authenticator, Microsoft Authenticator, Authy…); nos
+  seguintes, pede o código. Sem o código não abre a lista e o banco recusa qualquer gravação.
+  Perdeu o celular: no painel, *Authentication → Users →* a pessoa *→* remova o fator (MFA);
+  no próximo acesso ela cadastra de novo. O TOTP vem ligado nos projetos do Supabase
+  (*Authentication → Multi-Factor*); se um dia aparecer erro ao cadastrar, confira ali.
 - **Chaves:** o site usa só a chave publicável (`public/3d/sb.js`). A secreta (service_role)
   nunca entra no site nem no repositório.
 - **Página `/3d/catalogo`:** já vem com o catálogo estático (gerado do export); o
@@ -264,7 +272,8 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
    ```
 
 5. Abra `https://pectecs.com.br/3d/admin`, digite o e-mail e use o link que chegar (no mesmo
-   aparelho). O e-mail de login sai pelo servidor de e-mail padrão do Supabase, que manda poucas
+   aparelho). No primeiro acesso, cadastre o app autenticador pelo QR code; depois, é sempre link +
+   código de 6 dígitos. O e-mail de login sai pelo servidor de e-mail padrão do Supabase, que manda poucas
    mensagens por hora; para mais, configure um SMTP próprio em *Authentication → Emails*.
 
 Para tirar alguém: `delete from public.admins where email = '...';` (e, se quiser, apague o
