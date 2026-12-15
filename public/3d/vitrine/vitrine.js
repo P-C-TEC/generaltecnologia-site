@@ -31,7 +31,7 @@ const nomeLinha = (l) => NOMES_LINHA[l] || (l ? l.charAt(0).toUpperCase() + l.sl
 
 // reserva, se o Supabase não responder
 const RESERVA = [
-  { slug: 'kit-canto-de-fe', categoria: 'Fé e Devoção', nome: 'Kit Canto de Fé', linha: 'religiosa', status: 'ativo', descricao: 'Um cantinho de oração para decorar e presentear: a bandeja branca canelada com Nossa Senhora Aparecida em bege rosado e o “ORE e confie” branco com o mini Jesus sentado. Terço não incluso.', credito: 'Frase “Ore e confie” baseada no modelo de alegongu (MakerWorld), licença CC BY.', cores: ['branco', 'bege rosado'], personalizacao: [], material: 'PLA', fotos: [{ caminho: '/3d/fotos/kit-canto-de-fe.webp', tipo: 'foto' }] },
+  { slug: 'kit-canto-de-fe', categoria: 'Fé e Devoção', nome: 'Kit Canto de Fé', linha: 'religiosa', status: 'ativo', descricao: 'Um cantinho de oração para decorar e presentear: a bandeja branca canelada com Nossa Senhora Aparecida em bege rosado e o “ORE e confie” branco com o mini Jesus sentado. Terço não incluso.', credito: 'Frase “Ore e confie” baseada no modelo de alegongu (MakerWorld), licença CC BY.', cores: ['branco', 'bege rosado'], personalizacao: [], material: 'PLA', fotos: [{ caminho: '/3d/fotos/kit-canto-de-fe-2.webp', tipo: 'foto' }] },
   { slug: 'chaveiros-personalizados', categoria: 'Personalizados com nome', nome: 'Chaveiros personalizados', linha: 'chaveiros-personalizados', status: 'ativo', descricao: 'Chaveiros fofos e divertidos, com o nome que você quiser e nas cores que preferir: para presentear ou levar sempre com você. Fotos ilustrativas dos modelos.', cores: [], personalizacao: ['Nome à sua escolha', 'Cores à sua escolha'], material: 'PLA', fotos: [{ caminho: '/3d/fotos/chaveiros-personalizados-pctec.webp', tipo: 'foto' }] },
 ]
 
