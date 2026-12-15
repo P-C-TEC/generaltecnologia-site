@@ -243,5 +243,27 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/3d/pecas",
+      "destination": "/3d/catalogo",
+      "permanent": true
+    },
+    {
+      "source": "/3d/pecas/:resto*",
+      "destination": "/3d/catalogo",
+      "permanent": true
+    },
+    {
+      "source": "/3d/encomendas",
+      "destination": "/3d/personalizar",
+      "permanent": true
+    },
+    {
+      "source": "/3d/encomendas/:resto*",
+      "destination": "/3d/personalizar",
+      "permanent": true
+    }
   ]
 }

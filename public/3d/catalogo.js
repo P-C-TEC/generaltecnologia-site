@@ -1,7 +1,7 @@
 // P&C TEC 3D — catálogo ao vivo. A página já vem com o catálogo de reserva (gerado do Supabase pelo
 // scripts/pec3d/gerar-catalogo.mjs); este script troca pelo que está no Supabase. Se a leitura
 // falhar ou demorar, o estático fica como está: a página nunca fica em branco.
-import { SUPABASE_URL, SUPABASE_CHAVE, cartaoProduto, ordemCategoria } from './sb.js'
+import { SUPABASE_URL, SUPABASE_CHAVE, cartaoProduto, ordemCategoria, ligarComprar } from './sb.js'
 
 const alvo = document.querySelector('.catalogo')
 const ESPERA_MS = 6000
@@ -55,6 +55,11 @@ function montarFiltro() {
   }
   filtro.replaceChildren(botao('Todas', ''), ...cats.map((c) => botao(c, c)))
   filtro.hidden = false
+  // /3d/catalogo?cat=Natal já abre filtrado
+  const pedida = new URLSearchParams(location.search).get('cat')
+  const alvoBotao = pedida && [...filtro.children].find((b) => b.dataset.cat === pedida)
+  if (alvoBotao) alvoBotao.click()
 }
 
+ligarComprar()
 carregar()
