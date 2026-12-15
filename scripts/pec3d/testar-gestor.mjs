@@ -32,6 +32,46 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   await p.context().close()
 }
 
+// 1b) catálogo: imagem do computador (prévia do fatiador, simulação) nunca aparece
+{
+  const p = await nova()
+  await p.route(`${SB}/rest/v1/produtos**`, (r) =>
+    r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify([
+        { slug: 'a', nome: 'Só prévia', descricao: '', preco: null, status: 'ativo', fotos: [{ caminho: '/3d/peca-bandeja.jpg', tipo: 'previa' }] },
+        { slug: 'b', nome: 'Com foto', descricao: '', preco: 25, status: 'ativo', fotos: [{ caminho: '/3d/peca-ore-confie.jpg', tipo: 'simulacao' }, { caminho: 'b/1.webp', tipo: 'foto', largura: 1200, altura: 900 }] },
+      ]),
+    }),
+  )
+  await p.goto(`${BASE}/3d/catalogo/index.html`)
+  await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte === 'supabase')
+  const srcs = await p.$$eval('.produto__midia img', (l) => l.map((i) => i.getAttribute('src')))
+  ok(srcs[0] === '/3d/logo-sm.webp' && srcs[1].endsWith('/storage/v1/object/public/produtos/b/1.webp'), 'catálogo mostra só foto tirada da peça (prévia e simulação ficam de fora)')
+  ok((await p.$$eval('.produto__preco', (l) => l.map((e) => e.textContent))).join('|') === 'Sob consulta|R$ 25,00', 'preço formatado e "Sob consulta" quando vazio')
+  await p.context().close()
+}
+
+// 1c) Peças: tocar na foto abre a foto ampliada
+{
+  const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+  await p.goto(`${BASE}/3d/pecas/index.html`)
+  await p.click('.peca:nth-child(2) a.ampliavel')
+  await p.waitForSelector('dialog.ampliar[open]')
+  const img = await p.$eval('dialog.ampliar img', (i) => ({ src: i.getAttribute('src'), w: i.getBoundingClientRect().width }))
+  ok(img.src.endsWith('/3d/peca-nossa-senhora.jpg') && img.w > 300, `Peças: foto ampliada abre (${Math.round(img.w)} px de largura no celular)`)
+  ok((await p.textContent('.ampliar__legenda')) === 'Nossa Senhora', 'Peças: a foto ampliada mostra o nome da peça')
+  await p.screenshot({ path: 'teste/pecas-ampliada-celular.png' })
+  await p.click('.ampliar__fechar')
+  ok(!(await p.$('dialog.ampliar[open]')), 'Peças: o X fecha a foto ampliada')
+  await p.click('.card:first-child')
+  await p.waitForSelector('dialog.ampliar[open]')
+  ok((await p.$eval('dialog.ampliar img', (i) => i.getAttribute('src'))).endsWith('/3d/card-1.jpg'), 'Peças: o card também abre ampliado')
+  await p.keyboard.press('Escape')
+  ok(!(await p.$('dialog.ampliar[open]')), 'Peças: Esc fecha')
+  await p.context().close()
+}
+
 // 2) reserva: Supabase fora do ar
 {
   const p = await nova()

@@ -18,6 +18,11 @@ export function urlFoto(caminho) {
 }
 export const fotoNoBucket = (caminho) => Boolean(caminho) && !caminho.startsWith('/')
 
+// O catálogo só mostra fotos tiradas das peças: imagens do computador (prévia do fatiador,
+// simulação) ficam de fora mesmo que estejam cadastradas.
+export const IMAGEM_DO_COMPUTADOR = ['previa', 'simulacao']
+export const fotoDaPeca = (p) => (Array.isArray(p.fotos) ? p.fotos : []).find((f) => f && f.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo)) || null
+
 const real = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 export function textoPreco(produto) {
   if (produto.status === 'esgotado') return 'Esgotado'
@@ -31,7 +36,7 @@ export function cartaoProduto(p) {
   art.className = 'produto'
   const midia = document.createElement('div')
   midia.className = 'produto__midia'
-  const foto = Array.isArray(p.fotos) ? p.fotos[0] : null
+  const foto = fotoDaPeca(p)
   const img = document.createElement('img')
   img.loading = 'lazy'
   const aviso = document.createElement('span')
@@ -44,10 +49,6 @@ export function cartaoProduto(p) {
       img.height = foto.altura
     }
     midia.append(img)
-    if (foto.tipo === 'previa' || foto.tipo === 'simulacao') {
-      aviso.textContent = 'Imagem do computador'
-      midia.append(aviso)
-    }
   } else {
     img.src = '/3d/logo-sm.webp'
     img.alt = ''
