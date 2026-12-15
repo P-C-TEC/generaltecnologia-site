@@ -241,8 +241,10 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
   lista o bucket.
 - **Segundo fator no gestor:** depois da senha, o gestor pede o código de 6 dígitos do app
   autenticador (Google Authenticator, Microsoft Authenticator, Authy…). Sem o código não abre a
-  lista e o banco recusa qualquer gravação. A página **não** cadastra app autenticador: conta sem
-  fator confirmado vê "Sem o segundo fator" e não entra.
+  lista e o banco recusa qualquer gravação. **Primeiro acesso:** se a conta ainda não tem nenhum
+  app confirmado, o gestor mostra o QR code (e a chave em texto) para cadastrar e confirmar o
+  código; conta que já tem app confirmado nunca vê essa tela (e o Supabase exige o código atual
+  para cadastrar outro). Um cadastro antigo que ficou pela metade não é apagado nem atrapalha.
 - **Chaves:** o site usa só a chave publicável (`public/3d/sb.js`). A secreta (service_role)
   nunca entra no site nem no repositório.
 - **Página `/3d/catalogo`:** já vem com um catálogo de reserva no HTML, entre os marcadores
@@ -252,8 +254,8 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
 - **Gestor `/gestor3d`** (arquivos em `public/gestor3d/`; fora da busca pelo `noindex` na página e
   no cabeçalho, de propósito **sem** linha no `robots.txt`, que é público e anunciaria o endereço;
   não há `/admin` nem redirecionamento para ele): entra só com **e-mail e senha** (1º fator) e o
-  **código do app autenticador** (2º fator). A página não cria conta, não troca senha, não tem
-  "esqueci a senha" e não cadastra app autenticador: tudo isso é feito no Supabase. Lista os
+  **código do app autenticador** (2º fator; no primeiro acesso, o próprio gestor cadastra o app).
+  A página não cria conta, não troca senha e não tem "esqueci a senha": isso é feito no Supabase. Lista os
   produtos; inclui e edita nome, preço (vazio = "Sob consulta"), status, ordem, descrição, cores,
   personalização, crédito e fotos; esconde ou remove. Fotos tiradas no celular são reduzidas no
   navegador (lado maior 1200 px, WebP, ou JPG onde o navegador não gera WebP) antes de subir.
@@ -272,14 +274,13 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
   insert into public.admins (email) values ('email@...');
   ```
 
-- **App autenticador de uma conta nova:** o painel do Supabase não cadastra o app de ninguém; o
-  cadastro é feito pela própria pessoa, já logada. Como o gestor não tem mais essa tela, para uma
-  pessoa nova (ou para quem trocar de celular) é preciso reativar o cadastro por um momento: a
-  tela antiga está no histórico do git (PR #31/#33, `pedirSegundoFator` com QR code).
-- Trocou de celular: em *Authentication → Users*, abra a pessoa e remova o fator (MFA); depois,
-  cadastre o app de novo como acima.
+- **App autenticador de uma conta nova:** a pessoa entra com e-mail e senha no `/gestor3d` e o
+  próprio gestor mostra o QR code no primeiro acesso (o painel do Supabase não cadastra o app de
+  ninguém).
+- Trocou de celular: em *Authentication → Users*, abra a pessoa e remova o fator (MFA) confirmado;
+  no próximo acesso o gestor mostra o QR code de novo.
 - Senha esquecida: o gestor não tem "esqueci a senha". Em *Authentication → Users*, apague a conta
-  e crie de novo com senha nova (e cadastre o app autenticador de novo, como acima).
+  e crie de novo com senha nova (no primeiro acesso, o gestor pede o cadastro do app de novo).
 
 Para tirar alguém: `delete from public.admins where email = '...';` (e, se quiser, apague o
 usuário em *Authentication → Users*).
