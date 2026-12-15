@@ -44,6 +44,7 @@ node scripts/gtrestaurante/otimizar-telas.mjs         # telas, imagem de compart
 node scripts/gtrestaurante/gerar-legais.mjs           # termos e privacidade do GTRestaurante
 node scripts/pec3d/gerar-imagens.mjs <pasta-final>    # logo, cards, recortes das peças e og da P&C TEC 3D
 node scripts/pec3d/capturar-pagina.mjs [url]          # telas do /3d para o cartão da home
+node scripts/pec3d/gerar-catalogo.mjs <pasta-export>  # seção Catálogo do /3d a partir do export
 ```
 
 ## Indexação
@@ -198,5 +199,14 @@ peças (caixas fixas, medidas na composição dos cards) e monta a imagem de com
 Se os cards mudarem de composição, as caixas dos recortes precisam ser revistas.
 
 A peça "ORE e confie" é de um modelo com licença CC BY: o crédito ao autor fica no rodapé da
-página e não pode sair. O Instagram é @pectec3d (link na seção de encomendas e no rodapé); o WhatsApp ainda não
-existe, e o lugar dele está comentado na seção de encomendas.
+página e não pode sair. O Instagram é @pectec3d: todo @pectec3d da página leva o ícone do Instagram (SVG em traço, sem
+biblioteca). O WhatsApp ainda não existe, e o lugar dele está comentado na seção de encomendas.
+
+**Catálogo.** A venda é pelo Instagram: cada produto tem foto, nome, descrição, preço e o botão
+"Comprar", que abre o @pectec3d em nova aba; frete, retirada e pagamento são combinados lá (não há
+carrinho). A seção é HTML estático gerado por `scripts/pec3d/gerar-catalogo.mjs` a partir do export
+do catálogo (`catalogo/_export/` da pasta da impressora, fora do repositório), entre os marcadores
+`CATALOGO:INICIO` e `CATALOGO:FIM` do `index.html`. O script lê só o `catalogo.json` e as fotos que
+ele cita (o resto daquela pasta tem custos internos), mostra todo produto que não esteja `pausado`,
+escreve "Sob consulta" quando o preço está vazio e mantém o crédito CC BY de cada produto. Para
+atualizar preços ou produtos: rode o export lá, depois este script, e publique.
