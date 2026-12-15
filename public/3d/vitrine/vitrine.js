@@ -3,7 +3,7 @@
 // (linha) vira uma "parede" com até 5 nichos; troca-se de parede deslizando para o lado, pelas
 // setas ou pelas abas. Tocar num nicho aproxima a câmera, desfoca e escurece o resto e mostra o
 // painel; setas (← →) trocam de peça na mesma parede; "Voltar à vitrine" (Esc) afasta.
-import { SUPABASE_URL, SUPABASE_CHAVE, urlFoto, fotoDaPeca, textoPreco, ordemCategoria, ligarComprar, urlProduto } from '/3d/sb.js'
+import { SUPABASE_URL, SUPABASE_CHAVE, urlFoto, fotoDaPeca, fotosParaCompra, textoPreco, ordemCategoria, ligarComprar, urlProduto } from '/3d/sb.js'
 
 ligarComprar()
 import { criarPassagem, ligarGestos, PAGINAS } from '/3d/seguir.js'
@@ -353,6 +353,7 @@ function preencher(i) {
   $('p-pers').textContent = (p.personalizacao || []).join(' · ') || 'Cores do seu jeito'
   $('p-preco').textContent = textoPreco(p)
   $('comprar').dataset.comprar = p.nome
+  $('comprar').dataset.fotos = fotosParaCompra(p)
   $('comprar').textContent = p.status === 'esgotado' ? 'Encomendar pelo Instagram' : 'Comprar pelo Instagram'
   $('ver-no-catalogo').href = p.slug ? urlProduto(p.slug) : '/3d/catalogo'
   $('p-selo').textContent = p.foto?.tipo === 'ilustrativa' ? 'Foto ilustrativa' : p.foto ? 'Peça P&C TEC 3D' : 'Foto em breve'

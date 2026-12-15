@@ -30,6 +30,9 @@ function preco(p) {
 }
 const urlMiniatura = (c) => (c.startsWith('/3d/fotos/') && c.endsWith('.webp') ? c.replace(/\.webp$/, '-480.webp') : urlFoto(c))
 const urlFoto = (c) => (c.startsWith('/') ? c : `${SUPABASE_URL}/storage/v1/object/public/produtos/${c.split('/').map(encodeURIComponent).join('/')}`)
+const fotosDe = new Map(
+  produtos.map((p) => [p.slug, (p.fotos || []).filter((f) => f?.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo)).slice(0, 3).map((f) => urlFoto(f.caminho)).join('|')])
+)
 const fotoDe = new Map(
   produtos
     .map((p) => [p.slug, (p.fotos || []).find((f) => f?.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo))])
@@ -53,7 +56,7 @@ const cartoes = produtos.map((p) => {
             <p>${esc(p.descricao)}</p>${p.credito ? `\n            <p class="produto__credito">${esc(p.credito)}</p>` : ''}
             <div class="produto__pe">
               <b class="produto__preco">${preco(p)}</b>
-              <a class="botao botao--pequeno" href="${INSTAGRAM_DIRECT}" target="_blank" rel="noopener" data-comprar="${esc(p.nome)}">${ICONE_INSTA}${p.status === 'esgotado' ? 'Encomendar' : 'Comprar'}</a>
+              <a class="botao botao--pequeno" href="${INSTAGRAM_DIRECT}" target="_blank" rel="noopener" data-comprar="${esc(p.nome)}"${fotosDe.get(p.slug) ? ` data-fotos="${esc(fotosDe.get(p.slug))}"` : ''}>${ICONE_INSTA}${p.status === 'esgotado' ? 'Encomendar' : 'Comprar'}</a>
             </div>
           </div>
         </article>`

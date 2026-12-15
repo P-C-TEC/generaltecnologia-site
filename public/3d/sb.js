@@ -56,13 +56,19 @@ export function textoPreco(produto) {
 
 export const urlProduto = (slug) => `/3d/produto?p=${encodeURIComponent(slug)}`
 
-// ---------- "Comprar": abre o Direct e deixa a mensagem pronta na área de transferência ----------
-// O Direct do Instagram não aceita texto vindo do link; por isso a mensagem é copiada e um aviso
-// curto pede para colar. Funciona em qualquer link com data-comprar="<nome do produto>".
+// ---------- "Comprar": abre o Direct e deixa a foto da peça na área de transferência ----------
+// O Direct do Instagram não aceita texto nem imagem vindos do link. Por isso, ao tocar em Comprar,
+// a foto (ou as fotos, juntas numa imagem só, com o nome da peça embaixo) é copiada e um aviso
+// curto sugere colar a foto e mandar a mensagem. Sem foto, ou se o navegador não copiar imagem,
+// copia só a mensagem, como antes. Funciona em qualquer link com data-comprar="<nome do produto>"
+// e, para a foto, data-fotos="<url>|<url>…".
 export const mensagemCompra = (nome) => (nome ? `Olá! Quero o produto “${nome}”` : 'Olá! Quero encomendar uma peça da P&C TEC 3D')
 
+// endereços das fotos que vão na imagem copiada (até 3)
+export const fotosParaCompra = (p) => fotosDaPeca(p).slice(0, 3).map((f) => urlFoto(f.caminho)).join('|')
+
 let avisoTimer
-export function avisoRapido(texto) {
+export function avisoRapido(texto, ms = 4200) {
   let el = document.getElementById('aviso-compra')
   if (!el) {
     el = document.createElement('div')
@@ -78,24 +84,102 @@ export function avisoRapido(texto) {
   el.textContent = texto
   requestAnimationFrame(() => (el.style.opacity = '1'))
   clearTimeout(avisoTimer)
-  avisoTimer = setTimeout(() => (el.style.opacity = '0'), 4200)
+  avisoTimer = setTimeout(() => (el.style.opacity = '0'), ms)
 }
+
+const carregar = (url) =>
+  new Promise((ok, erro) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.decoding = 'async'
+    img.onload = () => ok(img)
+    img.onerror = erro
+    img.src = url
+  })
+
+// monta um PNG com as fotos lado a lado e o nome da peça numa faixa embaixo
+async function montarImagem(urls, nome) {
+  const imgs = await Promise.all(urls.map(carregar))
+  const GAP = 16, BORDA = 24, FAIXA = nome ? 110 : 0
+  // altura comum das fotos, sem passar de 2400 px de largura no total
+  const prop = imgs.reduce((s, i) => s + i.naturalWidth / i.naturalHeight, 0)
+  const ALT = Math.min(900, Math.round(2400 / prop))
+  const larguras = imgs.map((i) => Math.round((i.naturalWidth * ALT) / i.naturalHeight))
+  const W = larguras.reduce((s, w) => s + w, 0) + GAP * (imgs.length - 1) + BORDA * 2
+  const H = ALT + BORDA * 2 + FAIXA
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = H
+  const g = c.getContext('2d')
+  g.fillStyle = '#f6ece0'
+  g.fillRect(0, 0, W, H)
+  let x = BORDA
+  imgs.forEach((img, i) => {
+    g.drawImage(img, x, BORDA, larguras[i], ALT)
+    x += larguras[i] + GAP
+  })
+  if (nome) {
+    g.fillStyle = '#3a2416'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    let tam = 44
+    const linha = `P&C TEC 3D · ${nome}`
+    do {
+      g.font = `700 ${tam}px Nunito, system-ui, sans-serif`
+      tam -= 2
+    } while (g.measureText(linha).width > W - BORDA * 2 && tam > 18)
+    g.fillText(linha, W / 2, ALT + BORDA + FAIXA / 2)
+  }
+  return new Promise((ok, erro) => c.toBlob((b) => (b ? ok(b) : erro(new Error('sem imagem'))), 'image/png'))
+}
+
+// a imagem fica pronta antes do toque terminar (ao passar o mouse ou encostar o dedo),
+// para que a cópia aconteça antes de o Instagram abrir
+const prontas = new Map()
+function imagemDaCompra(a) {
+  const urls = (a.dataset.fotos || '').split('|').filter(Boolean)
+  if (!urls.length) return null
+  const chave = `${urls.join('|')}#${a.dataset.comprar || ''}`
+  if (!prontas.has(chave)) {
+    const p = montarImagem(urls, a.dataset.comprar || '')
+    p.catch(() => prontas.delete(chave))
+    prontas.set(chave, p)
+  }
+  return prontas.get(chave)
+}
+const podeCopiarImagem = () => typeof window.ClipboardItem === 'function' && Boolean(navigator.clipboard?.write)
 
 let comprarLigado = false
 export function ligarComprar() {
   if (comprarLigado) return
   comprarLigado = true
+  const preparar = (ev) => {
+    const a = ev.target.closest?.('a[data-comprar]')
+    if (a && podeCopiarImagem()) imagemDaCompra(a)
+  }
+  for (const tipo of ['pointerdown', 'pointerover', 'focusin']) document.addEventListener(tipo, preparar, { passive: true })
   document.addEventListener('click', (ev) => {
     const a = ev.target.closest('a[data-comprar]')
     if (!a) return
-    // o link segue normalmente para o Instagram (nova aba); aqui só copia a mensagem
+    // o link segue normalmente para o Instagram (nova aba); aqui só copia
     const texto = a.dataset.mensagem || mensagemCompra(a.dataset.comprar)
-    const ok = () => avisoRapido(`Mensagem copiada! Cole no Direct do Instagram: ${texto}`)
-    const falhou = () => avisoRapido(`No Direct do Instagram, escreva: ${texto}`)
+    const soTexto = () => {
+      const ok = () => avisoRapido(`Mensagem copiada! Cole no Direct do Instagram: ${texto}`)
+      const falhou = () => avisoRapido(`No Direct do Instagram, escreva: ${texto}`)
+      try {
+        navigator.clipboard?.writeText(texto).then(ok, falhou) ?? falhou()
+      } catch {
+        falhou()
+      }
+    }
+    const imagem = podeCopiarImagem() ? imagemDaCompra(a) : null
+    if (!imagem) return soTexto()
     try {
-      navigator.clipboard?.writeText(texto).then(ok, falhou) ?? falhou()
+      navigator.clipboard
+        .write([new ClipboardItem({ 'image/png': imagem })])
+        .then(() => avisoRapido(`Foto da peça copiada! No Direct, cole a foto e mande: ${texto}`, 7000), soTexto)
     } catch {
-      falhou()
+      soTexto()
     }
   })
 }
@@ -108,6 +192,8 @@ export function botaoComprar(p, classe = 'botao botao--pequeno') {
   botao.target = '_blank'
   botao.rel = 'noopener'
   botao.dataset.comprar = p.nome
+  const fotos = fotosParaCompra(p)
+  if (fotos) botao.dataset.fotos = fotos
   botao.innerHTML = ICONE_INSTA // SVG fixo, sem dado do banco
   botao.append(p.status === 'esgotado' ? 'Encomendar' : 'Comprar')
   return botao

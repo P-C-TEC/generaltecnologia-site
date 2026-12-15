@@ -87,7 +87,10 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
   const nome = await p.$eval('.produto h3', (h) => h.textContent)
   await p.click('.produto [data-comprar]')
   await p.waitForSelector('#aviso-compra')
-  ok((await p.evaluate(() => navigator.clipboard.readText())) === `Olá! Quero o produto “${nome}”` && (await p.textContent('#aviso-compra')).includes('Cole no Direct'), 'Comprar copia "Olá! Quero o produto …" e avisa para colar no Direct')
+  await p.waitForFunction(() => /copiada/.test(document.getElementById('aviso-compra')?.textContent || ''))
+  const tipos = await p.evaluate(async () => (await navigator.clipboard.read()).flatMap((i) => i.types))
+  const aviso = await p.textContent('#aviso-compra')
+  ok(tipos.includes('image/png') && aviso.includes('cole a foto') && aviso.includes(`Olá! Quero o produto “${nome}”`), 'Comprar copia a foto da peça e sugere mandar "Olá! Quero o produto …" no Direct')
   await ctx.close()
 }
 

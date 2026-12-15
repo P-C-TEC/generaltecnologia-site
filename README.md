@@ -254,7 +254,9 @@ Menu: **Vitrine · Personalizar**, mais o ícone do Instagram e o botão **Encom
 - **Endereços antigos:** `/3d/pecas` vai para `/3d/catalogo` e `/3d/encomendas` para
   `/3d/personalizar` (redirecionamento permanente no `vercel.json`).
 - **"Comprar":** abre o Direct do @pectec3d (`https://ig.me/m/pectec3d`) e, como o Direct não aceita
-  texto vindo do link, copia "Olá! Quero o produto “<nome>”" e mostra um aviso para colar
+  texto nem imagem vindos do link, copia a foto da peça (até 3 fotos numa imagem só, com o nome
+  embaixo, a partir de `data-fotos`) e mostra um aviso para colar a foto e mandar "Olá! Quero o
+  produto “<nome>”". Sem foto, ou num navegador que não copia imagem, copia só a mensagem
   (`ligarComprar()`, no `sb.js`, em todo link com `data-comprar`). Está no catálogo, no produto, em
   Personalizar e na vitrine.
 - **Leveza:** os cartões usam miniaturas de 480 px (`<foto>-480.webp`, geradas por
