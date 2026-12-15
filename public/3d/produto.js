@@ -29,8 +29,8 @@ function naoEncontrado(texto) {
   main.replaceChildren()
   const box = el('section', 'pp__vazio')
   box.append(el('h1', 'titulo-pagina', 'Peça não encontrada'), el('p', '', texto))
-  const a = el('a', 'botao', 'Ver o catálogo')
-  a.href = '/3d/catalogo'
+  const a = el('a', 'botao', 'Ver a vitrine')
+  a.href = '/3d/vitrine'
   box.append(a)
   main.append(box)
 }
@@ -52,13 +52,13 @@ function montar(p, relacionados) {
 
   const migalha = el('nav', 'pp__migalha')
   migalha.setAttribute('aria-label', 'Você está em')
-  const aCat = el('a', '', 'Catálogo')
-  aCat.href = '/3d/catalogo'
+  const aCat = el('a', '', 'Vitrine')
+  aCat.href = '/3d/vitrine'
   migalha.append(aCat)
   if (p.categoria) {
     migalha.append(' › ')
     const aC = el('a', '', p.categoria)
-    aC.href = `/3d/catalogo?cat=${encodeURIComponent(p.categoria)}`
+    aC.href = `/3d/vitrine?cat=${encodeURIComponent(p.categoria)}`
     migalha.append(aC)
   }
   main.append(migalha)
@@ -154,8 +154,8 @@ function montar(p, relacionados) {
     const g = el('div', 'catalogo')
     for (const r of relacionados) g.append(cartaoProduto(r))
     sec.append(g)
-    const todos = el('a', 'botao botao--leve', 'Ver todo o catálogo')
-    todos.href = p.categoria ? `/3d/catalogo?cat=${encodeURIComponent(p.categoria)}` : '/3d/catalogo'
+    const todos = el('a', 'botao botao--leve', p.categoria ? `Ver ${p.categoria} na vitrine` : 'Ver a vitrine')
+    todos.href = p.categoria ? `/3d/vitrine?cat=${encodeURIComponent(p.categoria)}` : '/3d/vitrine'
     sec.append(todos)
     main.append(sec)
   }

@@ -195,7 +195,45 @@ body.perto .vrodape { opacity: 0; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
+/* celular: nome e preço sempre à mostra embaixo do nicho (no toque não existe "passar o mouse") */
+body.celular:not(.perto) .etiqueta { opacity: 1 !important; white-space: normal; line-height: 1.15; }
+body.celular .etiqueta b { font-size: .86em; }
+body.celular .etiqueta span { margin-top: .3em; font-size: .62em; letter-spacing: .08em; }
+body.celular .etiqueta svg { display: none; }
+body.perto .etiqueta { opacity: 0 !important; }
+body.celular .nicho__vazio span { font-size: .55rem; letter-spacing: .08em; text-align: center; }
+
+/* busca */
+.busca { position: relative; width: min(420px, 86vw); margin: calc(14 * var(--n)) auto 0; pointer-events: auto; }
+.busca svg { position: absolute; left: 14px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); fill: none; stroke: var(--suave); stroke-width: 2; stroke-linecap: round; }
+.busca input { width: 100%; font: 600 15px/1.2 var(--corpo); color: var(--creme); background: rgba(245,228,205,.08); border: 1px solid rgba(245,228,205,.25); border-radius: 999px; padding: 10px 16px 10px 40px; outline: none; transition: border-color .2s, background .2s; }
+.busca input::placeholder { color: var(--suave); opacity: .85; }
+.busca input:focus { border-color: var(--creme); background: rgba(245,228,205,.14); }
+.resultados { position: fixed; z-index: 40; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, 92vw); max-height: min(52vh, 440px); display: flex; flex-direction: column; background: #2a1a10; border: 1px solid rgba(245,228,205,.22); border-radius: 18px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); color: var(--creme); }
+.resultados[hidden] { display: none; }
+.resultados__topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgba(245,228,205,.12); font: 600 14px/1.3 var(--corpo); }
+.resultados__topo button { color: var(--suave); font: 600 13px var(--corpo); }
+.resultados ul { list-style: none; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; }
+.resultados li button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; text-align: left; color: inherit; }
+.resultados li button:hover, .resultados li button:focus-visible { background: rgba(245,228,205,.1); }
+.resultados img { width: 48px; height: 48px; flex: none; object-fit: cover; border-radius: 9px; background: #f5ece2; }
+.resultados img.sem-foto { object-fit: contain; padding: 6px; }
+.resultados b { display: block; font: 700 15px/1.25 var(--titulo); }
+.resultados small { display: block; margin-top: 2px; font: 600 12px/1.3 var(--corpo); color: var(--suave); }
+.resultados__nada { padding: 14px 10px; font: 500 14px/1.4 var(--corpo); color: var(--suave); }
+.resultados__nada a { color: var(--creme); }
 /* muitas categorias: uma linha só, deslizando para o lado */
 .cats { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; max-width: min(900px, 100vw); padding: 0 16px; scroll-snap-type: x proximity; -webkit-mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
 .cats::-webkit-scrollbar { display: none; }
 .cats button { flex: none; white-space: nowrap; scroll-snap-align: center; }
+@media (max-width: 820px) { .busca input { font-size: 16px; padding: 9px 14px 9px 38px; } }
+
+/* última categoria: "Continue para Personalizar" (também dá para só continuar rolando/deslizando) */
+.vdica-prox { position: fixed; z-index: 30; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translate(-50%, 160%); display: flex; flex-direction: column; align-items: center; gap: 0; color: var(--creme); font: 700 14px/1.2 var(--titulo); opacity: .9; transition: transform .4s cubic-bezier(.22,1,.36,1); }
+.vdica-prox b { font-size: 18px; animation: vdica 1.8s ease-in-out infinite; }
+.vdica-prox--ver { transform: translate(-50%, 0); }
+body.perto .vdica-prox { transform: translate(-50%, 160%); }
+@keyframes vdica { 0%, 100% { transform: none; } 50% { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .vdica-prox b { animation: none; } }
+/* selo menor nos nichos pequenos do celular (não quebra em 2 linhas) */
+body.celular .nicho__selo { left: 4px; bottom: 4px; font-size: 8px; padding: 2px 6px; white-space: nowrap; letter-spacing: 0; }
