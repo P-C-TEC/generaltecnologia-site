@@ -1,0 +1,132 @@
+/* P&C 3D — página da marca de peças 3D (estática, sem framework).
+   Identidade dos cards da Laryssa: bege, nude e marrom chocolate; letra arredondada nos títulos
+   (Fredoka) e cursiva nas frases (Dancing Script). */
+:root {
+  --fundo: #f6efe7;
+  --bege: #efe3d6;
+  --nude: #e6cfbd;
+  --nude2: #d9b9a2;
+  --chocolate: #7a5236;
+  --chocolate2: #5e3d27;
+  --texto: #5b4334;
+  --suave: #8a6f5c;
+  --linha: rgba(122, 82, 54, .22);
+  --raio: 22px;
+  --titulo: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --cursiva: 'Dancing Script', 'Segoe Script', cursive;
+  --corpo: 'Nunito', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--texto); font-family: var(--corpo); font-size: 17px; line-height: 1.65; overflow-x: hidden;
+  background:
+    radial-gradient(900px 600px at 85% -10%, rgba(217, 185, 162, .45), transparent 60%),
+    radial-gradient(700px 500px at -10% 40%, rgba(230, 207, 189, .5), transparent 60%),
+    var(--fundo);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--chocolate); }
+:focus-visible { outline: 3px solid var(--chocolate); outline-offset: 3px; border-radius: 6px; }
+.pular { position: absolute; left: -999px; top: 8px; background: var(--chocolate); color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 99; }
+.pular:focus { left: 8px; }
+
+/* ---------- topo ---------- */
+.topo { position: sticky; top: 0; z-index: 20; background: rgba(246, 239, 231, .88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--linha); }
+.topo__in { max-width: 1140px; margin: 0 auto; display: flex; align-items: center; gap: 22px; padding: 10px 20px; }
+.marca { display: flex; align-items: center; text-decoration: none; flex: none; }
+.marca img { height: 40px; width: auto; }
+.topo__menu { display: flex; gap: 22px; margin-left: auto; }
+.topo__menu a { color: var(--suave); text-decoration: none; font-weight: 600; }
+.topo__menu a:hover { color: var(--chocolate); }
+.topo__botao { flex: none; font-family: var(--titulo); font-weight: 600; text-decoration: none; color: #fff; background: var(--chocolate); padding: 7px 16px; border-radius: 999px; }
+.topo__botao:hover { background: var(--chocolate2); }
+
+/* ---------- botões ---------- */
+.botao { display: inline-block; font-family: var(--titulo); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: #fff; background: var(--chocolate); padding: 12px 26px; border-radius: 999px; box-shadow: 0 8px 20px -10px rgba(94, 61, 39, .7); transition: transform .2s, background .2s; }
+.botao:hover { background: var(--chocolate2); transform: translateY(-2px); }
+.botao--leve { color: var(--chocolate); background: transparent; box-shadow: inset 0 0 0 2px var(--chocolate); }
+.botao--leve:hover { background: rgba(122, 82, 54, .08); }
+
+/* ---------- enfeite: linha com coração, como nos cards ---------- */
+.enfeite { width: 200px; height: 20px; fill: none; stroke: var(--chocolate); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- hero ---------- */
+.hero { max-width: 1140px; margin: 0 auto; padding: 48px 20px 40px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+.hero__titulo { margin: 0; line-height: 1; }
+.hero__logo { width: min(440px, 100%); }
+.slogan, .frase { font-family: var(--cursiva); font-weight: 700; color: var(--chocolate); }
+.slogan { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; margin: 14px 0 4px; }
+.hero .enfeite { margin: 0 0 18px; }
+.hero__chamada { font-family: var(--titulo); font-weight: 600; font-size: clamp(1.3rem, 2.4vw, 1.65rem); color: var(--chocolate2); margin: 0 0 10px; line-height: 1.25; }
+.hero__lead { margin: 0 0 12px; max-width: 34em; }
+.hero__acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.hero__card { margin: 0; justify-self: center; width: min(420px, 100%); transform: rotate(2deg); }
+.hero__card img { border-radius: var(--raio); box-shadow: 0 30px 60px -24px rgba(94, 61, 39, .55), 0 0 0 8px #fff; }
+
+/* ---------- destaques ---------- */
+.destaques { max-width: 1140px; margin: 0 auto; padding: 24px 20px; }
+.destaques ul { list-style: none; margin: 0; padding: 26px 20px; display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(255, 255, 255, .55); border: 1px solid var(--linha); border-radius: var(--raio); }
+.destaques li { padding: 4px 26px; text-align: center; }
+.destaques li + li { border-left: 1px solid var(--linha); }
+.destaques svg { width: 46px; height: 46px; fill: none; stroke: var(--chocolate); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; margin: 0 auto 8px; display: block; }
+.destaques b { display: block; font-family: var(--titulo); font-weight: 600; font-size: 1.2rem; color: var(--chocolate2); }
+.destaques p { margin: 6px 0 0; color: var(--suave); font-size: .98rem; }
+
+/* ---------- seções ---------- */
+.secao { max-width: 1140px; margin: 0 auto; padding: 56px 20px; text-align: center; }
+h2 { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.15; margin: 0; color: var(--chocolate); }
+.frase { font-size: clamp(1.3rem, 2.4vw, 1.7rem); margin: 4px 0 30px; }
+
+.pecas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: left; }
+.peca { margin: 0; background: #fff; border-radius: var(--raio); overflow: hidden; box-shadow: 0 18px 40px -26px rgba(94, 61, 39, .6); }
+.peca img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--bege); }
+.peca figcaption { padding: 14px 16px 18px; }
+.peca b { display: block; font-family: var(--titulo); font-weight: 600; font-size: 1.15rem; color: var(--chocolate2); }
+.peca span { display: block; color: var(--suave); font-size: .95rem; line-height: 1.45; margin-top: 4px; }
+
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); justify-content: center; gap: 32px; margin-top: 48px; }
+.card { display: block; border-radius: var(--raio); overflow: hidden; box-shadow: 0 24px 50px -26px rgba(94, 61, 39, .6), 0 0 0 6px #fff; transition: transform .25s; }
+.card:nth-child(1) { transform: rotate(-1.5deg); }
+.card:nth-child(2) { transform: rotate(1.5deg); }
+.card:hover { transform: rotate(0) translateY(-4px); }
+
+/* ---------- encomendas ---------- */
+.encomendas { max-width: 760px; margin: 24px auto 64px; padding: 40px 28px 46px; text-align: center; background: var(--nude); border-radius: 48px; box-shadow: 0 24px 50px -30px rgba(94, 61, 39, .6); }
+.encomendas .frase { margin-bottom: 14px; }
+.encomendas p:not(.frase) { margin: 0 auto 24px; max-width: 30em; }
+.encomendas .enfeite { margin-bottom: 6px; }
+.redes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
+
+/* ---------- rodapé ---------- */
+.rodape { border-top: 1px solid var(--linha); }
+.rodape__in { max-width: 1140px; margin: 0 auto; padding: 22px 20px 30px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; color: var(--suave); font-size: .88rem; }
+
+/* ---------- celular e tablet ---------- */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 28px; text-align: center; }
+  .hero__logo { margin: 0 auto; width: min(340px, 90%); }
+  .hero .enfeite { margin: 0 auto 16px; display: block; }
+  .hero__lead { margin-left: auto; margin-right: auto; }
+  .hero__acoes { justify-content: center; }
+  .hero__card { width: min(360px, 88%); }
+  .pecas { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .topo__menu { display: none; }
+  .topo__botao { margin-left: auto; }
+  .marca img { height: 34px; }
+  .destaques ul { grid-template-columns: 1fr; padding: 10px 18px; }
+  .destaques li { padding: 16px 6px; }
+  .destaques li + li { border-left: 0; border-top: 1px solid var(--linha); }
+  .cards { grid-template-columns: minmax(0, 340px); gap: 28px; }
+  .encomendas { margin: 16px 14px 48px; border-radius: 32px; padding: 32px 20px 38px; }
+}
+@media (max-width: 380px) {
+  .pecas { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .botao, .card { transition: none; }
+}
