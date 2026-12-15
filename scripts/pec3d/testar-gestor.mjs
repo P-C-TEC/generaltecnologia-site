@@ -147,7 +147,8 @@ const PRODUTOS = [
     // conta com um cadastro antigo pela metade (como a do dono em 15/12)
     if (u.pathname === '/auth/v1/user') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ factors: [{ id: 'f0', factor_type: 'totp', status: 'unverified' }] }) })
     if (u.pathname === '/auth/v1/factors' && m === 'POST') {
-      const qr = 'data:image/svg+xml;utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>')
+      // igual ao Supabase: SVG cru, com "#" nas cores
+      const qr = 'data:image/svg+xml;utf-8,<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect width="50" height="50" style="fill:#ffffff"/><rect x="10" y="10" width="30" height="30" fill="#000000"/></svg>'
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'f1', type: 'totp', totp: { qr_code: qr, secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://x' } }) })
     }
     if (u.pathname === '/auth/v1/factors/f1/challenge') return r.fulfill({ contentType: 'application/json', body: '{"id":"c1"}' })
@@ -160,7 +161,9 @@ const PRODUTOS = [
   })
   await p.goto(`${BASE}/gestor3d/index.html`)
   await p.waitForSelector('#tela-2fa-cadastro:not([hidden])')
-  ok((await p.textContent('#chave-totp')) === 'JBSWY3DPEHPK3PXP' && (await p.getAttribute('#qr', 'src')).startsWith('data:image/svg+xml'), 'primeiro acesso: mostra o QR code e a chave do app autenticador')
+  await p.waitForFunction(() => document.getElementById('qr').complete)
+  const larguraQr = await p.$eval('#qr', (i) => i.naturalWidth)
+  ok((await p.textContent('#chave-totp')) === 'JBSWY3DPEHPK3PXP' && larguraQr > 0, `primeiro acesso: o QR code carrega de verdade (${larguraQr} px) e a chave aparece`)
   ok(chamadas.includes('POST /auth/v1/factors') && !chamadas.some((c) => c.startsWith('DELETE')), 'primeiro acesso: cadastra um fator novo sem apagar o cadastro antigo pela metade')
   ok(!chamadas.some((c) => c.startsWith('produtos')), 'primeiro acesso: sem confirmar o código, a lista nem é pedida')
   await p.screenshot({ path: 'teste/gestor3d-cadastro-celular.png', fullPage: true })
