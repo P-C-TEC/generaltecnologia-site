@@ -256,7 +256,10 @@ Menu: **Vitrine · Personalizar**, mais o ícone do Instagram e o botão **Encom
 - **"Comprar":** abre o Direct do @pectec3d (`https://ig.me/m/pectec3d`) e, como o Direct não aceita
   texto nem imagem vindos do link, copia a foto da peça (até 3 fotos numa imagem só, com o nome
   embaixo, a partir de `data-fotos`) e mostra um aviso para colar a foto e mandar "Olá! Quero o
-  produto “<nome>”". Sem foto, ou num navegador que não copia imagem, copia só a mensagem
+  produto “<nome>”" (aviso grande, com "toque e segure → Colar" no celular e Ctrl+V/⌘V no
+  computador). No iPhone/iPad o ig.me abre no navegador, então lá o botão chama o app
+  (`instagram://user?username=pectec3d`, botão Mensagem) e, se o app não abrir em 1,6 s, vai para o
+  ig.me. Sem foto, ou num navegador que não copia imagem, copia só a mensagem
   (`ligarComprar()`, no `sb.js`, em todo link com `data-comprar`). Está no catálogo, no produto, em
   Personalizar e na vitrine.
 - **Leveza:** os cartões usam miniaturas de 480 px (`<foto>-480.webp`, geradas por

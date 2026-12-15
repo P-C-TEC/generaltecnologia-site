@@ -7,6 +7,11 @@ export const BUCKET = 'produtos'
 export const INSTAGRAM = 'https://instagram.com/pectec3d'
 // "Comprar" abre direto a conversa (Direct) com o @pectec3d
 export const INSTAGRAM_DIRECT = 'https://ig.me/m/pectec3d'
+// No iPhone/iPad o ig.me abre o Instagram no navegador (o Safari não passa um redirecionamento para
+// o aplicativo); lá o "Comprar" chama o app direto no perfil (botão Mensagem) e, se o app não abrir,
+// segue para o ig.me no navegador.
+export const INSTAGRAM_APP = 'instagram://user?username=pectec3d'
+export const ehIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
 // Ícone do Instagram em traço (mesmo SVG da página)
 export const ICONE_INSTA =
@@ -68,23 +73,61 @@ export const mensagemCompra = (nome) => (nome ? `Olá! Quero o produto “${nome
 export const fotosParaCompra = (p) => fotosDaPeca(p).slice(0, 3).map((f) => urlFoto(f.caminho)).join('|')
 
 let avisoTimer
-export function avisoRapido(texto, ms = 4200) {
+// Aviso no rodapé. Texto simples, ou { titulo, linhas } para o aviso grande de "como colar"
+// (fica mais tempo, tem botão de fechar e fecha ao tocar).
+export function avisoRapido(conteudo, ms = 4200) {
   let el = document.getElementById('aviso-compra')
   if (!el) {
     el = document.createElement('div')
     el.id = 'aviso-compra'
     el.setAttribute('role', 'status')
-    Object.assign(el.style, {
-      position: 'fixed', left: '50%', bottom: '86px', transform: 'translateX(-50%)', zIndex: '80', maxWidth: 'calc(100vw - 32px)',
-      padding: '12px 18px', borderRadius: '14px', background: '#3a2416', color: '#f5e4cd', font: '600 14px/1.35 Nunito, system-ui, sans-serif',
-      boxShadow: '0 14px 30px -10px rgba(0,0,0,.5)', textAlign: 'center', opacity: '0', transition: 'opacity .25s',
+    el.addEventListener('click', () => {
+      el.style.opacity = '0'
+      el.style.pointerEvents = 'none'
     })
     document.body.append(el)
   }
-  el.textContent = texto
+  const grande = typeof conteudo === 'object'
+  Object.assign(el.style, {
+    position: 'fixed', left: '50%', bottom: grande ? 'calc(96px + env(safe-area-inset-bottom))' : '86px', transform: 'translateX(-50%)', zIndex: '80',
+    width: grande ? 'min(440px, calc(100vw - 24px))' : 'auto', maxWidth: 'calc(100vw - 32px)', boxSizing: 'border-box',
+    padding: grande ? '18px 44px 18px 20px' : '12px 18px', borderRadius: grande ? '18px' : '14px', background: '#3a2416', color: '#f5e4cd',
+    font: `600 ${grande ? 16 : 14}px/1.4 Nunito, system-ui, sans-serif`, boxShadow: '0 18px 40px -12px rgba(0,0,0,.55)',
+    textAlign: grande ? 'left' : 'center', opacity: '0', transition: 'opacity .25s', pointerEvents: 'auto', cursor: grande ? 'pointer' : 'default',
+  })
+  el.replaceChildren()
+  if (grande) {
+    const t = document.createElement('strong')
+    t.textContent = conteudo.titulo
+    Object.assign(t.style, { display: 'block', fontSize: '19px', fontWeight: '800', marginBottom: '6px', color: '#fff4e6' })
+    el.append(t)
+    for (const [i, linha] of conteudo.linhas.entries()) {
+      const p = document.createElement('p')
+      p.textContent = linha
+      Object.assign(p.style, { margin: i ? '6px 0 0' : '0', fontSize: i ? '14px' : '16px', opacity: i ? '.85' : '1' })
+      el.append(p)
+    }
+    const x = document.createElement('span')
+    x.textContent = '×'
+    x.setAttribute('aria-label', 'Fechar')
+    Object.assign(x.style, { position: 'absolute', top: '8px', right: '14px', fontSize: '24px', lineHeight: '1', opacity: '.7' })
+    el.append(x)
+  } else {
+    el.textContent = conteudo
+  }
   requestAnimationFrame(() => (el.style.opacity = '1'))
   clearTimeout(avisoTimer)
-  avisoTimer = setTimeout(() => (el.style.opacity = '0'), ms)
+  avisoTimer = setTimeout(() => {
+    el.style.opacity = '0'
+    el.style.pointerEvents = 'none'
+  }, ms)
+}
+
+// como colar no Direct: no celular é "toque e segure"; no computador, Ctrl+V (⌘V no Mac)
+function comoColar() {
+  if (ehIOS()) return 'No Instagram, toque em Mensagem; depois toque e segure no campo de texto e escolha Colar.'
+  if (matchMedia('(pointer: coarse)').matches) return 'No Direct, toque e segure em “Mensagem…” e escolha Colar.'
+  return `No Direct, clique em “Mensagem…” e aperte ${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘V' : 'Ctrl+V'}.`
 }
 
 const carregar = (url) =>
@@ -164,7 +207,7 @@ export function ligarComprar() {
     // o link segue normalmente para o Instagram (nova aba); aqui só copia
     const texto = a.dataset.mensagem || mensagemCompra(a.dataset.comprar)
     const soTexto = () => {
-      const ok = () => avisoRapido(`Mensagem copiada! Cole no Direct do Instagram: ${texto}`)
+      const ok = () => avisoRapido({ titulo: 'Mensagem copiada!', linhas: [comoColar(), 'Depois é só enviar.'] }, 15000)
       const falhou = () => avisoRapido(`No Direct do Instagram, escreva: ${texto}`)
       try {
         navigator.clipboard?.writeText(texto).then(ok, falhou) ?? falhou()
@@ -172,14 +215,29 @@ export function ligarComprar() {
         falhou()
       }
     }
+    // iPhone: o link não segue sozinho; o app é chamado depois que a cópia termina
+    let copiado = Promise.resolve()
+    if (ehIOS() && a.href === INSTAGRAM_DIRECT) ev.preventDefault()
     const imagem = podeCopiarImagem() ? imagemDaCompra(a) : null
-    if (!imagem) return soTexto()
-    try {
-      navigator.clipboard
-        .write([new ClipboardItem({ 'image/png': imagem })])
-        .then(() => avisoRapido(`Foto da peça copiada! No Direct, cole a foto e mande: ${texto}`, 7000), soTexto)
-    } catch {
-      soTexto()
+    if (!imagem) soTexto()
+    else {
+      try {
+        copiado = navigator.clipboard
+          .write([new ClipboardItem({ 'image/png': imagem })])
+          .then(() => avisoRapido({ titulo: 'Foto da peça copiada!', linhas: [comoColar(), `Depois, mande: ${texto}`] }, 15000), soTexto)
+      } catch {
+        soTexto()
+      }
+    }
+    if (ev.defaultPrevented && ehIOS()) {
+      const abrir = () => {
+        location.href = INSTAGRAM_APP
+        // se o app não abriu (página continua à vista), abre o Direct no navegador
+        setTimeout(() => {
+          if (document.visibilityState === 'visible') location.href = INSTAGRAM_DIRECT
+        }, 1600)
+      }
+      Promise.race([copiado, new Promise((ok) => setTimeout(ok, 1200))]).then(abrir, abrir)
     }
   })
 }
