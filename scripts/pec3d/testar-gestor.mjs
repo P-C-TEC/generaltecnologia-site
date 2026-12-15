@@ -115,9 +115,11 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
   ok((await p.$eval('#comprar', (a) => a.dataset.comprar)) && (await p.$eval('#ver-no-catalogo', (a) => a.getAttribute('href'))).startsWith('/3d/produto?p='), 'vitrine: painel com "Comprar" e "Ver detalhes da peça"')
   await p.click('#voltar')
   await p.waitForTimeout(1200)
+  // no celular a busca fica atrás da lupa, no topo
+  await p.click('#busca-abrir')
   await p.fill('#busca', 'presepio')
   await p.waitForSelector('#resultados:not([hidden]) #r-lista li')
-  ok((await p.$$eval('#r-lista li', (l) => l.length)) >= 1 && /presépio/i.test(await p.textContent('#r-lista')), 'vitrine: busca sem acento acha o presépio')
+  ok((await p.$$eval('#r-lista li', (l) => l.length)) >= 1 && /presépio/i.test(await p.textContent('#r-lista')), 'vitrine: busca (lupa no topo) sem acento acha o presépio')
   await p.context().close()
 }
 

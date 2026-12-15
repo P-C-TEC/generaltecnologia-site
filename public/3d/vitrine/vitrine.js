@@ -540,6 +540,9 @@ const catPedida = new URLSearchParams(location.search).get('cat')
 if (catPedida) {
   const k = paredes.findIndex((w) => w.linha === catPedida)
   if (k >= 0) paredeAtual = k
+} else if (document.documentElement.dataset.chegouDe === 'cima') {
+  // subiu de Personalizar: a vitrine continua de onde ela "acabava", na última categoria
+  paredeAtual = paredes.length - 1
 }
 posicionar()
 document.body.classList.add('pronto')
@@ -574,14 +577,30 @@ function buscar() {
   }
   if (!achados.length) lista.innerHTML = '<li class="resultados__nada">Tente outra palavra, ou <a href="/3d/personalizar">peça do seu jeito</a>.</li>'
   caixa.hidden = false
-  // a lista abre acima do campo (ou abaixo, se não couber), sem cobri-lo
+  // a lista abre logo abaixo do campo, no topo da tela
   const r = campo.getBoundingClientRect()
-  const acima = r.top > 260
-  Object.assign(caixa.style, acima ? { top: 'auto', bottom: `${innerHeight - r.top + 8}px`, maxHeight: `${Math.min(440, r.top - 90)}px` } : { bottom: 'auto', top: `${r.bottom + 8}px`, maxHeight: `${Math.min(440, innerHeight - r.bottom - 16)}px` })
+  const larg = Math.min(460, innerWidth * 0.92)
+  const centro = Math.min(Math.max(r.left + r.width / 2, larg / 2 + 8), innerWidth - larg / 2 - 8)
+  Object.assign(caixa.style, { left: `${centro}px`, bottom: 'auto', top: `${r.bottom + 8}px`, maxHeight: `${Math.min(440, innerHeight - r.bottom - 24)}px` })
 }
+// lupa (telas menores): abre e fecha o campo, logo abaixo do topo
+const lupa = $('busca-abrir')
+function mostrarBusca(sim) {
+  document.body.classList.toggle('buscando', sim)
+  lupa.setAttribute('aria-expanded', String(sim))
+  if (sim) {
+    document.documentElement.style.setProperty('--busca-top', `${document.querySelector('.vtopo').getBoundingClientRect().bottom + 10}px`)
+    campo.focus()
+  } else {
+    caixa.hidden = true
+    campo.value = ''
+  }
+}
+lupa.addEventListener('click', () => mostrarBusca(!document.body.classList.contains('buscando')))
 async function irParaPeca(i) {
   caixa.hidden = true
   campo.blur()
+  if (document.body.classList.contains('buscando')) mostrarBusca(false)
   if (estado === 'perto') await voltar()
   while (estado === 'ocupado') await new Promise((ok) => setTimeout(ok, 50))
   if (pecas[i].parede !== paredeAtual) await irParaParede(pecas[i].parede)
@@ -590,10 +609,25 @@ async function irParaPeca(i) {
 campo.addEventListener('input', buscar)
 campo.addEventListener('focus', () => campo.value && buscar())
 campo.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape') { campo.value = ''; caixa.hidden = true; campo.blur() }
+  if (ev.key === 'Escape') { campo.value = ''; caixa.hidden = true; campo.blur(); mostrarBusca(false) }
   if (ev.key === 'Enter') caixa.querySelector('button:not(#r-fechar)')?.click()
 })
-$('r-fechar').addEventListener('click', () => { caixa.hidden = true; campo.value = '' })
+$('r-fechar').addEventListener('click', () => { caixa.hidden = true; campo.value = ''; mostrarBusca(false) })
+
+// clicar ou tocar fora: fecha a busca e, com uma peça aberta, volta à vitrine
+document.addEventListener('click', (ev) => {
+  const alvo = ev.target
+  if (!(alvo instanceof Element)) return
+  if (!alvo.closest('.busca, #resultados, #busca-abrir') && (document.body.classList.contains('buscando') || !caixa.hidden)) {
+    if (document.body.classList.contains('buscando')) mostrarBusca(false)
+    else caixa.hidden = true
+    return
+  }
+  if (estado !== 'perto' || alvo.closest('#painel, .vtopo, #resultados, .voo, a')) return
+  const r = nichos[atual].getBoundingClientRect()
+  if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) return
+  voltar()
+})
 
 ligarGestos(passagem, {
   podeDescer: () => estado === 'vitrine' && caixa.hidden && paredeAtual === paredes.length - 1,

@@ -1,3 +1,3 @@
-// Início: embaixo dele está a Vitrine.
-import { passagemDaPagina, PAGINAS } from './seguir.js'
-passagemDaPagina({ prox: PAGINAS.vitrine })
+// Início: embaixo dele está a Vitrine (continuar rolando entra nela, como uma página só).
+import { continuarRolando, PAGINAS } from './seguir.js'
+continuarRolando(PAGINAS.vitrine)
