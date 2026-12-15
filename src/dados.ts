@@ -104,4 +104,13 @@ export const PRODUTOS: Produto[] = [
     imagens: [tela('pgdistribuicao-desk-1'), tela('pgdistribuicao-desk-2'), tela('pgdistribuicao-cel-1')],
     cor: '#FF5000',
   },
+  {
+    nome: 'P&C TEC 3D',
+    status: 'Lançamento',
+    resumo:
+      'Peças em 3D para presentear, decorar com fé e amor e eternizar sentimentos, personalizadas do seu jeito. Transformando ideias em peças especiais!',
+    href: '/3d',
+    imagens: [tela('pec3d-desk-1'), tela('pec3d-desk-2'), tela('pec3d-cel-1')],
+    cor: '#7A5236',
+  },
 ]

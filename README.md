@@ -18,6 +18,8 @@ horizontal. As páginas de produto e as legais continuam estáticas em `public/`
 - `public/gtrestaurante/` — página de vendas do GTRestaurante (HTML, `gtr.css` e `gtr.js` próprios, sem
   framework), termos e privacidade (gerados, ver abaixo) e as telas do app em `telas/`.
 - `public/plantemo/` — página do Plantemo, termos e privacidade (as legais são geradas, ver abaixo).
+- `public/3d/` — página da P&C TEC 3D, a marca de peças impressas em 3D (`p3d.css` próprio, sem script).
+  As imagens saem dos arquivos finais da marca pelo `scripts/pec3d/gerar-imagens.mjs` (ver abaixo).
 - `public/brand/` — logos e os manuais de identidade (os manuais ficam fora da busca pelo
   `robots.txt`: não são segredo, mas não são linkados de lugar nenhum).
 - `public/robots.txt` e `public/sitemap.xml` — busca.
@@ -40,6 +42,8 @@ node scripts/plantemo/gerar-legais.mjs   # páginas legais do Plantemo a partir 
 node scripts/gtrestaurante/capturar-app.mjs [perfil]   # telas internas do app (conta demo; ver abaixo)
 node scripts/gtrestaurante/otimizar-telas.mjs         # telas, imagem de compartilhamento e ícones
 node scripts/gtrestaurante/gerar-legais.mjs           # termos e privacidade do GTRestaurante
+node scripts/pec3d/gerar-imagens.mjs <pasta-final>    # logo, cards, recortes das peças e og da P&C TEC 3D
+node scripts/pec3d/capturar-pagina.mjs [url]          # telas do /3d para o cartão da home
 ```
 
 ## Indexação
@@ -182,3 +186,17 @@ inline nessas páginas, elas vão quebrar — e é esse o ponto: quebrar alto em
 de afrouxar a regra em silêncio.
 
 As regras do `/plantemo` são separadas e não foram tocadas.
+
+## P&C TEC 3D
+
+A página `/3d` usa as cores e as letras dos cards da Laryssa: bege, nude e marrom chocolate
+(`#7a5236`), Fredoka nos títulos e Dancing Script nas frases. As imagens vêm de
+`marca/pec-3d/final/` da pasta da empresa (fora do repositório): `logo.png`, `card-1.jpg` e
+`card-2.jpg`. A logo é quadrada (o nome dentro de um coração); o `logo.svg` da marca não entra,
+porque pesa 1,2 MB. O `gerar-imagens.mjs` faz a logo em WebP, recomprime os cards, recorta as
+peças (caixas fixas, medidas na composição dos cards) e monta a imagem de compartilhamento.
+Se os cards mudarem de composição, as caixas dos recortes precisam ser revistas.
+
+A peça "ORE e confie" é de um modelo com licença CC BY: o crédito ao autor fica no rodapé da
+página e não pode sair. O WhatsApp e o Instagram da marca ainda não existem; o lugar deles está
+comentado na seção de encomendas.
