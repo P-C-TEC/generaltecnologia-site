@@ -90,7 +90,7 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
   await p.waitForFunction(() => /copiada/.test(document.getElementById('aviso-compra')?.textContent || ''))
   const tipos = await p.evaluate(async () => (await navigator.clipboard.read()).flatMap((i) => i.types))
   const aviso = await p.textContent('#aviso-compra')
-  ok(tipos.includes('image/png') && aviso.includes('cole a foto') && aviso.includes(`Olá! Quero o produto “${nome}”`), 'Comprar copia a foto da peça e sugere mandar "Olá! Quero o produto …" no Direct')
+  ok(tipos.includes('image/png') && aviso.includes('toque e segure') && aviso.includes('Colar') && aviso.includes(`Olá! Quero o produto “${nome}”`), 'Comprar copia a foto e o aviso ensina: toque e segure → Colar, depois mande "Olá! Quero o produto …"')
   await ctx.close()
 }
 
