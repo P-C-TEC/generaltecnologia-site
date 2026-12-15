@@ -105,7 +105,7 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
   ok(login?.url.includes('grant_type=password') && login.corpo.email === 'alguem@exemplo.com' && login.corpo.password === 'senha-errada', 'entra pelo e-mail e senha (grant_type=password)')
   ok((await p.textContent('#aviso')).includes('E-mail ou senha incorretos') && (await p.isVisible('#tela-entrar')), 'senha errada: avisa e continua na tela de entrar')
-  ok(!(await p.$('#esqueci, #form-esqueci, #tela-2fa-cadastro, #form-nova-senha')), 'não há "esqueci a senha", troca de senha nem cadastro do app no gestor')
+  ok(!(await p.$('#esqueci, #form-esqueci, #form-nova-senha')), 'não há "esqueci a senha" nem troca de senha no gestor')
   ok(!(await p.isVisible('#sair')), 'sem login, o botão Sair não aparece')
   await p.context().close()
 }
@@ -130,24 +130,66 @@ const PRODUTOS = [
   await p.context().close()
 }
 
-// 4b) gestor: conta sem app autenticador cadastrado não entra (e a página não cadastra)
+// 4b) gestor: primeiro acesso (nenhum fator confirmado) cadastra o app autenticador
 {
-  const p = await nova()
+  const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2 })
   await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessaoCom('aal1'))
   const chamadas = []
   await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"dono@exemplo.com"}]' }))
   await p.route(`${SB}/rest/v1/produtos**`, (r) => {
-    chamadas.push('produtos')
+    chamadas.push(`produtos com ${r.request().headers().authorization.includes(jwt('aal2').split('.')[1]) ? 'aal2' : 'aal1'}`)
     return r.fulfill({ contentType: 'application/json', body: '[]' })
   })
-  await p.route(`${SB}/auth/v1/**`, (r) => {
-    chamadas.push(`${r.request().method()} ${new URL(r.request().url()).pathname}`)
-    if (new URL(r.request().url()).pathname === '/auth/v1/user') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ factors: [{ id: 'f0', factor_type: 'totp', status: 'unverified' }] }) })
+  await p.route(`${SB}/auth/v1/**`, async (r) => {
+    const u = new URL(r.request().url())
+    const m = r.request().method()
+    chamadas.push(`${m} ${u.pathname}`)
+    // conta com um cadastro antigo pela metade (como a do dono em 15/12)
+    if (u.pathname === '/auth/v1/user') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ factors: [{ id: 'f0', factor_type: 'totp', status: 'unverified' }] }) })
+    if (u.pathname === '/auth/v1/factors' && m === 'POST') {
+      const qr = 'data:image/svg+xml;utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>')
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'f1', type: 'totp', totp: { qr_code: qr, secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://x' } }) })
+    }
+    if (u.pathname === '/auth/v1/factors/f1/challenge') return r.fulfill({ contentType: 'application/json', body: '{"id":"c1"}' })
+    if (u.pathname === '/auth/v1/factors/f1/verify') {
+      const { code } = JSON.parse(r.request().postData())
+      if (code !== '123456') return r.fulfill({ status: 422, contentType: 'application/json', body: '{"error_code":"mfa_verification_failed"}' })
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: jwt('aal2'), refresh_token: 'r2', expires_in: 3600 }) })
+    }
     return r.fulfill({ status: 404, body: '{}' })
   })
   await p.goto(`${BASE}/gestor3d/index.html`)
-  await p.waitForSelector('#tela-sem-2fa:not([hidden])')
-  ok(!chamadas.some((c) => c.startsWith('POST /auth/v1/factors') || c.startsWith('DELETE')) && !chamadas.includes('produtos'), 'conta sem app autenticador: não entra, não cadastra fator e nem pede a lista')
+  await p.waitForSelector('#tela-2fa-cadastro:not([hidden])')
+  ok((await p.textContent('#chave-totp')) === 'JBSWY3DPEHPK3PXP' && (await p.getAttribute('#qr', 'src')).startsWith('data:image/svg+xml'), 'primeiro acesso: mostra o QR code e a chave do app autenticador')
+  ok(chamadas.includes('POST /auth/v1/factors') && !chamadas.some((c) => c.startsWith('DELETE')), 'primeiro acesso: cadastra um fator novo sem apagar o cadastro antigo pela metade')
+  ok(!chamadas.some((c) => c.startsWith('produtos')), 'primeiro acesso: sem confirmar o código, a lista nem é pedida')
+  await p.screenshot({ path: 'teste/gestor3d-cadastro-celular.png', fullPage: true })
+  await p.fill('#tela-2fa-cadastro input[name="codigo"]', '000000')
+  await p.click('#tela-2fa-cadastro button')
+  await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
+  ok(await p.isVisible('#tela-2fa-cadastro'), 'primeiro acesso: código errado não entra')
+  await p.fill('#tela-2fa-cadastro input[name="codigo"]', '123456')
+  await p.click('#tela-2fa-cadastro button')
+  await p.waitForSelector('#tela-lista:not([hidden])')
+  ok(chamadas.includes('produtos com aal2'), 'primeiro acesso: código certo confirma o app e abre a lista (aal2)')
+  await p.context().close()
+}
+
+// 4b1) conta que já tem app confirmado nunca vê o cadastro
+{
+  const p = await nova()
+  await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessaoCom('aal1'))
+  let cadastrou = false
+  await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"dono@exemplo.com"}]' }))
+  await p.route(`${SB}/auth/v1/**`, (r) => {
+    const u = new URL(r.request().url())
+    if (u.pathname === '/auth/v1/factors' && r.request().method() === 'POST') cadastrou = true
+    if (u.pathname === '/auth/v1/user') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ factors: [{ id: 'f9', factor_type: 'totp', status: 'unverified' }, { id: 'f1', factor_type: 'totp', status: 'verified' }] }) })
+    return r.fulfill({ status: 404, body: '{}' })
+  })
+  await p.goto(`${BASE}/gestor3d/index.html`)
+  await p.waitForSelector('#tela-2fa:not([hidden])')
+  ok(!cadastrou && !(await p.isVisible('#tela-2fa-cadastro')), 'conta com app confirmado: só pede o código, nunca oferece cadastro')
   await p.context().close()
 }
 

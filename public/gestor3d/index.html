@@ -56,10 +56,23 @@
       <p>Este e-mail entrou, mas não está na lista de quem pode mexer nos produtos. Peça ao responsável para incluir o seu e-mail.</p>
     </section>
 
-    <!-- conta sem o app autenticador cadastrado: não entra -->
-    <section id="tela-sem-2fa" class="admin__cartao" hidden>
-      <h1>Sem o segundo fator</h1>
-      <p>Esta conta não tem o app autenticador cadastrado, e o gestor só abre com o código dele. Fale com o responsável.</p>
+    <!-- segundo fator: cadastrar o app autenticador (primeira vez) -->
+    <section id="tela-2fa-cadastro" class="admin__cartao" hidden>
+      <h1>Proteja o seu acesso</h1>
+      <p>Primeiro acesso desta conta: o gestor pede um segundo passo além da senha, um código de 6 dígitos de um app autenticador no seu celular (Google Authenticator, Microsoft Authenticator, Authy ou parecido). Este cadastro só aparece uma vez.</p>
+      <ol class="admin__passos">
+        <li>Abra o app autenticador e toque em <b>adicionar</b> (o “+”).</li>
+        <li>Escaneie o QR code abaixo. Se o gestor estiver aberto no mesmo celular do app, escolha “inserir chave” no app e copie a chave em texto que aparece abaixo do QR.</li>
+        <li>Digite o código de 6 dígitos que o app mostrar.</li>
+      </ol>
+      <div class="admin__qr"><img id="qr" alt="QR code para cadastrar o gestor no app autenticador" width="200" height="200" /></div>
+      <p class="admin__chave">Chave para digitar no app: <code id="chave-totp"></code></p>
+      <form id="form-2fa-cadastro" class="admin__form" novalidate>
+        <label>Código de 6 dígitos
+          <input name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required />
+        </label>
+        <button class="botao" type="submit">Confirmar e entrar</button>
+      </form>
     </section>
 
     <!-- segundo fator: pedir o código -->
