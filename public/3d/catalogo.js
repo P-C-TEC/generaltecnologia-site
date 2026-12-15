@@ -11,12 +11,12 @@ async function carregar() {
   const ctrl = new AbortController()
   const tempo = setTimeout(() => ctrl.abort(), ESPERA_MS)
   try {
-    const url = `${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria&status=neq.pausado&order=ordem.asc,nome.asc`
+    const url = `${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`
     const resp = await fetch(url, { headers: { apikey: SUPABASE_CHAVE }, signal: ctrl.signal })
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
     const lista = await resp.json()
     if (!Array.isArray(lista)) throw new Error('resposta inesperada')
-    const visiveis = lista.filter((p) => p && p.status !== 'pausado')
+    const visiveis = lista.filter((p) => p && p.status !== 'pausado' && p.status !== 'rascunho')
     if (visiveis.length === 0) {
       const vazio = document.createElement('p')
       vazio.className = 'catalogo__vazio'

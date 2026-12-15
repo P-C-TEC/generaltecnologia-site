@@ -12,7 +12,7 @@ const PAGINA = 'public/3d/catalogo/index.html'
 const INSTAGRAM_DIRECT = 'https://ig.me/m/pectec3d'
 const IMAGEM_DO_COMPUTADOR = ['previa', 'simulacao']
 
-const resp = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,categoria&status=neq.pausado&order=ordem.asc,nome.asc`, {
+const resp = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,categoria&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`, {
   headers: { apikey: SUPABASE_CHAVE },
 })
 if (!resp.ok) throw new Error(`Supabase respondeu ${resp.status}`)

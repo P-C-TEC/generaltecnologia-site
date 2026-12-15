@@ -46,7 +46,7 @@ async function carregarProdutos() {
   try {
     const ctrl = new AbortController()
     const tempo = setTimeout(() => ctrl.abort(), 6000)
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,linha,categoria,cores,personalizacao,material&status=neq.pausado&order=ordem.asc,nome.asc`, { headers: { apikey: SUPABASE_CHAVE }, signal: ctrl.signal })
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,linha,categoria,cores,personalizacao,material&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`, { headers: { apikey: SUPABASE_CHAVE }, signal: ctrl.signal })
     clearTimeout(tempo)
     if (!r.ok) throw new Error()
     const lista = await r.json()

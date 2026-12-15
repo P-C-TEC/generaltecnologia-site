@@ -164,11 +164,11 @@ function montar(p, relacionados) {
 async function iniciar() {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return naoEncontrado('O endereço desta peça está incompleto.')
   try {
-    const [p] = await buscar(`produtos?select=*&slug=eq.${encodeURIComponent(slug)}&status=neq.pausado&limit=1`)
+    const [p] = await buscar(`produtos?select=*&slug=eq.${encodeURIComponent(slug)}&status=not.in.(pausado,rascunho)&limit=1`)
     if (!p) return naoEncontrado('Esta peça não está mais no catálogo.')
     let relacionados = []
     if (p.categoria) {
-      relacionados = await buscar(`produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria&categoria=eq.${encodeURIComponent(p.categoria)}&slug=neq.${encodeURIComponent(slug)}&status=neq.pausado&order=ordem.asc&limit=4`).catch(() => [])
+      relacionados = await buscar(`produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria&categoria=eq.${encodeURIComponent(p.categoria)}&slug=neq.${encodeURIComponent(slug)}&status=not.in.(pausado,rascunho)&order=ordem.asc&limit=4`).catch(() => [])
     }
     montar(p, relacionados)
     history.replaceState(null, '', urlProduto(p.slug))
