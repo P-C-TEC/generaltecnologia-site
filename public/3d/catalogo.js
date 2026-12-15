@@ -1,7 +1,7 @@
-// P&C TEC 3D — catálogo ao vivo. A página já vem com o catálogo estático (gerado do export pelo
+// P&C TEC 3D — catálogo ao vivo. A página já vem com o catálogo de reserva (gerado do Supabase pelo
 // scripts/pec3d/gerar-catalogo.mjs); este script troca pelo que está no Supabase. Se a leitura
 // falhar ou demorar, o estático fica como está: a página nunca fica em branco.
-import { SUPABASE_URL, SUPABASE_CHAVE, cartaoProduto } from './sb.js'
+import { SUPABASE_URL, SUPABASE_CHAVE, cartaoProduto, ordemCategoria } from './sb.js'
 
 const alvo = document.querySelector('.catalogo')
 const ESPERA_MS = 6000
@@ -11,7 +11,7 @@ async function carregar() {
   const ctrl = new AbortController()
   const tempo = setTimeout(() => ctrl.abort(), ESPERA_MS)
   try {
-    const url = `${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem&status=neq.pausado&order=ordem.asc,nome.asc`
+    const url = `${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria&status=neq.pausado&order=ordem.asc,nome.asc`
     const resp = await fetch(url, { headers: { apikey: SUPABASE_CHAVE }, signal: ctrl.signal })
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
     const lista = await resp.json()
@@ -30,7 +30,31 @@ async function carregar() {
     alvo.dataset.fonte = 'estatico'
   } finally {
     clearTimeout(tempo)
+    montarFiltro()
   }
+}
+
+// Filtro por categoria (vale também para o catálogo de reserva, que traz data-categoria)
+function montarFiltro() {
+  const filtro = document.getElementById('filtro')
+  if (!filtro || !alvo) return
+  const cartoes = [...alvo.querySelectorAll('.produto')]
+  const cats = [...new Set(cartoes.map((c) => c.dataset.categoria || 'Outros'))].sort((a, b) => ordemCategoria(a) - ordemCategoria(b) || a.localeCompare(b, 'pt-BR'))
+  if (cats.length < 2) return (filtro.hidden = true)
+  const botao = (rotulo, cat) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = rotulo
+    b.dataset.cat = cat
+    b.setAttribute('aria-pressed', cat === '' ? 'true' : 'false')
+    b.addEventListener('click', () => {
+      for (const x of filtro.children) x.setAttribute('aria-pressed', x === b ? 'true' : 'false')
+      for (const c of cartoes) c.hidden = cat !== '' && (c.dataset.categoria || 'Outros') !== cat
+    })
+    return b
+  }
+  filtro.replaceChildren(botao('Todas', ''), ...cats.map((c) => botao(c, c)))
+  filtro.hidden = false
 }
 
 carregar()

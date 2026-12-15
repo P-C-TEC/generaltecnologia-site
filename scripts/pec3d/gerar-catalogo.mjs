@@ -12,7 +12,7 @@ const PAGINA = 'public/3d/catalogo/index.html'
 const INSTAGRAM = 'https://instagram.com/pectec3d'
 const IMAGEM_DO_COMPUTADOR = ['previa', 'simulacao']
 
-const resp = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos&status=neq.pausado&order=ordem.asc,nome.asc`, {
+const resp = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,categoria&status=neq.pausado&order=ordem.asc,nome.asc`, {
   headers: { apikey: SUPABASE_CHAVE },
 })
 if (!resp.ok) throw new Error(`Supabase respondeu ${resp.status}`)
@@ -24,6 +24,7 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const real = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 function preco(p) {
   if (p.status === 'esgotado') return 'Esgotado'
+  if (p.status === 'sob_encomenda') return 'Sob encomenda'
   const n = p.preco === null || p.preco === undefined || p.preco === '' ? NaN : Number(p.preco)
   return Number.isFinite(n) && n > 0 ? real.format(n) : 'Sob consulta'
 }
@@ -43,7 +44,7 @@ const cartoes = produtos.map((p) => {
     ? `<img src="${esc(foto.src)}"${foto.largura && foto.altura ? ` width="${foto.largura}" height="${foto.altura}"` : ''} alt="${esc(foto.legenda || p.nome)}" loading="lazy" />`+
       (foto.tipo === 'ilustrativa' ? '<span class="produto__aviso">Foto ilustrativa</span>' : '')
     : '<img class="produto__sem-foto" src="/3d/logo-sm.webp" width="120" height="107" alt="" loading="lazy" /><span class="produto__aviso">Foto em breve</span>'
-  return `        <article class="produto">
+  return `        <article class="produto" data-categoria="${esc(p.categoria || 'Outros')}">
           <div class="produto__midia">${midia}</div>
           <div class="produto__corpo">
             <h3>${esc(p.nome)}</h3>
@@ -60,6 +61,7 @@ const secao = `<!-- CATALOGO:INICIO (gerado por scripts/pec3d/gerar-catalogo.mjs
     <section class="secao" id="catalogo">
       <h1 class="titulo-pagina">Catálogo</h1>
       <p class="frase">Escolha a sua e fale com a gente!</p>
+      <div class="filtro" id="filtro" role="group" aria-label="Filtrar por categoria" hidden></div>
       <div class="catalogo">
 ${cartoes.join('\n')}
       </div>

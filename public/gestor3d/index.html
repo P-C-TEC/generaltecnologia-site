@@ -124,6 +124,7 @@
             <select name="status">
               <option value="ativo">Ativo</option>
               <option value="rascunho">Rascunho (aparece no site)</option>
+              <option value="sob_encomenda">Sob encomenda (aparece no site)</option>
               <option value="esgotado">Esgotado</option>
               <option value="pausado">Pausado (escondido)</option>
             </select>
@@ -132,6 +133,17 @@
             <input name="ordem" type="number" step="1" inputmode="numeric" />
           </label>
         </div>
+        <label>Categoria
+          <input name="categoria" list="categorias" maxlength="60" placeholder="Ex.: Fé e Devoção" />
+          <datalist id="categorias">
+            <option value="Fé e Devoção"></option>
+            <option value="Personalizados com nome"></option>
+            <option value="Lembrancinhas"></option>
+            <option value="Natal"></option>
+            <option value="Decoração"></option>
+          </datalist>
+          <small>Escolha uma da lista ou escreva uma nova. É o filtro do catálogo.</small>
+        </label>
         <label>Descrição
           <textarea name="descricao" rows="4" maxlength="1200"></textarea>
         </label>

@@ -33,6 +33,7 @@ body.admin { min-height: 100vh; }
 .admin__item--pausado { opacity: .6; }
 .admin__status { justify-self: start; font-size: .72rem !important; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--bege); color: var(--chocolate) !important; }
 .admin__status--ativo { background: #e3f0de; color: #2f5a27 !important; }
+.admin__status--sob_encomenda { background: #efe3f4; color: #5b3a6e !important; }
 .admin__status--esgotado { background: #f6e6cf; color: #7a4a10 !important; }
 .admin__status--pausado { background: #e8e2dc; color: #6b625b !important; }
 

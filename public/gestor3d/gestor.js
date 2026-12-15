@@ -283,7 +283,7 @@ function avisar(texto, tipo = 'ok') {
 
 // ---------------- lista ----------------
 let produtos = []
-const NOMES_STATUS = { ativo: 'Ativo', rascunho: 'Rascunho', esgotado: 'Esgotado', pausado: 'Pausado' }
+const NOMES_STATUS = { ativo: 'Ativo', rascunho: 'Rascunho', sob_encomenda: 'Sob encomenda', esgotado: 'Esgotado', pausado: 'Pausado' }
 
 async function abrirLista() {
   if (!temSegundoFator()) return pedirSegundoFator()
@@ -303,7 +303,7 @@ async function abrirLista() {
       const nome = document.createElement('b')
       nome.textContent = p.nome
       const info = document.createElement('span')
-      info.textContent = `${textoPreco({ ...p, status: p.status === 'esgotado' ? 'ativo' : p.status })} · ordem ${p.ordem}`
+      info.textContent = `${p.categoria ? `${p.categoria} · ` : ''}${p.preco ? textoPreco({ ...p, status: 'ativo' }) : 'Sem preço'} · ordem ${p.ordem}`
       const st = document.createElement('span')
       st.className = `admin__status admin__status--${p.status}`
       st.textContent = NOMES_STATUS[p.status] || p.status
@@ -342,6 +342,7 @@ function abrirEditor(p) {
   f.preco.value = p?.preco === null || p?.preco === undefined ? '' : String(p.preco).replace('.', ',')
   f.status.value = p?.status || 'rascunho'
   f.ordem.value = p ? p.ordem : (Math.max(0, ...produtos.map((x) => x.ordem)) + 10)
+  f.categoria.value = p?.categoria || ''
   f.descricao.value = p?.descricao || ''
   f.cores.value = (p?.cores || []).join('\n')
   f.personalizacao.value = (p?.personalizacao || []).join('\n')
@@ -423,6 +424,7 @@ function lerFormulario() {
     preco,
     status: f.status.value,
     ordem: Number.isFinite(ordem) ? ordem : 0,
+    categoria: f.categoria.value.trim() || null,
     descricao: f.descricao.value.trim(),
     cores: linhas(f.cores.value),
     personalizacao: linhas(f.personalizacao.value),
