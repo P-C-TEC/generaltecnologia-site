@@ -1,6 +1,7 @@
 // P&C TEC 3D — gestor de produtos (/gestor3d). Sem biblioteca: fala direto com a API do Supabase.
 // Entrada: e-mail e senha (1º fator) + código do app autenticador (2º fator, TOTP). A página não cria
-// conta, não troca senha e não cadastra app autenticador: contas e fatores são cuidados no Supabase. Quem pode escrever é decidido no banco
+// conta e não troca senha (isso é no Supabase). O app autenticador é cadastrado aqui só no primeiro
+// acesso, quando a conta ainda não tem nenhum fator confirmado. Quem pode escrever é decidido no banco
 // (RLS + tabela admins + aal2); esta página só mostra o que o banco deixa.
 import { SUPABASE_URL, SUPABASE_CHAVE, BUCKET, urlFoto, fotoNoBucket, textoPreco } from '/3d/sb.js'
 
@@ -135,9 +136,23 @@ const jsonSimples = { 'Content-Type': 'application/json' }
 async function pedirSegundoFator() {
   const usuario = await api('/auth/v1/user')
   const confirmado = (usuario?.factors || []).find((f) => f.factor_type === 'totp' && f.status === 'verified')
-  if (!confirmado) return mostrar('sem-2fa') // a página não cadastra app autenticador
-  fatorAtual = confirmado.id
-  mostrar('2fa')
+  if (confirmado) {
+    fatorAtual = confirmado.id
+    mostrar('2fa')
+    return
+  }
+  // Primeiro acesso: nenhum fator confirmado. Cadastra um app autenticador novo (nome único; um
+  // cadastro antigo que ficou pela metade não é apagado nem atrapalha). Conta que já tem fator
+  // confirmado nunca chega aqui, e o Supabase exige aal2 para cadastrar um segundo.
+  const novo = await api('/auth/v1/factors', {
+    metodo: 'POST',
+    corpo: JSON.stringify({ factor_type: 'totp', issuer: 'P&C TEC 3D', friendly_name: `Gestor ${new Date().toISOString().slice(0, 19)}` }),
+    cabecalhos: jsonSimples,
+  })
+  fatorAtual = novo.id
+  $('qr').src = novo.totp.qr_code
+  $('chave-totp').textContent = novo.totp.secret
+  mostrar('2fa-cadastro')
 }
 
 async function confirmarCodigo(codigo) {
@@ -194,7 +209,7 @@ async function reduzir(arquivo) {
 }
 
 // ---------------- telas ----------------
-const TELAS = ['carregando', 'entrar', 'sem-acesso', 'sem-2fa', '2fa', 'lista', 'editor']
+const TELAS = ['carregando', 'entrar', 'sem-acesso', '2fa-cadastro', '2fa', 'lista', 'editor']
 function mostrar(tela) {
   for (const t of TELAS) $(`tela-${t}`).hidden = t !== tela
   const logado = Boolean(sessao) && tela !== 'entrar'
@@ -452,7 +467,7 @@ $('form-entrar').addEventListener(
   }),
 )
 $('sair').addEventListener('click', sair)
-for (const id of ['form-2fa']) {
+for (const id of ['form-2fa', 'form-2fa-cadastro']) {
   $(id).addEventListener(
     'submit',
     comErro(async (ev) => {
