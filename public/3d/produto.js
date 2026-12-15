@@ -135,7 +135,7 @@ function montar(p, relacionados) {
   pers.href = '/3d/personalizar'
   acoes.append(pers)
   info.append(acoes)
-  info.append(el('p', 'pp__como', 'Ao tocar em Comprar, copiamos a mensagem com o nome da peça: é só colar no Direct do Instagram. Frete, retirada em Itabuna e pagamento (Pix ou Mercado Pago) são combinados por lá.'))
+  info.append(el('p', 'pp__como', 'Ao tocar em Comprar, copiamos a mensagem com o nome da peça: é só colar no Direct do Instagram. Frete e pagamento (Pix ou Mercado Pago) são combinados por lá.'))
   grade.append(info)
   main.append(grade)
 
