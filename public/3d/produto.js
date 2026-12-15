@@ -120,7 +120,6 @@ function montar(p, relacionados) {
   if (p.categoria) info.append(el('p', 'pp__categoria', p.categoria))
   info.append(el('h1', 'pp__nome', p.nome))
   info.append(el('p', 'pp__preco', textoPreco(p)))
-  if (p.status === 'sob_encomenda') info.append(el('p', 'pp__nota', 'Feito sob encomenda: combinamos o prazo e o valor pelo Instagram.'))
   if (p.descricao) info.append(el('p', 'pp__desc', p.descricao))
   for (const bloco of [lista('Cores', p.cores), lista('Variações', p.variacoes), lista('Personalização', p.personalizacao)]) if (bloco) info.append(bloco)
   if (p.material || p.medidas_texto) {
@@ -135,7 +134,6 @@ function montar(p, relacionados) {
   pers.href = '/3d/personalizar'
   acoes.append(pers)
   info.append(acoes)
-  info.append(el('p', 'pp__como', 'Ao tocar em Comprar, copiamos a mensagem com o nome da peça: é só colar no Direct do Instagram. Frete e pagamento (Pix ou cartão) são combinados por lá.'))
   grade.append(info)
   main.append(grade)
 
