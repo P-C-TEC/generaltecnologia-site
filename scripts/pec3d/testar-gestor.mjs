@@ -58,6 +58,8 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   await p.goto(`${BASE}/3d/pecas/index.html`)
   await p.click('.peca:nth-child(2) a.ampliavel')
   await p.waitForSelector('dialog.ampliar[open]')
+  // pela internet a foto demora um pouco: mede só depois de carregar
+  await p.waitForFunction(() => { const i = document.querySelector('dialog.ampliar img'); return i.complete && i.naturalWidth > 0 }, null, { timeout: 15000 })
   const img = await p.$eval('dialog.ampliar img', (i) => ({ src: i.getAttribute('src'), w: i.getBoundingClientRect().width }))
   ok(img.src.endsWith('/3d/peca-nossa-senhora.jpg') && img.w > 300, `Peças: foto ampliada abre (${Math.round(img.w)} px de largura no celular)`)
   ok((await p.textContent('.ampliar__legenda')) === 'Nossa Senhora', 'Peças: a foto ampliada mostra o nome da peça')
