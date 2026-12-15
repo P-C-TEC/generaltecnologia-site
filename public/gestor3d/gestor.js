@@ -133,6 +133,24 @@ async function apagarFotos(caminhos) {
 let fatorAtual = null
 const jsonSimples = { 'Content-Type': 'application/json' }
 
+// O Supabase entrega o QR como "data:image/svg+xml;utf-8,<svg ...>" com o SVG cru: os "#" das
+// cores cortam o endereço e a imagem quebra. Aqui o SVG é codificado de novo. Só aceita imagem.
+function urlDoQr(qr) {
+  if (typeof qr !== 'string' || !qr.startsWith('data:image/')) return ''
+  if (!qr.startsWith('data:image/svg+xml')) return qr // png/base64: já vem pronto
+  const virgula = qr.indexOf(',')
+  let svg = qr.slice(virgula + 1)
+  if (!svg.trimStart().startsWith('<')) {
+    try {
+      svg = decodeURIComponent(svg) // já veio codificado
+    } catch {
+      return ''
+    }
+  }
+  if (!/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(svg)) return ''
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
 async function pedirSegundoFator() {
   const usuario = await api('/auth/v1/user')
   const confirmado = (usuario?.factors || []).find((f) => f.factor_type === 'totp' && f.status === 'verified')
@@ -150,7 +168,9 @@ async function pedirSegundoFator() {
     cabecalhos: jsonSimples,
   })
   fatorAtual = novo.id
-  $('qr').src = novo.totp.qr_code
+  const qr = urlDoQr(novo.totp?.qr_code)
+  $('qr').closest('.admin__qr').hidden = !qr
+  if (qr) $('qr').src = qr
   $('chave-totp').textContent = novo.totp.secret
   mostrar('2fa-cadastro')
 }
