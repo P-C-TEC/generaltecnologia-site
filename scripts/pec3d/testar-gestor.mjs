@@ -18,16 +18,20 @@ await mkdir('teste', { recursive: true })
 
 const navegador = await chromium.launch()
 const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR', ...opcoes })).newPage()
+// endereço das páginas: no vite preview, com /index.html; no site, como o visitante usa
+const local = /localhost|127\.0\.0\.1/.test(BASE)
+const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/index.html' : ''}${busca}`
 
 // 1) catálogo ao vivo
 {
   const p = await nova()
-  await p.goto(`${BASE}/3d/catalogo/index.html`)
+  await p.goto(pagina('catalogo'))
   await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte, null, { timeout: 10000 })
   const fonte = await p.$eval('.catalogo', (e) => e.dataset.fonte)
   const n = await p.$$eval('.catalogo .produto', (l) => l.length)
   ok(fonte === 'supabase' && n > 0, `catálogo lido do Supabase (${n} produtos)`)
-  ok(await p.$$eval('.produto a.botao', (l) => l.every((a) => a.href === 'https://instagram.com/pectec3d' && a.target === '_blank')), 'todo "Comprar" abre o Instagram em nova aba')
+  ok(await p.$$eval('.produto a.botao', (l) => l.every((a) => a.href === 'https://ig.me/m/pectec3d' && a.target === '_blank' && a.dataset.comprar)), 'todo "Comprar" abre o Direct do Instagram em nova aba, com o nome do produto')
+  ok(await p.$$eval('.produto', (l) => l.every((c) => c.querySelector('a.produto__midia')?.getAttribute('href')?.startsWith('/3d/produto?p='))), 'foto de cada produto leva à página do produto')
   ok((await p.$$eval('.produto .ico-insta', (l) => l.length)) === n, 'ícone do Instagram em cada botão')
   const cats = await p.$$eval('#filtro button', (l) => l.map((b) => b.textContent))
   ok(cats[0] === 'Todas' && cats.length > 2, `filtro por categoria: ${cats.join(' · ')}`)
@@ -53,7 +57,7 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
       ]),
     }),
   )
-  await p.goto(`${BASE}/3d/catalogo/index.html`)
+  await p.goto(pagina('catalogo'))
   await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte === 'supabase')
   const srcs = await p.$$eval('.produto__midia img', (l) => l.map((i) => i.getAttribute('src')))
   ok(srcs[0] === '/3d/logo-sm.webp' && srcs[1].endsWith('/storage/v1/object/public/produtos/b/1.webp'), 'catálogo mostra só foto tirada da peça (prévia e simulação ficam de fora)')
@@ -63,25 +67,50 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   await p.context().close()
 }
 
-// 1c) Peças: tocar na foto abre a foto ampliada
+// 1c) Início (mantido como era; só o menu e os links mudaram) e o "Comprar" que copia a mensagem
+{
+  const ctx = await navegador.newContext({ locale: 'pt-BR', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, permissions: ['clipboard-read', 'clipboard-write'] })
+  const p = await ctx.newPage()
+  await p.goto(pagina(''))
+  await p.waitForLoadState('networkidle')
+  const inicio = await p.evaluate(() => ({
+    menu: [...document.querySelectorAll('.topo__menu a')].map((a) => a.textContent.trim()).filter(Boolean).join('|'),
+    antigos: [...document.querySelectorAll('a')].filter((a) => /\/3d\/(pecas|encomendas)/.test(a.getAttribute('href') || '')).length,
+    largura: document.documentElement.scrollWidth,
+  }))
+  ok(inicio.menu === 'Vitrine|Catálogo|Personalizar', `menu: ${inicio.menu} (+ Instagram e Encomendar)`)
+  ok(inicio.antigos === 0, 'início sem links para as páginas antigas (Peças, Encomendas)')
+  ok(inicio.largura <= 390, 'início sem rolagem lateral no celular')
+  await p.goto(pagina('catalogo'))
+  await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte)
+  await p.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a[data-comprar]')) e.preventDefault() }, true))
+  const nome = await p.$eval('.produto h3', (h) => h.textContent)
+  await p.click('.produto [data-comprar]')
+  await p.waitForSelector('#aviso-compra')
+  ok((await p.evaluate(() => navigator.clipboard.readText())) === `Olá! Quero o produto “${nome}”` && (await p.textContent('#aviso-compra')).includes('Cole no Direct'), 'Comprar copia "Olá! Quero o produto …" e avisa para colar no Direct')
+  await ctx.close()
+}
+
+// 1d) página do produto, Personalizar e Vitrine
 {
   const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
-  await p.goto(`${BASE}/3d/pecas/index.html`)
-  await p.click('.peca:nth-child(2) a.ampliavel')
-  await p.waitForSelector('dialog.ampliar[open]')
-  // pela internet a foto demora um pouco: mede só depois de carregar
-  await p.waitForFunction(() => { const i = document.querySelector('dialog.ampliar img'); return i.complete && i.naturalWidth > 0 }, null, { timeout: 15000 })
-  const img = await p.$eval('dialog.ampliar img', (i) => ({ src: i.getAttribute('src'), w: i.getBoundingClientRect().width }))
-  ok(img.src.endsWith('/3d/peca-nossa-senhora.jpg') && img.w > 300, `Peças: foto ampliada abre (${Math.round(img.w)} px de largura no celular)`)
-  ok((await p.textContent('.ampliar__legenda')) === 'Nossa Senhora', 'Peças: a foto ampliada mostra o nome da peça')
-  await p.screenshot({ path: 'teste/pecas-ampliada-celular.png' })
-  await p.click('.ampliar__fechar')
-  ok(!(await p.$('dialog.ampliar[open]')), 'Peças: o X fecha a foto ampliada')
-  await p.click('.card:first-child')
-  await p.waitForSelector('dialog.ampliar[open]')
-  ok((await p.$eval('dialog.ampliar img', (i) => i.getAttribute('src'))).endsWith('/3d/card-1.jpg'), 'Peças: o card também abre ampliado')
-  await p.keyboard.press('Escape')
-  ok(!(await p.$('dialog.ampliar[open]')), 'Peças: Esc fecha')
+  await p.goto(pagina('produto', '?p=kit-canto-de-fe'))
+  await p.waitForSelector('.pp__nome', { timeout: 10000 })
+  const pp = await p.evaluate(() => ({ nome: document.querySelector('.pp__nome').textContent, foto: document.querySelector('.pp__foto img')?.naturalWidth || 0, barra: getComputedStyle(document.querySelector('.barra-compra')).position, comprar: document.querySelector('.barra-compra [data-comprar]')?.href, titulo: document.title }))
+  ok(pp.nome === 'Kit Canto de Fé' && pp.titulo.startsWith('Kit Canto de Fé') && pp.foto > 0, 'página do produto: nome, título da aba e foto grande')
+  ok(pp.barra === 'fixed' && pp.comprar === 'https://ig.me/m/pectec3d', 'página do produto: "Comprar" fixo no rodapé do celular')
+  await p.goto(pagina('produto', '?p=nao-existe'))
+  await p.waitForSelector('.pp__vazio')
+  ok(true, 'produto inexistente: mensagem e link para o catálogo')
+  await p.goto(pagina('personalizar'))
+  ok((await p.$$eval('.passos3 li', (l) => l.length)) === 3 && (await p.$eval('[data-mensagem]', (a) => a.href)) === 'https://ig.me/m/pectec3d', 'Personalizar: passo a passo de 3 itens e botão para o Instagram')
+  await p.goto(pagina('vitrine'))
+  await p.waitForFunction(() => document.querySelectorAll('.alvo').length > 0, null, { timeout: 10000 })
+  ok((await p.$$eval('.cats button', (l) => l.length)) >= 2, 'vitrine: abas por categoria')
+  await p.locator('.alvo').first().click()
+  await p.waitForSelector('#painel:not([hidden])')
+  await p.waitForTimeout(1600)
+  ok((await p.$eval('#comprar', (a) => a.dataset.comprar)) && (await p.$eval('#ver-no-catalogo', (a) => a.getAttribute('href'))).startsWith('/3d/produto?p='), 'vitrine: painel com "Comprar" e "Ver no catálogo"')
   await p.context().close()
 }
 
@@ -89,7 +118,7 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
 {
   const p = await nova()
   await p.route(`${SB}/**`, (r) => r.abort())
-  await p.goto(`${BASE}/3d/catalogo/index.html`)
+  await p.goto(pagina('catalogo'))
   await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte, null, { timeout: 10000 })
   const fonte = await p.$eval('.catalogo', (e) => e.dataset.fonte)
   const n = await p.$$eval('.catalogo .produto', (l) => l.length)

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Vitrine — P&amp;C TEC 3D</title>
+  <meta name="description" content="Vitrine da P&amp;C TEC 3D: veja de perto as peças em 3D para presentear e decorar com fé e amor, e compre pelo Instagram @pectec3d." />
+  <meta name="theme-color" content="#1f140d" />
+  <link rel="canonical" href="https://pectecs.com.br/3d/vitrine" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="P&amp;C TEC 3D" />
+  <meta property="og:url" content="https://pectecs.com.br/3d/vitrine" />
+  <meta property="og:title" content="Vitrine — P&amp;C TEC 3D" />
+  <meta property="og:description" content="Peças em 3D para presentear, decorar com fé e amor e personalizar do seu jeito." />
+  <meta property="og:image" content="https://pectecs.com.br/3d/og-pec3d.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Cards da P&amp;C TEC 3D com as peças ORE e confie, Nossa Senhora e mini Jesus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/3d/icone-64.png" />
+  <link rel="apple-touch-icon" href="/3d/icone-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&amp;family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/3d/vitrine/vitrine.css" />
+  <script type="module" src="/3d/vitrine/vitrine.js"></script>
+</head>
+<body>
+  <a class="pular" href="#ui">Pular para a vitrine</a>
+
+  <!-- cena: parede com nichos (a câmera aproxima) -->
+  <div class="cena" id="cena">
+    <div class="camera" id="camera">
+      <div class="parede" id="parede"></div>
+      <div class="chao" id="chao"></div>
+      <div id="nichos"></div>
+    </div>
+    <div class="ui" id="ui" aria-label="Vitrine: escolha uma peça"></div>
+  </div>
+
+  <main class="texto" id="texto">
+    <p class="texto__olho">P&amp;C TEC 3D · Coleção N°1</p>
+    <h1 class="texto__titulo">Nossa <em>vitrine</em></h1>
+    <nav class="cats" id="cats" aria-label="Categorias da vitrine"></nav>
+    <p class="texto__sub">Passeie pelas peças, categoria por categoria, e toque num nicho para ver de perto e comprar.</p>
+    <div class="texto__acoes">
+      <a class="vbotao" href="/3d/catalogo">Ver o catálogo</a>
+      <a class="vbotao vbotao--leve" href="/3d/personalizar">Personalizar a minha</a>
+    </div>
+    <p class="texto__dica-cel">TOQUE NUM NICHO PARA VER DE PERTO</p>
+  </main>
+
+  <button class="seta seta--esq" id="cat-ant" type="button" aria-label="Categoria anterior"><svg viewBox="0 0 10 10"><path d="M6.5 1.5 3 5l3.5 3.5" /></svg></button>
+  <button class="seta seta--dir" id="cat-prox" type="button" aria-label="Próxima categoria"><svg viewBox="0 0 10 10"><path d="M3.5 1.5 7 5 3.5 8.5" /></svg></button>
+
+  <div class="sombra" id="sombra"></div>
+
+  <!-- topo: o mesmo menu do site -->
+  <header class="vtopo">
+    <a class="marca" href="/3d" aria-label="P&amp;C TEC 3D, início">
+      <img src="/3d/logo-sm.webp" width="120" height="107" alt="" />
+      <span><b>P&amp;C TEC 3D</b><small>PEÇAS EM 3D</small></span>
+    </a>
+    <nav class="pilula" id="pilula" aria-label="Páginas">
+      <a href="/3d/vitrine" aria-current="page">Vitrine</a>
+      <a href="/3d/catalogo">Catálogo</a>
+      <a href="/3d/personalizar">Personalizar</a>
+      <a class="bolha" id="bolha" href="https://instagram.com/pectec3d" target="_blank" rel="noopener" aria-label="Instagram @pectec3d">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>
+      </a>
+    </nav>
+    <a class="vtopo__botao" href="/3d/personalizar">Encomendar</a>
+  </header>
+  <p class="dica" id="dica">ESCOLHA UM NICHO PARA ENTRAR</p>
+
+  <section class="painel" id="painel" aria-live="polite" hidden>
+    <div class="g"><p class="painel__olho" id="p-olho"></p></div>
+    <div class="g">
+      <h2 class="painel__nome" id="p-nome"></h2>
+      <p class="painel__desc" id="p-desc"></p>
+      <p class="painel__credito" id="p-credito" hidden></p>
+    </div>
+    <div class="g painel__linhas">
+      <div><span>Material</span><b id="p-material"></b></div>
+      <div><span>Cores</span><b id="p-cores"></b></div>
+      <div><span>Do seu jeito</span><b id="p-pers"></b></div>
+    </div>
+    <div class="g">
+      <p class="painel__preco"><b id="p-preco"></b><span id="p-selo"></span></p>
+      <a class="painel__comprar" id="comprar" href="https://ig.me/m/pectec3d" target="_blank" rel="noopener" data-comprar="">Comprar pelo Instagram</a>
+      <a class="painel__catalogo" id="ver-no-catalogo" href="/3d/catalogo">Ver no catálogo</a>
+      <div class="painel__pe">
+        <button type="button" id="voltar"><svg viewBox="0 0 12 10"><path d="M11 5H1M5 1 1 5l4 4" /></svg>Voltar à vitrine</button>
+        <span class="painel__nav">
+          <button type="button" id="anterior" aria-label="Peça anterior"><svg viewBox="0 0 10 10"><path d="M6.5 1.5 3 5l3.5 3.5" /></svg></button>
+          <span id="p-contagem">01 / 05</span>
+          <button type="button" id="proximo" aria-label="Próxima peça"><svg viewBox="0 0 10 10"><path d="M3.5 1.5 7 5 3.5 8.5" /></svg></button>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="vrodape">P&amp;C TEC 3D é uma marca da <a href="/">P&amp;C Tec</a> · <a href="https://instagram.com/pectec3d" target="_blank" rel="noopener">@pectec3d</a></footer>
+</body>
+</html>

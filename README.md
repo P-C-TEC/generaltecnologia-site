@@ -18,8 +18,8 @@ horizontal. As páginas de produto e as legais continuam estáticas em `public/`
 - `public/gtrestaurante/` — página de vendas do GTRestaurante (HTML, `gtr.css` e `gtr.js` próprios, sem
   framework), termos e privacidade (gerados, ver abaixo) e as telas do app em `telas/`.
 - `public/plantemo/` — página do Plantemo, termos e privacidade (as legais são geradas, ver abaixo).
-- `public/3d/` — site da P&C TEC 3D, a marca de peças impressas em 3D (`p3d.css` próprio): início, `pecas/`,
-  `catalogo/` (lido do Supabase) e `encomendas/`, cada uma uma página; `admin/` é o gestor de produtos.
+- `public/3d/` — loja da P&C TEC 3D, a marca de peças impressas em 3D (`p3d.css` próprio): início (destaques à
+  venda), `vitrine/`, `catalogo/` e `produto/` (lidos do Supabase) e `personalizar/`. O gestor é `public/gestor3d/`.
   As imagens saem dos arquivos finais da marca pelo `scripts/pec3d/gerar-imagens.mjs` (ver abaixo).
 - `public/brand/` — logos e os manuais de identidade (os manuais ficam fora da busca pelo
   `robots.txt`: não são segredo, mas não são linkados de lugar nenhum).
@@ -49,6 +49,7 @@ node scripts/pec3d/gerar-catalogo.mjs                 # catálogo de reserva do 
 node scripts/pec3d/sql-carga-inicial.mjs <pasta-export> # SQL da carga inicial dos produtos no Supabase
 node scripts/pec3d/testar-gestor.mjs [url]            # testes do catálogo e do gestor (com vite preview na 5192)
 node scripts/pec3d/capas-ilustrativas.mjs <pasta>      # capas de biblioteca → fotos ilustrativas + SQL
+node scripts/pec3d/miniaturas.mjs                     # miniaturas de 480 px das fotos de /3d/fotos (rode após incluir fotos)
 ```
 
 ## Indexação
@@ -222,14 +223,32 @@ biblioteca de STL comprada pelo dono) é gravada com `tipo: "ilustrativa"`: apar
 o selo "Foto ilustrativa". Só entram capas sem marca d'água, logo, texto de terceiros ou
 personagem de marca. Os "Chaveiros personalizados" usam 5 capas assim (`/3d/fotos/chaveiros-personalizados-*.webp`).
 
-**Peças.** Em `/3d/pecas`, tocar numa peça ou num card abre a foto ampliada (`ampliar.js`, um
-`<dialog>`; fecha no X, no Esc ou tocando fora). Sem script, o link abre a imagem sozinha.
+### Páginas (site de vendas)
 
-### Páginas
+Menu: **Vitrine · Catálogo · Personalizar**, mais o ícone do Instagram e o botão **Encomendar**
+(leva a Personalizar). Topo e rodapé são repetidos em cada `index.html`: ao mudar um, mude todos
+(início, catálogo, produto, personalizar e, no estilo escuro, a vitrine).
 
-Cada item do menu abre uma página (`/3d/pecas`, `/3d/catalogo`, `/3d/encomendas`); o início (`/3d`)
-fica só com a apresentação, os destaques e atalhos para as três. Topo e rodapé são repetidos em
-cada `index.html`: ao mudar um, mude os quatro (e o do `admin/`, que é mais simples).
+- **Início (`/3d`):** apresentação da marca (logo, slogan, texto de lançamento, destaques e
+  atalhos para Vitrine, Catálogo e Personalizar). O dono gosta dela assim: não mexer sem pedido.
+- **Catálogo (`/3d/catalogo`):** todas as peças, filtro por categoria, "Comprar" em todo cartão;
+  a foto e o nome levam à página do produto.
+- **Produto (`/3d/produto?p=<slug>`):** foto grande (e as outras em miniatura), preço ou "Sob
+  consulta"/"Sob encomenda", descrição, cores, variações e personalização, "Comprar" e, no
+  celular, uma barra de compra fixa no rodapé; embaixo, peças da mesma categoria. Montada pelo
+  `produto.js` a partir do Supabase.
+- **Personalizar (`/3d/personalizar`):** como pedir uma peça do seu jeito, em 3 passos, e o botão
+  para o Instagram.
+- **Vitrine (`/3d/vitrine`):** passear pelas peças em nichos, por categoria (deslizando), e ir
+  para a compra ("Comprar" ou "Ver no catálogo", que abre a página do produto).
+- **Endereços antigos:** `/3d/pecas` vai para `/3d/catalogo` e `/3d/encomendas` para
+  `/3d/personalizar` (redirecionamento permanente no `vercel.json`).
+- **"Comprar":** abre o Direct do @pectec3d (`https://ig.me/m/pectec3d`) e, como o Direct não aceita
+  texto vindo do link, copia "Olá! Quero o produto “<nome>”" e mostra um aviso para colar
+  (`ligarComprar()`, no `sb.js`, em todo link com `data-comprar`). Está no catálogo, no produto, em
+  Personalizar e na vitrine.
+- **Leveza:** os cartões usam miniaturas de 480 px (`<foto>-480.webp`, geradas por
+  `scripts/pec3d/miniaturas.mjs`) e carregam só quando aparecem; a foto grande só na página do produto.
 
 ### Gestor de produtos (Supabase)
 

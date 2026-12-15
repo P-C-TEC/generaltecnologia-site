@@ -9,7 +9,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 const SUPABASE_URL = 'https://wxhbcgqnscrxkntrpoyb.supabase.co'
 const SUPABASE_CHAVE = 'sb_publishable_Unq-7QGi77RhMd0_0A_caA_mbzgI42W'
 const PAGINA = 'public/3d/catalogo/index.html'
-const INSTAGRAM = 'https://instagram.com/pectec3d'
+const INSTAGRAM_DIRECT = 'https://ig.me/m/pectec3d'
 const IMAGEM_DO_COMPUTADOR = ['previa', 'simulacao']
 
 const resp = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,categoria&status=neq.pausado&order=ordem.asc,nome.asc`, {
@@ -28,12 +28,13 @@ function preco(p) {
   const n = p.preco === null || p.preco === undefined || p.preco === '' ? NaN : Number(p.preco)
   return Number.isFinite(n) && n > 0 ? real.format(n) : 'Sob consulta'
 }
+const urlMiniatura = (c) => (c.startsWith('/3d/fotos/') && c.endsWith('.webp') ? c.replace(/\.webp$/, '-480.webp') : urlFoto(c))
 const urlFoto = (c) => (c.startsWith('/') ? c : `${SUPABASE_URL}/storage/v1/object/public/produtos/${c.split('/').map(encodeURIComponent).join('/')}`)
 const fotoDe = new Map(
   produtos
     .map((p) => [p.slug, (p.fotos || []).find((f) => f?.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo))])
     .filter(([, f]) => f)
-    .map(([slug, f]) => [slug, { src: urlFoto(f.caminho), largura: f.largura, altura: f.altura, legenda: f.legenda, tipo: f.tipo }]),
+    .map(([slug, f]) => [slug, { src: urlMiniatura(f.caminho), largura: f.largura, altura: f.altura, legenda: f.legenda, tipo: f.tipo }]),
 )
 
 const ICONE_INSTA = '<svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>'
@@ -44,14 +45,15 @@ const cartoes = produtos.map((p) => {
     ? `<img src="${esc(foto.src)}"${foto.largura && foto.altura ? ` width="${foto.largura}" height="${foto.altura}"` : ''} alt="${esc(foto.legenda || p.nome)}" loading="lazy" />`+
       (foto.tipo === 'ilustrativa' ? '<span class="produto__aviso">Foto ilustrativa</span>' : '')
     : '<img class="produto__sem-foto" src="/3d/logo-sm.webp" width="120" height="107" alt="" loading="lazy" /><span class="produto__aviso">Foto em breve</span>'
+  const link = `/3d/produto?p=${encodeURIComponent(p.slug)}`
   return `        <article class="produto" data-categoria="${esc(p.categoria || 'Outros')}">
-          <div class="produto__midia">${midia}</div>
+          <a class="produto__midia" href="${link}" aria-label="Ver ${esc(p.nome)}">${midia}</a>
           <div class="produto__corpo">
-            <h3>${esc(p.nome)}</h3>
+            <h3><a href="${link}">${esc(p.nome)}</a></h3>
             <p>${esc(p.descricao)}</p>${p.credito ? `\n            <p class="produto__credito">${esc(p.credito)}</p>` : ''}
             <div class="produto__pe">
               <b class="produto__preco">${preco(p)}</b>
-              <a class="botao botao--pequeno" href="${INSTAGRAM}" target="_blank" rel="noopener">${ICONE_INSTA}Comprar</a>
+              <a class="botao botao--pequeno" href="${INSTAGRAM_DIRECT}" target="_blank" rel="noopener" data-comprar="${esc(p.nome)}">${ICONE_INSTA}${p.status === 'esgotado' ? 'Encomendar' : 'Comprar'}</a>
             </div>
           </div>
         </article>`
@@ -60,7 +62,7 @@ const cartoes = produtos.map((p) => {
 const secao = `<!-- CATALOGO:INICIO (gerado por scripts/pec3d/gerar-catalogo.mjs; não edite à mão) -->
     <section class="secao" id="catalogo">
       <h1 class="titulo-pagina">Catálogo</h1>
-      <p class="frase">Escolha a sua e fale com a gente!</p>
+      <p class="frase">Todas as peças, para comprar pelo Instagram!</p>
       <div class="filtro" id="filtro" role="group" aria-label="Filtrar por categoria" hidden></div>
       <div class="catalogo">
 ${cartoes.join('\n')}
