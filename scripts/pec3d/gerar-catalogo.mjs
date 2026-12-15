@@ -67,7 +67,7 @@ const secao = `<!-- CATALOGO:INICIO (gerado por scripts/pec3d/gerar-catalogo.mjs
       <div class="catalogo">
 ${cartoes.join('\n')}
       </div>
-      <p class="catalogo__aviso">Frete e pagamento (Pix ou Mercado Pago) são combinados pelo Instagram.</p>
+      <p class="catalogo__aviso">Frete e pagamento (Pix ou cartão) são combinados pelo Instagram.</p>
     </section>
     <!-- CATALOGO:FIM -->`
 
