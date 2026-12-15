@@ -151,23 +151,44 @@ function urlDoQr(qr) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
+let fatoresPendentes = [] // cadastros do app começados e não confirmados (o mais novo primeiro)
+
 async function pedirSegundoFator() {
   const usuario = await api('/auth/v1/user')
-  const confirmado = (usuario?.factors || []).find((f) => f.factor_type === 'totp' && f.status === 'verified')
+  const totp = (usuario?.factors || []).filter((f) => f.factor_type === 'totp')
+  const confirmado = totp.find((f) => f.status === 'verified')
+  fatoresPendentes = []
   if (confirmado) {
     fatorAtual = confirmado.id
+    $('pendente').hidden = true
+    $('dica-perdeu').hidden = false
     mostrar('2fa')
     return
   }
-  // Primeiro acesso: nenhum fator confirmado. Cadastra um app autenticador novo (nome único; um
-  // cadastro antigo que ficou pela metade não é apagado nem atrapalha). Conta que já tem fator
-  // confirmado nunca chega aqui, e o Supabase exige aal2 para cadastrar um segundo.
+  // Cadastro começado e não terminado: não cria outro a cada visita. Pede o código do app que a
+  // pessoa já tem; só gera QR novo se ela pedir (a chave só vem no momento do cadastro).
+  const pendentes = totp.filter((f) => f.status === 'unverified').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+  if (pendentes.length) {
+    fatoresPendentes = pendentes.map((f) => f.id)
+    fatorAtual = fatoresPendentes[0]
+    $('pendente').hidden = false
+    $('dica-perdeu').hidden = true
+    mostrar('2fa')
+    return
+  }
+  await cadastrarApp()
+}
+
+// Primeiro acesso: nenhum fator confirmado. Cadastra o app autenticador (nome único). Conta que já
+// tem fator confirmado nunca chega aqui, e o Supabase exige aal2 para cadastrar um segundo.
+async function cadastrarApp() {
   const novo = await api('/auth/v1/factors', {
     metodo: 'POST',
     corpo: JSON.stringify({ factor_type: 'totp', issuer: 'P&C TEC 3D', friendly_name: `Gestor ${new Date().toISOString().slice(0, 19)}` }),
     cabecalhos: jsonSimples,
   })
   fatorAtual = novo.id
+  fatoresPendentes = []
   const qr = urlDoQr(novo.totp?.qr_code)
   $('qr').closest('.admin__qr').hidden = !qr
   if (qr) $('qr').src = qr
@@ -175,21 +196,33 @@ async function pedirSegundoFator() {
   mostrar('2fa-cadastro')
 }
 
-async function confirmarCodigo(codigo) {
-  codigo = codigo.replace(/\s/g, '')
-  if (!/^\d{6}$/.test(codigo)) throw new ErroApi('Digite os 6 números que aparecem no app.')
-  const desafio = await api(`/auth/v1/factors/${fatorAtual}/challenge`, { metodo: 'POST', corpo: '{}', cabecalhos: jsonSimples })
+// Um desafio + verificação num fator. Devolve a sessão nova (aal2) ou null se o código não bateu.
+async function verificarNoFator(fatorId, codigo) {
+  const desafio = await api(`/auth/v1/factors/${fatorId}/challenge`, { metodo: 'POST', corpo: '{}', cabecalhos: jsonSimples })
   // código errado não pode derrubar a sessão: por isso este pedido não passa pelo api()
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/factors/${fatorAtual}/verify`, {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/factors/${fatorId}/verify`, {
     method: 'POST',
     headers: { apikey: SUPABASE_CHAVE, Authorization: `Bearer ${await token()}`, ...jsonSimples },
     body: JSON.stringify({ challenge_id: desafio.id, code: codigo }),
   })
   if (r.status === 429) throw new ErroApi('Muitas tentativas. Espere um pouco e tente de novo.')
-  if (!r.ok) throw new ErroApi('Código incorreto ou vencido. Confira o app e tente de novo.')
-  const d = await r.json()
+  return r.ok ? r.json() : null
+}
+
+async function confirmarCodigo(codigo) {
+  codigo = codigo.replace(/\s/g, '')
+  if (!/^\d{6}$/.test(codigo)) throw new ErroApi('Digite os 6 números que aparecem no app.')
+  // cadastro pela metade: o código vale para o cadastro que estiver no app (tenta do mais novo ao mais antigo)
+  const fatores = fatoresPendentes.length ? fatoresPendentes : [fatorAtual]
+  let d = null
+  for (const id of fatores) {
+    d = await verificarNoFator(id, codigo)
+    if (d) break
+  }
+  if (!d) throw new ErroApi('Código incorreto ou vencido. Confira o app e tente de novo.')
   guardarSessao({ access_token: d.access_token, refresh_token: d.refresh_token, expira_em: Date.now() + (d.expires_in || 3600) * 1000 })
   if (!temSegundoFator()) throw new ErroApi('O segundo fator não foi confirmado. Tente de novo.')
+  fatoresPendentes = []
   avisar('Acesso confirmado.')
   await abrirLista()
 }
@@ -487,6 +520,7 @@ $('form-entrar').addEventListener(
   }),
 )
 $('sair').addEventListener('click', sair)
+$('novo-qr').addEventListener('click', comErro(cadastrarApp))
 for (const id of ['form-2fa', 'form-2fa-cadastro']) {
   $(id).addEventListener(
     'submit',

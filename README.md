@@ -244,7 +244,10 @@ migrations ficam em `supabase/pec3d/migrations/` (aplicadas pelo conector do Sup
   lista e o banco recusa qualquer gravação. **Primeiro acesso:** se a conta ainda não tem nenhum
   app confirmado, o gestor mostra o QR code (e a chave em texto) para cadastrar e confirmar o
   código; conta que já tem app confirmado nunca vê essa tela (e o Supabase exige o código atual
-  para cadastrar outro). Um cadastro antigo que ficou pela metade não é apagado nem atrapalha.
+  para cadastrar outro). Se a conta tem um cadastro **pela metade** (QR lido e código nunca
+  confirmado), o gestor não cria outro a cada visita: pede o código do app que a pessoa já tem
+  (tenta nos cadastros pela metade, do mais novo ao mais antigo) e só gera QR novo se ela tocar em
+  "Não tenho no app: mostrar um QR novo" (o Supabase troca o cadastro pela metade pelo novo).
 - **Chaves:** o site usa só a chave publicável (`public/3d/sb.js`). A secreta (service_role)
   nunca entra no site nem no repositório.
 - **Página `/3d/catalogo`:** já vem com um catálogo de reserva no HTML, entre os marcadores
