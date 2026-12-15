@@ -84,18 +84,13 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   await p.context().close()
 }
 
-// 3) gestor: entrar com e-mail e senha (1º fator), e "esqueci minha senha"
+// 3) gestor: entrar com e-mail e senha (1º fator); sem link mágico nem "esqueci a senha"
 {
   const p = await nova()
   let login = null
-  let recuperar = null
   await p.route(`${SB}/auth/v1/token**`, async (r) => {
     login = { url: r.request().url(), corpo: JSON.parse(r.request().postData()) }
     await r.fulfill({ status: 400, contentType: 'application/json', body: '{"error_code":"invalid_credentials"}' })
-  })
-  await p.route(`${SB}/auth/v1/recover**`, async (r) => {
-    recuperar = { url: r.request().url(), corpo: JSON.parse(r.request().postData()) }
-    await r.fulfill({ contentType: 'application/json', body: '{}' })
   })
   await p.route(`${SB}/auth/v1/otp**`, (r) => {
     ok(false, 'não deve mais pedir link mágico para entrar')
@@ -110,11 +105,8 @@ const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR
   await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
   ok(login?.url.includes('grant_type=password') && login.corpo.email === 'alguem@exemplo.com' && login.corpo.password === 'senha-errada', 'entra pelo e-mail e senha (grant_type=password)')
   ok((await p.textContent('#aviso')).includes('E-mail ou senha incorretos') && (await p.isVisible('#tela-entrar')), 'senha errada: avisa e continua na tela de entrar')
-  await p.click('#esqueci')
-  await p.fill('#form-esqueci input[name="email"]', 'alguem@exemplo.com')
-  await p.click('#form-esqueci button')
-  await p.waitForFunction(() => document.querySelector('#aviso')?.textContent.includes('Se este e-mail'))
-  ok(recuperar?.corpo.email === 'alguem@exemplo.com' && recuperar.url.includes(encodeURIComponent('/gestor3d')), '"Esqueci minha senha" pede o link que volta para /gestor3d')
+  ok(!(await p.$('#esqueci, #form-esqueci, #tela-2fa-cadastro, #form-nova-senha')), 'não há "esqueci a senha", troca de senha nem cadastro do app no gestor')
+  ok(!(await p.isVisible('#sair')), 'sem login, o botão Sair não aparece')
   await p.context().close()
 }
 
@@ -138,62 +130,38 @@ const PRODUTOS = [
   await p.context().close()
 }
 
-// 4b) gestor: segundo fator — primeira vez (cadastra o app) e nas próximas (pede o código)
-for (const caso of ['cadastro', 'codigo']) {
-  const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2 })
+// 4b) gestor: conta sem app autenticador cadastrado não entra (e a página não cadastra)
+{
+  const p = await nova()
   await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessaoCom('aal1'))
   const chamadas = []
-  let tentativas = 0
   await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"dono@exemplo.com"}]' }))
   await p.route(`${SB}/rest/v1/produtos**`, (r) => {
-    chamadas.push(`produtos com ${r.request().headers().authorization.includes(jwt('aal2').split('.')[1]) ? 'aal2' : 'aal1'}`)
-    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(PRODUTOS) })
+    chamadas.push('produtos')
+    return r.fulfill({ contentType: 'application/json', body: '[]' })
   })
-  await p.route(`${SB}/auth/v1/**`, async (r) => {
-    const u = new URL(r.request().url())
-    const m = r.request().method()
-    chamadas.push(`${m} ${u.pathname}`)
-    if (u.pathname === '/auth/v1/user') {
-      const factors = caso === 'codigo' ? [{ id: 'f1', factor_type: 'totp', status: 'verified' }] : [{ id: 'f0', factor_type: 'totp', status: 'unverified' }]
-      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ email: 'dono@exemplo.com', factors }) })
-    }
-    if (u.pathname === '/auth/v1/factors/f0' && m === 'DELETE') return r.fulfill({ contentType: 'application/json', body: '{}' })
-    if (u.pathname === '/auth/v1/factors' && m === 'POST') {
-      const qr = 'data:image/svg+xml;utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>')
-      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'f1', type: 'totp', totp: { qr_code: qr, secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://x' } }) })
-    }
-    if (u.pathname.endsWith('/challenge')) return r.fulfill({ contentType: 'application/json', body: '{"id":"c1"}' })
-    if (u.pathname.endsWith('/verify')) {
-      tentativas++
-      const { code } = JSON.parse(r.request().postData())
-      if (code !== '123456') return r.fulfill({ status: 422, contentType: 'application/json', body: '{"error_code":"mfa_verification_failed"}' })
-      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: jwt('aal2'), refresh_token: 'r2', expires_in: 3600 }) })
-    }
+  await p.route(`${SB}/auth/v1/**`, (r) => {
+    chamadas.push(`${r.request().method()} ${new URL(r.request().url()).pathname}`)
+    if (new URL(r.request().url()).pathname === '/auth/v1/user') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ factors: [{ id: 'f0', factor_type: 'totp', status: 'unverified' }] }) })
     return r.fulfill({ status: 404, body: '{}' })
   })
   await p.goto(`${BASE}/gestor3d/index.html`)
-  const tela = caso === 'cadastro' ? '#tela-2fa-cadastro' : '#tela-2fa'
-  await p.waitForSelector(`${tela}:not([hidden])`)
-  ok(!chamadas.some((c) => c.startsWith('produtos')), `${caso}: sem o segundo fator, a lista nem é pedida`)
-  if (caso === 'cadastro') {
-    ok((await p.textContent('#chave-totp')) === 'JBSWY3DPEHPK3PXP' && (await p.getAttribute('#qr', 'src')).startsWith('data:image/svg+xml'), 'primeira vez: mostra o QR code e a chave do app autenticador')
-    ok(chamadas.includes('DELETE /auth/v1/factors/f0'), 'primeira vez: descarta cadastro pela metade antes de criar outro')
-    await p.screenshot({ path: 'teste/gestor-2fa-cadastro-celular.png', fullPage: true })
-  }
-  await p.fill(`${tela} input[name="codigo"]`, '000000')
-  await p.click(`${tela} button`)
-  await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
-  ok((await p.isVisible(tela)) && (await p.textContent('#aviso')).includes('Código incorreto'), `${caso}: código errado não entra e não derruba a sessão`)
-  await p.fill(`${tela} input[name="codigo"]`, '123 456')
-  await p.click(`${tela} button`)
-  await p.waitForSelector('#tela-lista:not([hidden])')
-  ok(tentativas === 2 && chamadas.includes('produtos com aal2'), `${caso}: código certo leva à lista, já com a sessão aal2`)
-  if (caso === 'codigo') await p.screenshot({ path: 'teste/gestor-2fa-codigo-celular.png' })
+  await p.waitForSelector('#tela-sem-2fa:not([hidden])')
+  ok(!chamadas.some((c) => c.startsWith('POST /auth/v1/factors') || c.startsWith('DELETE')) && !chamadas.includes('produtos'), 'conta sem app autenticador: não entra, não cadastra fator e nem pede a lista')
   await p.context().close()
 }
 
-// 4c) senha certa -> pede o código; link de "esqueci" -> código -> senha nova
-for (const caso of ['senha', 'recuperacao']) {
+// 4b2) link antigo com token no endereço não serve para entrar
+{
+  const p = await nova()
+  await p.goto(`${BASE}/gestor3d/index.html#access_token=${jwt('aal2')}&refresh_token=r&expires_in=3600&type=recovery`)
+  await p.waitForSelector('#tela-entrar:not([hidden])')
+  ok(!(await p.url()).includes('access_token') && !(await p.evaluate(() => localStorage.getItem('pec3d-gestor-sessao'))), 'link com token no endereço é ignorado (vai para o login com senha)')
+  await p.context().close()
+}
+
+// 4c) senha certa -> pede o código -> lista
+for (const caso of ['senha']) {
   const p = await nova()
   let novaSenha = null
   await p.route(`${SB}/auth/v1/token**`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: jwt('aal1'), refresh_token: 'r1', expires_in: 3600 }) }))
@@ -207,36 +175,27 @@ for (const caso of ['senha', 'recuperacao']) {
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ factors: [{ id: 'f1', factor_type: 'totp', status: 'verified' }] }) })
   })
   await p.route(`${SB}/auth/v1/factors/f1/challenge`, (r) => r.fulfill({ contentType: 'application/json', body: '{"id":"c1"}' }))
-  await p.route(`${SB}/auth/v1/factors/f1/verify`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: jwt('aal2'), refresh_token: 'r2', expires_in: 3600 }) }))
-  if (caso === 'senha') {
-    await p.goto(`${BASE}/gestor3d/index.html`)
-    await p.fill('#form-entrar input[name="email"]', 'dono@exemplo.com')
-    await p.fill('#form-entrar input[name="senha"]', 'senha-certa-123')
-    await p.click('#form-entrar button')
-  } else {
-    await p.goto(`${BASE}/gestor3d/index.html#access_token=${jwt('aal1')}&refresh_token=r1&expires_in=3600&type=recovery`)
-  }
+  await p.route(`${SB}/auth/v1/factors/f1/verify`, (r) =>
+    JSON.parse(r.request().postData()).code === '123456'
+      ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: jwt('aal2'), refresh_token: 'r2', expires_in: 3600 }) })
+      : r.fulfill({ status: 422, contentType: 'application/json', body: '{"error_code":"mfa_verification_failed"}' }),
+  )
+  await p.goto(`${BASE}/gestor3d/index.html`)
+  await p.fill('#form-entrar input[name="email"]', 'dono@exemplo.com')
+  await p.fill('#form-entrar input[name="senha"]', 'senha-certa-123')
+  await p.click('#form-entrar button')
   await p.waitForSelector('#tela-2fa:not([hidden])')
   ok(true, `${caso}: depois do 1º fator, pede o código do app (2º fator)`)
   ok(!(await p.url()).includes('access_token'), `${caso}: nenhum token fica no endereço`)
-  await p.fill('#tela-2fa input[name="codigo"]', '123456')
+  ok(!(await p.$('#tela-lista:not([hidden])')), `${caso}: sem o código, a lista não abre`)
+  await p.fill('#tela-2fa input[name="codigo"]', '000000')
   await p.click('#tela-2fa button')
-  if (caso === 'senha') {
-    await p.waitForSelector('#tela-lista:not([hidden])')
-    ok(true, 'senha: código certo leva à lista')
-  } else {
-    await p.waitForSelector('#tela-nova-senha:not([hidden])')
-    await p.fill('#form-nova-senha input[name="senha"]', 'curta')
-    await p.fill('#form-nova-senha input[name="repetir"]', 'curta')
-    await p.click('#form-nova-senha button')
-    await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
-    ok(novaSenha === null, 'recuperação: senha curta é recusada antes de enviar')
-    await p.fill('#form-nova-senha input[name="senha"]', 'uma-senha-nova-boa')
-    await p.fill('#form-nova-senha input[name="repetir"]', 'uma-senha-nova-boa')
-    await p.click('#form-nova-senha button')
-    await p.waitForSelector('#tela-lista:not([hidden])')
-    ok(novaSenha?.corpo.password === 'uma-senha-nova-boa' && novaSenha.auth.includes(jwt('aal2').split('.')[1]), 'recuperação: senha nova só é salva depois do código (sessão aal2)')
-  }
+  await p.waitForSelector('#aviso[data-tipo="erro"]:not([hidden])')
+  ok((await p.isVisible('#tela-2fa')) && (await p.textContent('#aviso')).includes('Código incorreto'), `${caso}: código errado não entra e não derruba a sessão`)
+  await p.fill('#tela-2fa input[name="codigo"]', '123 456')
+  await p.click('#tela-2fa button')
+  await p.waitForSelector('#tela-lista:not([hidden])')
+  ok(novaSenha === null, 'senha certa + código certo leva à lista')
   await p.context().close()
 }
 
