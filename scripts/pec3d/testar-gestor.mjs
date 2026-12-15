@@ -291,6 +291,40 @@ for (const caso of ['senha']) {
   await p.context().close()
 }
 
+// 4d) gestor: lista agrupada por categoria, busca e filtro de status
+{
+  const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+  await p.addInitScript((s) => localStorage.setItem('pec3d-gestor-sessao', s), sessao)
+  const lista = [
+    { id: 'n1', slug: 'kit', nome: 'Kit Canto de Fé', status: 'ativo', ordem: 100, categoria: 'Fé e Devoção', fotos: [] },
+    { id: 'n2', slug: 'mini-aparecida', nome: 'Mini Nossa Senhora Aparecida', status: 'sob_encomenda', ordem: 105, categoria: 'Fé e Devoção', fotos: [] },
+    { id: 'n3', slug: 'presepio', nome: 'Presépio Sagrada Família', status: 'sob_encomenda', ordem: 400, categoria: 'Natal', fotos: [] },
+    { id: 'n4', slug: 'antigo', nome: 'Produto antigo', status: 'pausado', ordem: 900, categoria: null, fotos: [] },
+  ]
+  await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"dono@exemplo.com"}]' }))
+  await p.route(`${SB}/rest/v1/produtos**`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(lista) }))
+  await p.goto(`${BASE}/gestor3d/index.html`)
+  await p.waitForSelector('#tela-lista:not([hidden])')
+  const abas = await p.$$eval('#g-abas button', (l) => l.map((b) => b.textContent))
+  ok(abas.join('|') === 'Fé e Devoção2|Personalizados com nome0|Lembrancinhas0|Natal1|Decoração0|Sem categoria1', `abas por categoria com contador: ${abas.join(' · ')}`)
+  const nomes = async () => p.$$eval('#lista .admin__item b', (l) => l.map((b) => b.textContent))
+  ok((await nomes()).join('|') === 'Kit Canto de Fé|Mini Nossa Senhora Aparecida', 'começa na primeira categoria com produtos, na ordem do campo "ordem"')
+  await p.screenshot({ path: 'teste/gestor3d-categorias-celular.png', fullPage: true })
+  ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, 'lista do gestor sem rolagem lateral no celular')
+  await p.click('#g-abas button:nth-child(4)')
+  ok((await nomes()).join('|') === 'Presépio Sagrada Família', 'aba Natal mostra só os de Natal')
+  await p.fill('#g-busca', 'aparecida')
+  ok((await nomes()).join('|') === 'Mini Nossa Senhora Aparecida', 'busca pelo nome procura em todas as categorias (sem acento)')
+  await p.fill('#g-busca', '')
+  await p.click('#g-abas button:nth-child(1)')
+  await p.click('#g-status button:nth-child(3)')
+  ok((await nomes()).join('|') === 'Mini Nossa Senhora Aparecida', 'filtro de status "Sob encomenda"')
+  await p.click('#g-status button:nth-child(1)')
+  await p.click('#novo')
+  ok((await p.$eval('select[name="categoria"]', (s) => s.value)) === 'Fé e Devoção' && (await p.$$eval('select[name="categoria"] option', (l) => l.length)) === 6, 'produto novo já vem na categoria da aba; categoria é lista fixa')
+  await p.context().close()
+}
+
 // 5) gestor: admin edita preço e envia foto (redimensionada no navegador)
 {
   const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
@@ -321,7 +355,7 @@ for (const caso of ['senha']) {
   await p.waitForSelector('#tela-editor:not([hidden])')
   await p.fill('input[name="preco"]', '49,90')
   await p.fill('textarea[name="cores"]', 'bege\nmarrom')
-  await p.fill('input[name="categoria"]', 'Natal')
+  await p.selectOption('select[name="categoria"]', 'Natal')
   await p.selectOption('select[name="status"]', 'sob_encomenda')
   const foto = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#c08a60' } }).jpeg().toBuffer()
   await writeFile('teste/foto-grande.jpg', foto)

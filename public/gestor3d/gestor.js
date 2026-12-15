@@ -3,7 +3,7 @@
 // conta e não troca senha (isso é no Supabase). O app autenticador é cadastrado aqui só no primeiro
 // acesso, quando a conta ainda não tem nenhum fator confirmado. Quem pode escrever é decidido no banco
 // (RLS + tabela admins + aal2); esta página só mostra o que o banco deixa.
-import { SUPABASE_URL, SUPABASE_CHAVE, BUCKET, urlFoto, fotoNoBucket, textoPreco } from '/3d/sb.js'
+import { SUPABASE_URL, SUPABASE_CHAVE, BUCKET, urlFoto, fotoNoBucket, textoPreco, CATEGORIAS } from '/3d/sb.js'
 
 const CHAVE_SESSAO = 'pec3d-gestor-sessao'
 const LADO_MAX = 1200
@@ -285,12 +285,86 @@ function avisar(texto, tipo = 'ok') {
 let produtos = []
 const NOMES_STATUS = { ativo: 'Ativo', rascunho: 'Rascunho', sob_encomenda: 'Sob encomenda', esgotado: 'Esgotado', pausado: 'Pausado' }
 
+// Lista agrupada: abas por categoria (com contador), busca pelo nome e filtro de status.
+// A aba escolhida fica guardada nesta aba do navegador.
+const SEM_CATEGORIA = 'Sem categoria'
+const FILTROS_STATUS = [['', 'Todos'], ['ativo', 'Ativo'], ['sob_encomenda', 'Sob encomenda'], ['rascunho', 'Rascunho'], ['esgotado', 'Esgotado'], ['pausado', 'Pausado']]
+const filtro = { cat: sessionStorage.getItem('pec3d-gestor-cat') || '', status: '', busca: '' }
+const catDe = (p) => (p.categoria && p.categoria.trim()) || SEM_CATEGORIA
+function categoriasDaLista() {
+  const extras = [...new Set(produtos.map(catDe))].filter((c) => !CATEGORIAS.includes(c) && c !== SEM_CATEGORIA).sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  const lista = [...CATEGORIAS, ...extras]
+  if (produtos.some((p) => catDe(p) === SEM_CATEGORIA)) lista.push(SEM_CATEGORIA)
+  return lista
+}
+
 async function abrirLista() {
   if (!temSegundoFator()) return pedirSegundoFator()
   produtos = (await listarProdutos()) || []
+  const cats = categoriasDaLista()
+  if (!cats.includes(filtro.cat)) filtro.cat = cats.find((c) => produtos.some((p) => catDe(p) === c)) || cats[0]
+  desenharFiltros()
+  desenharLista()
+  mostrar('lista')
+}
+
+function desenharFiltros() {
+  const abas = $('g-abas')
+  abas.replaceChildren(
+    ...categoriasDaLista().map((c) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.setAttribute('role', 'tab')
+      b.setAttribute('aria-selected', c === filtro.cat ? 'true' : 'false')
+      const n = produtos.filter((p) => catDe(p) === c).length
+      b.append(c)
+      const cont = document.createElement('span')
+      cont.textContent = n
+      b.append(cont)
+      b.addEventListener('click', () => {
+        filtro.cat = c
+        sessionStorage.setItem('pec3d-gestor-cat', c)
+        $('g-busca').value = ''
+        filtro.busca = ''
+        desenharFiltros()
+        desenharLista()
+      })
+      return b
+    }),
+  )
+  abas.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  const st = $('g-status')
+  st.replaceChildren(
+    ...FILTROS_STATUS.map(([valor, rotulo]) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.textContent = rotulo
+      b.setAttribute('aria-pressed', valor === filtro.status ? 'true' : 'false')
+      b.addEventListener('click', () => {
+        filtro.status = valor
+        desenharFiltros()
+        desenharLista()
+      })
+      return b
+    }),
+  )
+}
+
+const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+function desenharLista() {
+  const busca = semAcento(filtro.busca.trim())
+  // com busca, procura em todas as categorias; sem busca, só na aba escolhida
+  const visiveis = produtos.filter(
+    (p) => (busca ? semAcento(p.nome).includes(busca) : catDe(p) === filtro.cat) && (!filtro.status || p.status === filtro.status),
+  )
+  const nomeStatus = FILTROS_STATUS.find(([v]) => v === filtro.status)?.[1]
+  $('g-resumo').textContent = busca
+    ? `${visiveis.length} encontrado(s) em todas as categorias${filtro.status ? ` · ${nomeStatus}` : ''}`
+    : `${visiveis.length} em ${filtro.cat}${filtro.status ? ` · ${nomeStatus}` : ''}`
   const ul = $('lista')
   ul.replaceChildren(
-    ...produtos.map((p) => {
+    ...visiveis.map((p) => {
       const li = document.createElement('li')
       li.className = 'admin__item'
       if (p.status === 'pausado') li.classList.add('admin__item--pausado')
@@ -303,7 +377,7 @@ async function abrirLista() {
       const nome = document.createElement('b')
       nome.textContent = p.nome
       const info = document.createElement('span')
-      info.textContent = `${p.categoria ? `${p.categoria} · ` : ''}${p.preco ? textoPreco({ ...p, status: 'ativo' }) : 'Sem preço'} · ordem ${p.ordem}`
+      info.textContent = `${busca ? `${catDe(p)} · ` : ''}${p.preco ? textoPreco({ ...p, status: 'ativo' }) : 'Sem preço'} · ordem ${p.ordem}`
       const st = document.createElement('span')
       st.className = `admin__status admin__status--${p.status}`
       st.textContent = NOMES_STATUS[p.status] || p.status
@@ -317,7 +391,12 @@ async function abrirLista() {
       return li
     }),
   )
-  mostrar('lista')
+  if (!visiveis.length) {
+    const li = document.createElement('li')
+    li.className = 'admin__vazio'
+    li.textContent = busca ? 'Nenhum produto com esse nome.' : 'Nenhum produto aqui com esse filtro.'
+    ul.append(li)
+  }
 }
 
 // ---------------- editor ----------------
@@ -342,7 +421,14 @@ function abrirEditor(p) {
   f.preco.value = p?.preco === null || p?.preco === undefined ? '' : String(p.preco).replace('.', ',')
   f.status.value = p?.status || 'rascunho'
   f.ordem.value = p ? p.ordem : (Math.max(0, ...produtos.map((x) => x.ordem)) + 10)
-  f.categoria.value = p?.categoria || ''
+  const opcoes = [...CATEGORIAS]
+  if (p?.categoria && !opcoes.includes(p.categoria)) opcoes.push(p.categoria)
+  f.categoria.replaceChildren(
+    new Option('Sem categoria', ''),
+    ...opcoes.map((c) => new Option(c, c)),
+  )
+  // produto novo entra na categoria da aba aberta
+  f.categoria.value = p ? p.categoria || '' : filtro.cat === SEM_CATEGORIA ? '' : filtro.cat
   f.descricao.value = p?.descricao || ''
   f.cores.value = (p?.cores || []).join('\n')
   f.personalizacao.value = (p?.personalizacao || []).join('\n')
@@ -549,6 +635,10 @@ $('remover').addEventListener('click', comErro(remover))
 $('arquivo').addEventListener('change', (ev) => {
   adicionarArquivos([...ev.target.files])
   ev.target.value = ''
+})
+$('g-busca').addEventListener('input', (ev) => {
+  filtro.busca = ev.target.value
+  desenharLista()
 })
 $('form-produto').nome.addEventListener('input', (ev) => {
   if (!atual) $('form-produto').slug.value = slugDe(ev.target.value)

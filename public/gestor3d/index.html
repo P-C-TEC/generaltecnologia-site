@@ -98,8 +98,14 @@
         <h1>Produtos</h1>
         <button class="botao" type="button" id="novo">+ Novo produto</button>
       </div>
-      <p class="admin__dica">Os produtos aparecem no site na ordem abaixo. “Pausado” fica escondido do site.</p>
+      <div class="gabas" id="g-abas" role="tablist" aria-label="Categorias"></div>
+      <div class="gfiltros">
+        <input type="search" id="g-busca" placeholder="Buscar pelo nome" aria-label="Buscar produto pelo nome" autocomplete="off" />
+        <div class="gstatus" id="g-status" role="group" aria-label="Filtrar por status"></div>
+      </div>
+      <p class="admin__dica" id="g-resumo"></p>
       <ul class="admin__lista" id="lista"></ul>
+      <p class="admin__dica">Na categoria, os produtos aparecem no site na ordem acima (campo “Ordem”). “Pausado” fica escondido do site.</p>
     </section>
 
     <!-- editor -->
@@ -134,15 +140,8 @@
           </label>
         </div>
         <label>Categoria
-          <input name="categoria" list="categorias" maxlength="60" placeholder="Ex.: Fé e Devoção" />
-          <datalist id="categorias">
-            <option value="Fé e Devoção"></option>
-            <option value="Personalizados com nome"></option>
-            <option value="Lembrancinhas"></option>
-            <option value="Natal"></option>
-            <option value="Decoração"></option>
-          </datalist>
-          <small>Escolha uma da lista ou escreva uma nova. É o filtro do catálogo.</small>
+          <select name="categoria"></select>
+          <small>É o filtro do catálogo e a parede da vitrine.</small>
         </label>
         <label>Descrição
           <textarea name="descricao" rows="4" maxlength="1200"></textarea>
