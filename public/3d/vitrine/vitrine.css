@@ -194,3 +194,8 @@ body.perto .vrodape { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* muitas categorias: uma linha só, deslizando para o lado */
+.cats { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; max-width: min(900px, 100vw); padding: 0 16px; scroll-snap-type: x proximity; -webkit-mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+.cats::-webkit-scrollbar { display: none; }
+.cats button { flex: none; white-space: nowrap; scroll-snap-align: center; }

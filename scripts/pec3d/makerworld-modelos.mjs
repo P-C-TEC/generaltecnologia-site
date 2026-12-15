@@ -1,7 +1,7 @@
 // P&C TEC 3D — modelos do MakerWorld que vendemos sob encomenda (licença conferida na página de cada um
 // em 15/12/2026; ver docs/produtos/pec-3d-analise-makerworld.md na pasta da empresa).
 // foto: false = a capa do modelo não serve (texto por cima, logo de terceiros, nomes ou rostos de pessoas,
-// ou é só a tela do fatiador); o produto entra com "Foto em breve".
+// ou é só a tela do fatiador; ou é pequena demais); o produto entra com "Foto em breve".
 // junta: o modelo entra num produto que já existe (ganha a capa como 2ª foto e o crédito).
 export const MODELOS = [
   // Personalizados com nome (os geradores de chaveiro com nome já estão em "Chaveiros personalizados")
@@ -9,7 +9,7 @@ export const MODELOS = [
   { id: 2217530, autor: 'Specter', lic: 'BY', categoria: 'Personalizados com nome', ordem: 220, slug: 'placa-com-nome', nome: 'Placa com nome', descricao: 'Placa com o nome que você quiser e um desenho de enfeite: para a porta de casa, do quarto, da loja ou da baia do cavalo.' },
   // Fé e Devoção
   { id: 2579838, autor: 'RamonZin', lic: 'BY', categoria: 'Fé e Devoção', ordem: 155, slug: 'divino-espirito-santo', nome: 'Divino Espírito Santo', descricao: 'A pomba do Divino Espírito Santo com raios em volta: símbolo de paz e proteção para a parede, o oratório ou para presentear.' },
-  { id: 3272633, autor: 'Elkabong58', lic: 'BY', categoria: 'Fé e Devoção', ordem: 160, slug: 'chaveiro-nossa-senhora-aparecida', nome: 'Chaveiro Nossa Senhora Aparecida', descricao: 'Chaveiro de Nossa Senhora Aparecida, com 6,5 cm: a Padroeira sempre com você, e uma ótima lembrancinha de fé.' },
+  { id: 3272633, autor: 'Elkabong58', lic: 'BY', categoria: 'Fé e Devoção', ordem: 160, slug: 'chaveiro-nossa-senhora-aparecida', nome: 'Chaveiro Nossa Senhora Aparecida', descricao: 'Chaveiro de Nossa Senhora Aparecida, com 6,5 cm: a Padroeira sempre com você, e uma ótima lembrancinha de fé.', foto: false },
   { id: 2707957, autor: 'dougpazini', lic: 'BY', categoria: 'Fé e Devoção', ordem: 165, slug: 'cruz-decorativa-com-base', nome: 'Cruz decorativa com base', descricao: 'Cruz vazada com a face de Jesus e símbolos da fé, de pé numa base de encaixe: para a estante, o oratório ou a mesa.' },
   { id: 3516975, autor: 'THREE_D_LAB', lic: 'BY', categoria: 'Fé e Devoção', ordem: 170, slug: 'nossa-senhora-com-vela-de-led', nome: 'Nossa Senhora com vela de LED', descricao: 'Nossa Senhora com manto em textura de crochê, numa bandejinha com vela de LED: uma luz suave para o cantinho de oração.' },
   // Lembrancinhas (batizado e comunhão; o anjinho de lembrancinha já existe)
