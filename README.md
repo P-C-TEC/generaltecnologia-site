@@ -198,8 +198,10 @@ porque pesa 1,2 MB. O `gerar-imagens.mjs` faz a logo em WebP, recomprime os card
 peças (caixas fixas, medidas na composição dos cards) e monta a imagem de compartilhamento.
 Se os cards mudarem de composição, as caixas dos recortes precisam ser revistas.
 
-A peça "ORE e confie" é de um modelo com licença CC BY: o crédito ao autor fica no rodapé da
-página e não pode sair. O Instagram é @pectec3d: todo @pectec3d da página leva o ícone do Instagram (SVG em traço, sem
+A peça "ORE e confie" é de um modelo com licença CC BY: o crédito ao autor aparece, em letra
+pequena, só nos produtos do catálogo que usam a peça (campo `credito`), e não pode sair de lá.
+
+O Instagram é @pectec3d: todo @pectec3d da página leva o ícone do Instagram (SVG em traço, sem
 biblioteca). O WhatsApp ainda não existe, e o lugar dele está comentado na seção de encomendas.
 
 **Catálogo.** A venda é pelo Instagram: cada produto tem foto, nome, descrição, preço e o botão
