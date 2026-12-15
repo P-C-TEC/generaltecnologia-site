@@ -262,3 +262,8 @@ body.celular .nicho__selo { left: 4px; bottom: 4px; font-size: 8px; padding: 2px
   .pilula a:not(.bolha) { flex: 1; text-align: center; }
   .pilula .bolha { flex: none; }
 }
+/* pouca altura: some a linha de cima e a frase do texto de baixo, para não encostar nos nomes dos nichos */
+.texto.sem-frase .texto__sub, .texto.apertado .texto__olho { display: none; }
+.texto.apertado .texto__titulo { margin-top: 0; }
+/* o selo "Foto ilustrativa" não aparece espelhado no reflexo do chão */
+.reflexo .nicho__selo { display: none; }

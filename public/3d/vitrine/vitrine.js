@@ -198,7 +198,19 @@ function posicionar() {
     fonteEtiqueta = 19.5 * u
     alturaNichoMax = ft + 330 * u
     const fimEtiquetas = ft + 590 * u
-    $('texto').style.bottom = `${Math.max(16, Math.min(50 * n, H - fimEtiquetas - 270 * n))}px`
+    // o texto de baixo nunca encosta nos nomes dos nichos: mede a altura de verdade e, se não couber,
+    // esconde a linha de cima e a frase (fica título, categorias e botão)
+    const texto = $('texto')
+    texto.classList.remove('sem-frase', 'apertado')
+    const livre = H - fimEtiquetas - 14 * n
+    let alt = texto.offsetHeight
+    // primeiro some a frase; se ainda não couber, também a linha de cima
+    for (const c of ['sem-frase', 'apertado']) {
+      if (alt + 16 <= livre) break
+      texto.classList.add(c)
+      alt = texto.offsetHeight
+    }
+    texto.style.bottom = `${Math.max(16, Math.min(50 * n, livre - alt))}px`
   } else {
     const p = Math.min(W / 390, H / 844)
     const prop = 360 / 236
@@ -227,6 +239,7 @@ function posicionar() {
     fonteEtiqueta = 13 * p
     alturaNichoMax = 128 * p + 120 * p
     $('texto').style.bottom = ''
+    $('texto').classList.remove('sem-frase', 'apertado')
   }
   // parede e chão cobrem todas as telas
   for (const id of ['parede', 'chao']) Object.assign($(id).style, { left: `${-0.4 * W}px`, right: 'auto', width: `${(paredes.length + 0.8) * W}px` })
@@ -546,6 +559,7 @@ if (catPedida) {
 }
 posicionar()
 document.body.classList.add('pronto')
+document.fonts?.ready.then(posicionar)
 
 // ---------- busca: acha a peça em qualquer categoria; tocar leva até ela ----------
 const semAcento = (x) => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
