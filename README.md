@@ -242,12 +242,15 @@ Menu: **Vitrine · Personalizar**, mais o ícone do Instagram e o botão **Encom
 - **Vitrine (`/3d/vitrine`):** passear pelas peças em nichos, por categoria (deslizando), e ir
   para a compra ("Comprar" ou "Ver detalhes da peça", que abre a página do produto). Tem busca
   ("Buscar peça", sem ligar para acento, nome primeiro) e aceita `?cat=<categoria>`.
-- **Passagem entre páginas:** Início → Vitrine → Personalizar ficam "empilhadas". No fim da página,
-  continuar rolando (roda) ou puxar com o dedo faz a de baixo subir; no topo, a de cima desce. Se
-  soltar antes, volta. Na Vitrine, rolar/deslizar troca de categoria e, nas pontas, de página.
-  Arquivos: `seguir.js` (`criarPassagem`, `ligarGestos`, `passagemDaPagina`), `passagem.js` e
-  `passagem.css` (cortina na chegada), `inicio-seguir.js` e `personalizar-seguir.js`. As páginas
-  com passagem desligam o puxar-para-atualizar (`overscroll-behavior-y: none`).
+- **Passagem entre páginas:** Início → Vitrine → Personalizar, como uma página só. No Início, a Vitrine
+  fica de verdade embaixo (`continuarRolando`, no `seguir.js`): continuar rolando, com roda ou dedo,
+  mostra o começo dela; passando de ~28% da tela ela entra, e antes disso a página volta sozinha. Na
+  Vitrine e em Personalizar, rolar ou puxar nas pontas faz a vizinha aparecer (`criarPassagem`). A
+  troca usa a transição nativa entre páginas (View Transitions: Chrome, Edge, Safari 18.2+): a página
+  nova entra do ponto exato onde a anterior parou (`--vt-falta`, no `passagem.css`/`passagem.js`), e
+  subindo da Vitrine o Início chega mostrando o fim. Sem ela, fica a cortina da mesma cor.
+- **Vitrine:** a busca fica no topo (no celular e em telas menores, atrás da lupa); clicar ou tocar
+  fora fecha a busca e, com uma peça aberta, volta à vitrine.
 - **Endereços antigos:** `/3d/pecas` vai para `/3d/catalogo` e `/3d/encomendas` para
   `/3d/personalizar` (redirecionamento permanente no `vercel.json`).
 - **"Comprar":** abre o Direct do @pectec3d (`https://ig.me/m/pectec3d`) e, como o Direct não aceita

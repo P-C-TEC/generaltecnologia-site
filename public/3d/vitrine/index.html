@@ -44,10 +44,6 @@
   <main class="texto" id="texto">
     <p class="texto__olho">P&amp;C TEC 3D · Coleção N°1</p>
     <h1 class="texto__titulo">Nossa <em>vitrine</em></h1>
-    <div class="busca" role="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
-      <input id="busca" type="search" placeholder="Buscar peça: terço, chaveiro, Natal…" autocomplete="off" aria-label="Buscar peça na vitrine" aria-controls="resultados" />
-    </div>
     <nav class="cats" id="cats" aria-label="Categorias da vitrine"></nav>
     <p class="texto__sub">Passeie pelas peças, categoria por categoria, e toque num nicho para ver de perto e comprar.</p>
     <div class="texto__acoes">
@@ -71,6 +67,11 @@
       <img src="/3d/logo-sm.webp" width="120" height="107" alt="" />
       <span><b>P&amp;C TEC 3D</b><small>PEÇAS EM 3D</small></span>
     </a>
+    <button class="busca-abrir" id="busca-abrir" type="button" aria-label="Buscar peça" aria-expanded="false" aria-controls="busca-caixa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></button>
+    <div class="busca" id="busca-caixa" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+      <input id="busca" type="search" placeholder="Buscar peça: terço, chaveiro, Natal…" autocomplete="off" aria-label="Buscar peça na vitrine" aria-controls="resultados" />
+    </div>
     <nav class="pilula" id="pilula" aria-label="Páginas">
       <a href="/3d/vitrine" aria-current="page">Vitrine</a>
       <a href="/3d/personalizar">Personalizar</a>
@@ -110,5 +111,6 @@
   </section>
 
   <footer class="vrodape">P&amp;C TEC 3D é uma marca da <a href="/">P&amp;C Tec</a> · <a href="https://instagram.com/pectec3d" target="_blank" rel="noopener">@pectec3d</a></footer>
+  <span id="pec3d-fim-do-html" hidden></span>
 </body>
 </html>
