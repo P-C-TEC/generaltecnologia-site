@@ -240,6 +240,7 @@ function atualizarTela() {
   for (const b of $('cats').children) {
     const ativa = b.dataset.cat === pa.linha
     b.setAttribute('aria-current', ativa ? 'true' : 'false')
+    if (ativa) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduzir ? 'auto' : 'smooth' })
     const parte = b.querySelector('small')
     if (parte) parte.textContent = ativa ? `${pa.parte}/${pa.total}` : ''
   }

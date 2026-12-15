@@ -17,8 +17,8 @@ insert into public.produtos (slug, nome, descricao, preco, status, ordem, catego
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 3272633: https://makerworld.com/en/models/3272633 · Elkabong58, BY
--- capa: https://makerworld.bblmw.com/makerworld/model/US469bd9e8166284/design/2ad595e9f56c669c.webp
-insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('chaveiro-nossa-senhora-aparecida', 'Chaveiro Nossa Senhora Aparecida', 'Chaveiro de Nossa Senhora Aparecida, com 6,5 cm: a Padroeira sempre com você, e uma ótima lembrancinha de fé.', null, 'sob_encomenda', 160, 'Fé e Devoção', 'Modelo: Elkabong58, CC BY, MakerWorld', '[{"caminho":"/3d/fotos/chaveiro-nossa-senhora-aparecida-mw.webp","legenda":"Chaveiro Nossa Senhora Aparecida","tipo":"ilustrativa","largura":232,"altura":174,"origem":"https://makerworld.bblmw.com/makerworld/model/US469bd9e8166284/design/2ad595e9f56c669c.webp"}]'::jsonb, '{}', '{}', '{}')
+-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"
+insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('chaveiro-nossa-senhora-aparecida', 'Chaveiro Nossa Senhora Aparecida', 'Chaveiro de Nossa Senhora Aparecida, com 6,5 cm: a Padroeira sempre com você, e uma ótima lembrancinha de fé.', null, 'sob_encomenda', 160, 'Fé e Devoção', 'Modelo: Elkabong58, CC BY, MakerWorld', '[]'::jsonb, '{}', '{}', '{}')
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 2707957: https://makerworld.com/en/models/2707957 · dougpazini, BY
@@ -32,7 +32,7 @@ insert into public.produtos (slug, nome, descricao, preco, status, ordem, catego
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 2325698: https://makerworld.com/en/models/2325698 · Jael, BY
--- capa não usada (texto, logo, nomes ou rostos na imagem): fica "Foto em breve"
+-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"
 insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('lembranca-de-batizado-com-anjo', 'Lembrança de batizado com anjo', 'Plaquinha de batizado com um anjinho em relevo, o nome e a data: uma lembrança para os padrinhos e convidados guardarem.', null, 'sob_encomenda', 320, 'Lembrancinhas', 'Modelo: Jael, CC BY, MakerWorld', '[]'::jsonb, '{}', '{}', '{}')
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
@@ -62,7 +62,7 @@ insert into public.produtos (slug, nome, descricao, preco, status, ordem, catego
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 2271321: https://makerworld.com/en/models/2271321 · S3D Studio, BY-SA
--- capa não usada (texto, logo, nomes ou rostos na imagem): fica "Foto em breve"
+-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"
 insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('plaquinha-de-pet-com-nome', 'Plaquinha de pet com nome', 'Plaquinha em forma de ossinho com o nome do seu pet e o seu telefone, para a coleira.', null, 'sob_encomenda', 620, 'Datas comemorativas', 'Modelo: S3D Studio, CC BY-SA, MakerWorld', '[]'::jsonb, '{}', '{}', '{}')
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
@@ -101,7 +101,7 @@ insert into public.produtos (slug, nome, descricao, preco, status, ordem, catego
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 38209: https://makerworld.com/en/models/38209 · I3ddruckmarc, CC0
--- capa não usada (texto, logo, nomes ou rostos na imagem): fica "Foto em breve"
+-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"
 insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('moldura-de-litofania', 'Moldura de litofania com a sua foto', 'Porta-retrato de litofania: a sua foto aparece contra a luz da janela ou de um LED.', null, 'sob_encomenda', 715, 'Luminárias', 'Modelo: I3ddruckmarc, CC0 (domínio público), MakerWorld', '[]'::jsonb, '{}', '{}', '{}')
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
@@ -126,7 +126,7 @@ insert into public.produtos (slug, nome, descricao, preco, status, ordem, catego
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 2185147: https://makerworld.com/en/models/2185147 · DueMakers, BY-SA
--- capa não usada (texto, logo, nomes ou rostos na imagem): fica "Foto em breve"
+-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"
 insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('vaso-moderno-ondulado', 'Vaso moderno ondulado', 'Vaso decorativo de linhas onduladas, para flores secas e arranjos: um toque moderno na sala.', null, 'sob_encomenda', 520, 'Decoração', 'Modelo: DueMakers, CC BY-SA, MakerWorld', '[]'::jsonb, '{}', '{}', '{}')
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
@@ -146,7 +146,7 @@ insert into public.produtos (slug, nome, descricao, preco, status, ordem, catego
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 1514079: https://makerworld.com/en/models/1514079 · KL Worx, BY-SA
--- capa não usada (texto, logo, nomes ou rostos na imagem): fica "Foto em breve"
+-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"
 insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('fruteira-vazada', 'Fruteira vazada', 'Tigela de trama vazada para frutas, chaves ou enfeites: leve e moderna.', null, 'sob_encomenda', 540, 'Decoração', 'Modelo: KL Worx, CC BY-SA, MakerWorld', '[]'::jsonb, '{}', '{}', '{}')
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
@@ -161,7 +161,7 @@ insert into public.produtos (slug, nome, descricao, preco, status, ordem, catego
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 1936577: https://makerworld.com/en/models/1936577 · PediMR, BY-ND
--- capa não usada (texto, logo, nomes ou rostos na imagem): fica "Foto em breve"
+-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"
 insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('arvore-porta-retratos', 'Árvore porta-retratos', 'Árvore com galhos que seguram fotos da família e um coração no meio: presente para pais e avós.', null, 'sob_encomenda', 555, 'Decoração', 'Modelo: PediMR, CC BY-ND, MakerWorld', '[]'::jsonb, '{}', '{}', '{}')
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
@@ -201,7 +201,7 @@ insert into public.produtos (slug, nome, descricao, preco, status, ordem, catego
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 1855416: https://makerworld.com/en/models/1855416 · kobe, BY
--- capa não usada (texto, logo, nomes ou rostos na imagem): fica "Foto em breve"
+-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"
 insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('porta-temperos-em-degraus', 'Porta-temperos em degraus', 'Organizador de temperos em degraus, para ver todos os potinhos de uma vez na bancada ou no armário.', null, 'sob_encomenda', 1015, 'Casa e cozinha', 'Modelo: kobe, CC BY, MakerWorld', '[]'::jsonb, '{}', '{}', '{}')
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
@@ -211,7 +211,7 @@ insert into public.produtos (slug, nome, descricao, preco, status, ordem, catego
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 
 -- 2525397: https://makerworld.com/en/models/2525397 · Gekko, BY
--- capa não usada (texto, logo, nomes ou rostos na imagem): fica "Foto em breve"
+-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"
 insert into public.produtos (slug, nome, descricao, preco, status, ordem, categoria, credito, fotos, cores, variacoes, personalizacao) values ('porta-canetas-bonequinhos', 'Porta-canetas bonequinhos', 'Trio de bonequinhos de palito que seguram canetas e lápis: organização divertida para a mesa.', null, 'sob_encomenda', 1105, 'Escritório', 'Modelo: Gekko, CC BY, MakerWorld', '[]'::jsonb, '{}', '{}', '{}')
   on conflict (slug) do update set nome = excluded.nome, descricao = excluded.descricao, ordem = excluded.ordem, categoria = excluded.categoria, credito = excluded.credito, fotos = excluded.fotos;
 

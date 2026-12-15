@@ -20,7 +20,7 @@ for (const m of MODELOS) {
     const s = await sharp(join(pasta, `${m.id}.orig`)).rotate().resize({ width: 1000, height: 1000, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(join('public/3d/fotos', nome))
     foto = { caminho: `/3d/fotos/${nome}`, legenda: m.nome || '', tipo: 'ilustrativa', largura: s.width, altura: s.height, origem: origem.get(m.id) }
     out.push(`-- capa: ${origem.get(m.id)}`)
-  } else out.push('-- capa não usada (texto, logo, nomes ou rostos na imagem): fica "Foto em breve"')
+  } else out.push('-- capa não usada (texto, logo, nomes ou rostos na imagem, ou pequena demais): fica "Foto em breve"')
   const fotoJson = foto ? q(JSON.stringify([foto])) + '::jsonb' : `'[]'::jsonb`
   if (m.junta) {
     out.push(`update public.produtos set credito = ${q(credito(m))}${foto ? `, fotos = fotos || ${fotoJson}` : ''} where slug = ${q(slug)} and not fotos @> ${q(JSON.stringify([{ caminho: foto?.caminho }]))}::jsonb;`)
