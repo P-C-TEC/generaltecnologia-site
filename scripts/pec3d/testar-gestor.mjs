@@ -96,6 +96,8 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
   const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
   await p.goto(pagina('produto', '?p=kit-canto-de-fe'))
   await p.waitForSelector('.pp__nome', { timeout: 10000 })
+  // pela internet a foto grande demora um pouco: espera carregar antes de medir
+  await p.waitForFunction(() => { const i = document.querySelector('.pp__foto img'); return i && i.complete && i.naturalWidth > 0 }, null, { timeout: 15000 })
   const pp = await p.evaluate(() => ({ nome: document.querySelector('.pp__nome').textContent, foto: document.querySelector('.pp__foto img')?.naturalWidth || 0, barra: getComputedStyle(document.querySelector('.barra-compra')).position, comprar: document.querySelector('.barra-compra [data-comprar]')?.href, titulo: document.title }))
   ok(pp.nome === 'Kit Canto de Fé' && pp.titulo.startsWith('Kit Canto de Fé') && pp.foto > 0, 'página do produto: nome, título da aba e foto grande')
   ok(pp.barra === 'fixed' && pp.comprar === 'https://ig.me/m/pectec3d', 'página do produto: "Comprar" fixo no rodapé do celular')
