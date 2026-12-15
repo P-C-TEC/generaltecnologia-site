@@ -198,5 +198,5 @@ peças (caixas fixas, medidas na composição dos cards) e monta a imagem de com
 Se os cards mudarem de composição, as caixas dos recortes precisam ser revistas.
 
 A peça "ORE e confie" é de um modelo com licença CC BY: o crédito ao autor fica no rodapé da
-página e não pode sair. O WhatsApp e o Instagram da marca ainda não existem; o lugar deles está
-comentado na seção de encomendas.
+página e não pode sair. O Instagram é @pectec3d (link na seção de encomendas e no rodapé); o WhatsApp ainda não
+existe, e o lugar dele está comentado na seção de encomendas.
