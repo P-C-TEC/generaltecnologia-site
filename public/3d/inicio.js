@@ -1,6 +1,22 @@
-// Início: embaixo dele está a Vitrine (continuar rolando entra nela, como uma página só).
-import { continuarRolando, PAGINAS } from './seguir.js'
-continuarRolando(PAGINAS.vitrine)
+// P&C TEC 3D — Início: peças em destaque ao vivo (a página já vem com a reserva gerada pelo
+// scripts/pec3d/gerar-catalogo.mjs) e os dois cards do topo em leque.
+import { cartaoProduto, ligarComprar, lerProdutos, escolherDestaques } from './sb.js'
+import { revelar } from './movimento.js'
+
+const grade = document.getElementById('destaques')
+
+async function carregar() {
+  if (!grade) return
+  try {
+    const lista = escolherDestaques(await lerProdutos())
+    if (lista.length) grade.replaceChildren(...lista.map(cartaoProduto))
+    grade.dataset.fonte = 'supabase'
+  } catch {
+    grade.dataset.fonte = 'estatico'
+  } finally {
+    revelar(grade.children)
+  }
+}
 
 // cards do topo em leque: trocam de lugar a cada 6 s (parado com o mouse em cima) ou ao tocar no de trás
 const leque = document.getElementById('cards-inicio')
@@ -17,3 +33,6 @@ if (leque) {
   leque.addEventListener('mouseleave', () => (sobre = false))
   if (!parado) setInterval(() => { if (!sobre && !document.hidden) trocar() }, 6000)
 }
+
+ligarComprar()
+carregar()

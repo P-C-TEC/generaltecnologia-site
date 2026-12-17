@@ -1,22 +1,21 @@
 // P&C TEC 3D — catálogo ao vivo. A página já vem com o catálogo de reserva (gerado do Supabase pelo
 // scripts/pec3d/gerar-catalogo.mjs); este script troca pelo que está no Supabase. Se a leitura
 // falhar ou demorar, o estático fica como está: a página nunca fica em branco.
-import { SUPABASE_URL, SUPABASE_CHAVE, cartaoProduto, ordemCategoria, ligarComprar } from './sb.js'
+// Filtro por categoria (aceita ?cat=<categoria>) e busca por nome/descrição, sem ligar para acento.
+import { cartaoProduto, ordemCategoria, ligarComprar, lerProdutos } from './sb.js'
+import { revelar, reentrar } from './movimento.js'
 
 const alvo = document.querySelector('.catalogo')
-const ESPERA_MS = 6000
+const busca = document.getElementById('busca')
+const nada = document.getElementById('nada')
+const sem = (t) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+let cartoes = []
+let categoria = ''
 
 async function carregar() {
   if (!alvo) return
-  const ctrl = new AbortController()
-  const tempo = setTimeout(() => ctrl.abort(), ESPERA_MS)
   try {
-    const url = `${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_CHAVE }, signal: ctrl.signal })
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
-    const lista = await resp.json()
-    if (!Array.isArray(lista)) throw new Error('resposta inesperada')
-    const visiveis = lista.filter((p) => p && p.status !== 'pausado' && p.status !== 'rascunho')
+    const visiveis = await lerProdutos()
     if (visiveis.length === 0) {
       const vazio = document.createElement('p')
       vazio.className = 'catalogo__vazio'
@@ -29,16 +28,34 @@ async function carregar() {
   } catch {
     alvo.dataset.fonte = 'estatico'
   } finally {
-    clearTimeout(tempo)
+    cartoes = [...alvo.querySelectorAll('.produto')]
+    revelar(cartoes)
     montarFiltro()
+    aplicar(false)
   }
 }
 
-// Filtro por categoria (vale também para o catálogo de reserva, que traz data-categoria)
+function aplicar(animar = true) {
+  const termos = sem(busca?.value).split(/\s+/).filter(Boolean)
+  const aparecem = []
+  for (const c of cartoes) {
+    const texto = sem(c.textContent)
+    const ok = (categoria === '' || (c.dataset.categoria || 'Outros') === categoria) && termos.every((t) => texto.includes(t))
+    if (ok && c.hidden) aparecem.push(c)
+    c.hidden = !ok
+  }
+  if (nada) nada.hidden = cartoes.length === 0 || cartoes.some((c) => !c.hidden)
+  if (animar) {
+    const visiveis = cartoes.filter((c) => !c.hidden)
+    for (const c of visiveis) c.classList.add('visivel')
+    reentrar(visiveis)
+  }
+  return aparecem
+}
+
 function montarFiltro() {
   const filtro = document.getElementById('filtro')
   if (!filtro || !alvo) return
-  const cartoes = [...alvo.querySelectorAll('.produto')]
   const cats = [...new Set(cartoes.map((c) => c.dataset.categoria || 'Outros'))].sort((a, b) => ordemCategoria(a) - ordemCategoria(b) || a.localeCompare(b, 'pt-BR'))
   if (cats.length < 2) return (filtro.hidden = true)
   const botao = (rotulo, cat) => {
@@ -49,7 +66,13 @@ function montarFiltro() {
     b.setAttribute('aria-pressed', cat === '' ? 'true' : 'false')
     b.addEventListener('click', () => {
       for (const x of filtro.children) x.setAttribute('aria-pressed', x === b ? 'true' : 'false')
-      for (const c of cartoes) c.hidden = cat !== '' && (c.dataset.categoria || 'Outros') !== cat
+      categoria = cat
+      const url = new URL(location.href)
+      if (cat) url.searchParams.set('cat', cat)
+      else url.searchParams.delete('cat')
+      history.replaceState(null, '', url)
+      b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+      aplicar()
     })
     return b
   }
@@ -57,9 +80,18 @@ function montarFiltro() {
   filtro.hidden = false
   // /3d/catalogo?cat=Natal já abre filtrado
   const pedida = new URLSearchParams(location.search).get('cat')
-  const alvoBotao = pedida && [...filtro.children].find((b) => b.dataset.cat === pedida)
-  if (alvoBotao) alvoBotao.click()
+  const escolhido = pedida && [...filtro.children].find((b) => b.dataset.cat === pedida)
+  if (escolhido) {
+    for (const x of filtro.children) x.setAttribute('aria-pressed', x === escolhido ? 'true' : 'false')
+    categoria = pedida
+  }
 }
+
+let espera
+busca?.addEventListener('input', () => {
+  clearTimeout(espera)
+  espera = setTimeout(aplicar, 120)
+})
 
 ligarComprar()
 carregar()

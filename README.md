@@ -19,7 +19,7 @@ horizontal. As páginas de produto e as legais continuam estáticas em `public/`
   framework), termos e privacidade (gerados, ver abaixo) e as telas do app em `telas/`.
 - `public/plantemo/` — página do Plantemo, termos e privacidade (as legais são geradas, ver abaixo).
 - `public/3d/` — loja da P&C TEC 3D, a marca de peças impressas em 3D (`p3d.css` próprio): início (destaques à
-  venda), `vitrine/`, `catalogo/` e `produto/` (lidos do Supabase) e `personalizar/`. O gestor é `public/gestor3d/`.
+  venda), `catalogo/` e `produto/` (lidos do Supabase) e `personalizar/`. O gestor é `public/gestor3d/`.
   As imagens saem dos arquivos finais da marca pelo `scripts/pec3d/gerar-imagens.mjs` (ver abaixo).
 - `public/brand/` — logos e os manuais de identidade (os manuais ficam fora da busca pelo
   `robots.txt`: não são segredo, mas não são linkados de lugar nenhum).
@@ -225,32 +225,32 @@ personagem de marca. Os "Chaveiros personalizados" usam 5 capas assim (`/3d/foto
 
 ### Páginas (site de vendas)
 
-Menu: **Vitrine · Personalizar**, mais o ícone do Instagram e o botão **Encomendar**
+Menu: **Início · Peças · Personalizar**, mais o ícone do Instagram e o botão **Encomendar**
 (leva a Personalizar). Topo e rodapé são repetidos em cada `index.html`: ao mudar um, mude todos
-(início, catálogo, produto, personalizar e, no estilo escuro, a vitrine).
+(início, catálogo, produto e personalizar). Todas as páginas seguem o modelo do Início (bege, nude
+e chocolate). A Vitrine de nichos (fundo escuro) e a passagem rolando entre páginas saíram em 17/12.
 
-- **Início (`/3d`):** apresentação da marca (logo, slogan, texto de lançamento, destaques e
-  atalhos para Vitrine e Personalizar). O dono gosta dela assim: não mexer sem pedido.
-- **Catálogo (`/3d/catalogo`):** saiu do menu (a Vitrine tem tudo, com busca), mas continua no ar
-  como lista simples de todas as peças, com filtro por categoria e a reserva do HTML.
+- **Início (`/3d`):** logo, slogan e texto de lançamento; os dois cards em leque (trocam sozinhos);
+  faixa de categorias que desliza (cada uma abre o catálogo filtrado); destaques; atalhos; 8 peças em
+  destaque (primeiro as com foto da nossa peça; ao vivo pelo `inicio.js`, com reserva no HTML entre
+  `<!-- DESTAQUES:INICIO -->` e `<!-- DESTAQUES:FIM -->`, gerada pelo `gerar-catalogo.mjs`) e o
+  bloco "Quer uma peça do seu jeito?" com os 3 passos.
+- **Peças (`/3d/catalogo`):** todas as peças, com busca (sem ligar para acento) e filtro por
+  categoria (aceita `?cat=<categoria>` e atualiza o endereço) e a reserva do HTML.
 - **Produto (`/3d/produto?p=<slug>`):** foto grande (e as outras em miniatura), preço ou "Sob
   consulta"/"Sob encomenda", descrição, cores, variações e personalização, "Comprar" e, no
   celular, uma barra de compra fixa no rodapé; embaixo, peças da mesma categoria. Montada pelo
   `produto.js` a partir do Supabase.
 - **Personalizar (`/3d/personalizar`):** bloco "Faça sua encomenda" com o passo a passo em 3 itens, o e-mail e o botão
   para o Instagram.
-- **Vitrine (`/3d/vitrine`):** passear pelas peças em nichos, por categoria (deslizando), e ir
-  para a compra ("Comprar" ou "Ver detalhes da peça", que abre a página do produto). Tem busca
-  ("Buscar peça", sem ligar para acento, nome primeiro) e aceita `?cat=<categoria>`.
-- **Passagem entre páginas:** Início → Vitrine → Personalizar, como uma página só. No Início, a Vitrine
-  fica de verdade embaixo (`continuarRolando`, no `seguir.js`): continuar rolando, com roda ou dedo,
-  mostra o começo dela; passando de ~28% da tela ela entra, e antes disso a página volta sozinha. Na
-  Vitrine e em Personalizar, rolar ou puxar nas pontas faz a vizinha aparecer (`criarPassagem`). A
-  troca usa a transição nativa entre páginas (View Transitions: Chrome, Edge, Safari 18.2+): a página
-  nova entra do ponto exato onde a anterior parou (`--vt-falta`, no `passagem.css`/`passagem.js`), e
-  subindo da Vitrine o Início chega mostrando o fim. Sem ela, fica a cortina da mesma cor.
-- **Vitrine:** a busca fica no topo (no celular e em telas menores, atrás da lupa); clicar ou tocar
-  fora fecha a busca e, com uma peça aberta, volta à vitrine.
+- **Fotos nas molduras:** cartões, atalhos e miniaturas mostram a foto inteira (`object-fit: contain`),
+  sem cortar a peça; o hover só aproxima um pouco.
+- **Movimento:** `mov-cedo.js` (no `<head>`) liga as entradas; `movimento.js` dá sombra ao topo ao
+  rolar e faz os blocos marcados (`data-revela`, `data-revela-filhos` ou `revelar()`) subirem em
+  cascata ao aparecer. Há manchas de fundo que se movem devagar, brilho nos botões e passagem suave
+  entre páginas (View Transitions: o topo fica e o conteúdo troca). Com "reduzir movimento" no
+  sistema, tudo fica parado.
+- **Endereços antigos:** `/3d/vitrine` vai para `/3d/catalogo` (redirecionamento permanente).
 - **Endereços antigos:** `/3d/pecas` vai para `/3d/catalogo` e `/3d/encomendas` para
   `/3d/personalizar` (redirecionamento permanente no `vercel.json`).
 - **"Comprar":** abre o Direct do @pectec3d (`https://ig.me/m/pectec3d`) e, como o Direct não aceita
@@ -260,8 +260,8 @@ Menu: **Vitrine · Personalizar**, mais o ícone do Instagram e o botão **Encom
   computador). No iPhone/iPad o ig.me abre no navegador, então lá o botão chama o app
   (`instagram://user?username=pectec3d`, botão Mensagem) e, se o app não abrir em 1,6 s, vai para o
   ig.me. Sem foto, ou num navegador que não copia imagem, copia só a mensagem
-  (`ligarComprar()`, no `sb.js`, em todo link com `data-comprar`). Está no catálogo, no produto, em
-  Personalizar e na vitrine.
+  (`ligarComprar()`, no `sb.js`, em todo link com `data-comprar`). Está no Início, no catálogo, no produto e em
+  Personalizar.
 - **Leveza:** os cartões usam miniaturas de 480 px (`<foto>-480.webp`, geradas por
   `scripts/pec3d/miniaturas.mjs`) e carregam só quando aparecem; a foto grande só na página do produto.
 

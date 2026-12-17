@@ -1,6 +1,7 @@
 // P&C TEC 3D — página do produto (/3d/produto?p=<slug>), montada a partir do catálogo no Supabase.
 // Foto grande (e as outras fotos em miniatura), preço ou "Sob consulta"/"Sob encomenda", descrição,
 // cores, variações, personalização, "Comprar" (fixo no rodapé do celular) e peças da mesma categoria.
+import { revelar } from './movimento.js'
 import { SUPABASE_URL, SUPABASE_CHAVE, urlFoto, urlMiniatura, fotosDaPeca, textoPreco, botaoComprar, cartaoProduto, ligarComprar, urlProduto } from './sb.js'
 
 ligarComprar()
@@ -29,8 +30,8 @@ function naoEncontrado(texto) {
   main.replaceChildren()
   const box = el('section', 'pp__vazio')
   box.append(el('h1', 'titulo-pagina', 'Peça não encontrada'), el('p', '', texto))
-  const a = el('a', 'botao', 'Ver a vitrine')
-  a.href = '/3d/vitrine'
+  const a = el('a', 'botao', 'Ver as peças')
+  a.href = '/3d/catalogo'
   box.append(a)
   main.append(box)
 }
@@ -52,13 +53,13 @@ function montar(p, relacionados) {
 
   const migalha = el('nav', 'pp__migalha')
   migalha.setAttribute('aria-label', 'Você está em')
-  const aCat = el('a', '', 'Vitrine')
-  aCat.href = '/3d/vitrine'
+  const aCat = el('a', '', 'Peças')
+  aCat.href = '/3d/catalogo'
   migalha.append(aCat)
   if (p.categoria) {
     migalha.append(' › ')
     const aC = el('a', '', p.categoria)
-    aC.href = `/3d/vitrine?cat=${encodeURIComponent(p.categoria)}`
+    aC.href = `/3d/catalogo?cat=${encodeURIComponent(p.categoria)}`
     migalha.append(aC)
   }
   main.append(migalha)
@@ -114,6 +115,8 @@ function montar(p, relacionados) {
     galeria.append(mini)
   }
   grade.append(galeria)
+  // troca de foto com um esmaecer curto
+  img.addEventListener('load', () => img.animate?.([{ opacity: 0.3 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }))
 
   // ---- informações ----
   const info = el('div', 'pp__info')
@@ -152,10 +155,11 @@ function montar(p, relacionados) {
     const g = el('div', 'catalogo')
     for (const r of relacionados) g.append(cartaoProduto(r))
     sec.append(g)
-    const todos = el('a', 'botao botao--leve', p.categoria ? `Ver ${p.categoria} na vitrine` : 'Ver a vitrine')
-    todos.href = p.categoria ? `/3d/vitrine?cat=${encodeURIComponent(p.categoria)}` : '/3d/vitrine'
+    const todos = el('a', 'botao botao--leve', p.categoria ? `Ver tudo em ${p.categoria}` : 'Ver todas as peças')
+    todos.href = p.categoria ? `/3d/catalogo?cat=${encodeURIComponent(p.categoria)}` : '/3d/catalogo'
     sec.append(todos)
     main.append(sec)
+    revelar([sec.querySelector('h2'), ...g.children])
   }
 }
 

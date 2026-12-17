@@ -1,4 +1,4 @@
-// P&C TEC 3D — configuração pública do Supabase e funções comuns do site, da vitrine e do gestor.
+// P&C TEC 3D — configuração pública do Supabase e funções comuns do site e do gestor.
 // A chave abaixo é a PUBLICÁVEL (feita para ficar no navegador): quem protege os dados é o RLS do
 // banco (ver supabase/pec3d/migrations/). A chave secreta (service_role) nunca entra no site.
 export const SUPABASE_URL = 'https://wxhbcgqnscrxkntrpoyb.supabase.co'
@@ -327,4 +327,28 @@ export function cartaoProduto(p) {
   corpo.append(pe)
   art.append(midia, corpo)
   return art
+}
+
+// Lista pública do catálogo (sem pausados e rascunhos), na ordem do gestor. Falha ou demora: erro.
+export async function lerProdutos(espera = 6000) {
+  const ctrl = new AbortController()
+  const tempo = setTimeout(() => ctrl.abort(), espera)
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`
+    const resp = await fetch(url, { headers: { apikey: SUPABASE_CHAVE }, signal: ctrl.signal })
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+    const lista = await resp.json()
+    if (!Array.isArray(lista)) throw new Error('resposta inesperada')
+    return lista.filter((p) => p && p.status !== 'pausado' && p.status !== 'rascunho')
+  } finally {
+    clearTimeout(tempo)
+  }
+}
+
+// peças em destaque no Início: primeiro as que têm foto da nossa peça, depois as de foto ilustrativa
+export const DESTAQUES_INICIO = 8
+export function escolherDestaques(lista) {
+  const real = (p) => fotoDaPeca(p)?.tipo !== 'ilustrativa'
+  const comFoto = lista.filter((p) => fotoDaPeca(p))
+  return [...comFoto.filter(real), ...comFoto.filter((p) => !real(p))].slice(0, DESTAQUES_INICIO)
 }
