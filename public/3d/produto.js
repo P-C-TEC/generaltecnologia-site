@@ -2,7 +2,7 @@
 // Foto grande (e as outras fotos em miniatura), preço ou "Sob consulta"/"Sob encomenda", descrição,
 // cores, variações, personalização, "Comprar" (fixo no rodapé do celular) e peças da mesma categoria.
 import { revelar } from './movimento.js'
-import { SUPABASE_URL, SUPABASE_CHAVE, urlFoto, urlMiniatura, fotosDaPeca, textoPreco, botaoComprar, cartaoProduto, ligarComprar, urlProduto } from './sb.js'
+import { SUPABASE_URL, SUPABASE_CHAVE, urlMiniatura, galeriaFotos, irParaFoto, fotosDaPeca, textoPreco, botaoComprar, cartaoProduto, ligarComprar, urlProduto } from './sb.js'
 
 ligarComprar()
 const main = document.getElementById('conteudo')
@@ -69,54 +69,39 @@ function montar(p, relacionados) {
   const galeria = el('div', 'pp__galeria')
   const fotos = fotosDaPeca(p)
   const principal = el('div', 'pp__foto')
-  const img = el('img')
-  img.decoding = 'async'
-  img.fetchPriority = 'high'
-  const selo = el('span', 'produto__aviso')
-  const mostrar = (f) => {
-    img.src = urlFoto(f.caminho)
-    img.alt = f.legenda || p.nome
-    if (f.largura && f.altura) {
-      img.width = f.largura
-      img.height = f.altura
-    }
-    selo.textContent = f.tipo === 'ilustrativa' ? 'Foto ilustrativa' : ''
-    selo.hidden = f.tipo !== 'ilustrativa'
-  }
   if (fotos.length) {
-    mostrar(fotos[0])
-    principal.append(img, selo)
+    const caixa = galeriaFotos(p, { grande: true })
+    principal.append(caixa)
+    galeria.append(principal)
+    if (fotos.length > 1) {
+      const mini = el('div', 'pp__miniaturas')
+      fotos.forEach((f, k) => {
+        const b = el('button')
+        b.type = 'button'
+        b.setAttribute('aria-label', `Ver a foto ${k + 1}`)
+        b.setAttribute('aria-pressed', k === 0 ? 'true' : 'false')
+        const t = el('img')
+        t.src = urlMiniatura(f.caminho)
+        t.alt = ''
+        t.loading = 'lazy'
+        b.append(t)
+        b.addEventListener('click', () => irParaFoto(caixa, k))
+        mini.append(b)
+      })
+      caixa.addEventListener('galeria:troca', (ev) => {
+        ;[...mini.children].forEach((x, n) => x.setAttribute('aria-pressed', n === ev.detail ? 'true' : 'false'))
+      })
+      galeria.append(mini)
+    }
   } else {
     principal.classList.add('pp__foto--vazia')
     const logo = el('img')
     logo.src = '/3d/logo-sm.webp'
     logo.alt = ''
     principal.append(logo, el('span', 'produto__aviso', 'Foto em breve'))
-  }
-  galeria.append(principal)
-  if (fotos.length > 1) {
-    const mini = el('div', 'pp__miniaturas')
-    fotos.forEach((f, k) => {
-      const b = el('button')
-      b.type = 'button'
-      b.setAttribute('aria-label', `Ver a foto ${k + 1}`)
-      b.setAttribute('aria-pressed', k === 0 ? 'true' : 'false')
-      const t = el('img')
-      t.src = urlMiniatura(f.caminho)
-      t.alt = ''
-      t.loading = 'lazy'
-      b.append(t)
-      b.addEventListener('click', () => {
-        mostrar(f)
-        for (const x of mini.children) x.setAttribute('aria-pressed', x === b ? 'true' : 'false')
-      })
-      mini.append(b)
-    })
-    galeria.append(mini)
+    galeria.append(principal)
   }
   grade.append(galeria)
-  // troca de foto com um esmaecer curto
-  img.addEventListener('load', () => img.animate?.([{ opacity: 0.3 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }))
 
   // ---- informações ----
   const info = el('div', 'pp__info')

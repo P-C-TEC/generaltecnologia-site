@@ -46,15 +46,21 @@ const fotoDe = new Map(
 
 const ICONE_INSTA = '<svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>'
 
+// fotos que deslizam (a mesma marcação do galeriaFotos do sb.js)
+function midiaDe(p, link) {
+  const fotos = (p.fotos || []).filter((f) => f?.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo))
+  if (!fotos.length) return `<a class="produto__midia" href="${link}" aria-label="Ver ${esc(p.nome)}"><img class="produto__sem-foto" src="/3d/logo-sm.webp" width="120" height="107" alt="" loading="lazy" /><span class="produto__aviso">Foto em breve</span></a>`
+  const imgs = fotos.map((f) => `<img src="${esc(urlMiniatura(f.caminho))}"${f.largura && f.altura ? ` width="${f.largura}" height="${f.altura}"` : ''} alt="${esc(f.legenda || p.nome)}" loading="lazy"${f.tipo === 'ilustrativa' ? ' data-ilustrativa' : ''} />`).join('')
+  const extra = fotos.length > 1
+    ? `<button type="button" class="galeria__seta galeria__seta--ant" aria-label="Foto anterior">‹</button><button type="button" class="galeria__seta galeria__seta--prox" aria-label="Próxima foto">›</button><span class="galeria__pontos" aria-hidden="true">${fotos.map((_, k) => (k === 0 ? '<i class="ativo"></i>' : '<i></i>')).join('')}</span>`
+    : ''
+  return `<div class="produto__midia"><div class="galeria"><a class="galeria__trilho" href="${link}" aria-label="Ver ${esc(p.nome)}">${imgs}</a><span class="produto__aviso galeria__aviso"${fotos[0].tipo === 'ilustrativa' ? '' : ' hidden'}>Foto ilustrativa</span>${extra}</div></div>`
+}
+
 const cartao = (p, recuo = '        ') => {
-  const foto = fotoDe.get(p.slug)
-  const midia = foto
-    ? `<img src="${esc(foto.src)}"${foto.largura && foto.altura ? ` width="${foto.largura}" height="${foto.altura}"` : ''} alt="${esc(foto.legenda || p.nome)}" loading="lazy" />`+
-      (foto.tipo === 'ilustrativa' ? '<span class="produto__aviso">Foto ilustrativa</span>' : '')
-    : '<img class="produto__sem-foto" src="/3d/logo-sm.webp" width="120" height="107" alt="" loading="lazy" /><span class="produto__aviso">Foto em breve</span>'
   const link = `/3d/produto?p=${encodeURIComponent(p.slug)}`
   return `<article class="produto" data-categoria="${esc(p.categoria || 'Outros')}">
-          <a class="produto__midia" href="${link}" aria-label="Ver ${esc(p.nome)}">${midia}</a>
+          ${midiaDe(p, link)}
           <div class="produto__corpo">
             <h3><a href="${link}">${esc(p.nome)}</a></h3>
             <p>${esc(p.descricao)}</p>${p.credito ? `\n            <p class="produto__credito">${esc(p.credito)}</p>` : ''}
