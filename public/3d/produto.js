@@ -6,7 +6,10 @@ import { SUPABASE_URL, SUPABASE_CHAVE, urlMiniatura, galeriaFotos, irParaFoto, f
 
 ligarComprar()
 const main = document.getElementById('conteudo')
-const slug = new URLSearchParams(location.search).get('p') || ''
+// endereços antigos de peças que mudaram de slug continuam abrindo a peça
+const SLUGS_ANTIGOS = { 'suporte-celular-coracao-casamento': 'suporte-celular-coracao' }
+const pedido = new URLSearchParams(location.search).get('p') || ''
+const slug = SLUGS_ANTIGOS[pedido] || pedido
 const el = (tag, classe, texto) => {
   const e = document.createElement(tag)
   if (classe) e.className = classe
