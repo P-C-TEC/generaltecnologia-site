@@ -89,9 +89,9 @@ export const PRODUTOS: Produto[] = [
   },
   {
     nome: 'Cara de Pau',
-    status: 'Em breve',
+    status: 'Disponível agora',
     resumo:
-      'Jogo de cartas de blefe para jogar com a família e os amigos: mesa 3D, câmera e voz na mesa e quatro temas. Em breve para iPhone, Android e computador.',
+      'Jogo de cartas de blefe para jogar com a família e os amigos: mesa 3D, câmera e voz na mesa e quatro temas. Já dá para jogar pelo navegador, no computador ou no celular.',
     href: '/caradepau',
     imagens: [tela('caradepau-desk-1'), tela('caradepau-desk-2'), tela('caradepau-cel-1')],
     cor: '#E3B862',
