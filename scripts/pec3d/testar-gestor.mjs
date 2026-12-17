@@ -78,7 +78,7 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
     antigos: [...document.querySelectorAll('a')].filter((a) => /\/3d\/(pecas|encomendas)/.test(a.getAttribute('href') || '')).length,
     largura: document.documentElement.scrollWidth,
   }))
-  ok(inicio.menu === 'Vitrine|Personalizar', `menu: ${inicio.menu} (+ Instagram e Encomendar)`)
+  ok(inicio.menu === 'Início|Peças|Personalizar', `menu: ${inicio.menu} (+ Instagram e Encomendar)`)
   ok(inicio.antigos === 0, 'início sem links para as páginas antigas (Peças, Encomendas)')
   ok(inicio.largura <= 390, 'início sem rolagem lateral no celular')
   await p.goto(pagina('catalogo'))
@@ -94,7 +94,7 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
   await ctx.close()
 }
 
-// 1d) página do produto, Personalizar e Vitrine
+// 1d) página do produto, Personalizar, Início e busca do catálogo
 {
   const p = await nova({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
   await p.goto(pagina('produto', '?p=kit-canto-de-fe'))
@@ -109,20 +109,14 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
   ok(true, 'produto inexistente: mensagem e link para o catálogo')
   await p.goto(pagina('personalizar'))
   ok((await p.$$eval('.passos3 li', (l) => l.length)) === 3 && (await p.$eval('.encomendas h1', (h) => h.textContent)) === 'Faça sua encomenda' && (await p.$$eval('.encomendas a.botao', (l) => l.some((a) => a.protocol === 'mailto:' && a.pathname === 'pec3d@pectecs.com.br'))) && (await p.$$eval('.encomendas a.botao', (l) => l.some((a) => a.hostname === 'instagram.com' && a.pathname === '/pectec3d'))), 'Personalizar: "Faça sua encomenda", passo a passo de 3 itens, e-mail e Instagram')
-  await p.goto(pagina('vitrine'))
-  await p.waitForFunction(() => document.querySelectorAll('.alvo').length > 0, null, { timeout: 10000 })
-  ok((await p.$$eval('.cats button', (l) => l.length)) >= 2, 'vitrine: abas por categoria')
-  await p.locator('.alvo').first().click()
-  await p.waitForSelector('#painel:not([hidden])')
-  await p.waitForTimeout(1600)
-  ok((await p.$eval('#comprar', (a) => a.dataset.comprar)) && (await p.$eval('#ver-no-catalogo', (a) => a.getAttribute('href'))).startsWith('/3d/produto?p='), 'vitrine: painel com "Comprar" e "Ver detalhes da peça"')
-  await p.click('#voltar')
-  await p.waitForTimeout(1200)
-  // no celular a busca fica atrás da lupa, no topo
-  await p.click('#busca-abrir')
+  await p.goto(pagina(''))
+  await p.waitForFunction(() => document.getElementById('destaques')?.dataset.fonte, null, { timeout: 10000 })
+  ok((await p.$$eval('#destaques .produto', (l) => l.length)) === 8 && (await p.$$eval('a[href*="/3d/vitrine"]', (l) => l.length)) === 0, 'Início: 8 peças em destaque e nenhum link para a antiga Vitrine')
+  await p.goto(pagina('catalogo', '?cat=Natal'))
+  await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte, null, { timeout: 10000 })
   await p.fill('#busca', 'presepio')
-  await p.waitForSelector('#resultados:not([hidden]) #r-lista li')
-  ok((await p.$$eval('#r-lista li', (l) => l.length)) >= 1 && /presépio/i.test(await p.textContent('#r-lista')), 'vitrine: busca (lupa no topo) sem acento acha o presépio')
+  await p.waitForTimeout(500)
+  ok(/presépio/i.test(await p.$$eval('.produto:not([hidden]) h3', (l) => l.map((h) => h.textContent).join(' '))), 'catálogo: ?cat=Natal e busca sem acento acha o presépio')
   await p.context().close()
 }
 

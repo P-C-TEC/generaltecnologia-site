@@ -24,6 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&amp;family=Fredoka:wght@500;600;700&amp;family=Nunito:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/3d/p3d.css" />
+  <script src="/3d/mov-cedo.js"></script>
   <script type="module" src="/3d/catalogo.js"></script>
 </head>
 <body>
@@ -36,7 +37,8 @@
         <span class="marca__nome">P&amp;C TEC 3D</span>
       </a>
       <nav class="topo__menu" aria-label="Páginas">
-        <a href="/3d/vitrine">Vitrine</a>
+        <a href="/3d">Início</a>
+        <a href="/3d/catalogo" aria-current="page">Peças</a>
         <a href="/3d/personalizar">Personalizar</a>
         <a class="topo__insta" href="https://instagram.com/pectec3d" target="_blank" rel="noopener" aria-label="Instagram @pectec3d"><svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg></a>
       </nav>
@@ -47,8 +49,14 @@
   <main id="conteudo">
     <!-- CATALOGO:INICIO (gerado por scripts/pec3d/gerar-catalogo.mjs; não edite à mão) -->
     <section class="secao" id="catalogo">
-      <h1 class="titulo-pagina">Catálogo</h1>
-      <p class="frase">Todas as peças, para comprar pelo Instagram!</p>
+      <div class="cabeca">
+        <h1 class="titulo-pagina">Nossas peças</h1>
+        <p class="frase">Escolha a sua e compre pelo Instagram!</p>
+      </div>
+      <label class="busca">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+        <input id="busca" type="search" placeholder="Buscar peça: terço, chaveiro, Natal…" autocomplete="off" aria-label="Buscar peça" />
+      </label>
       <div class="filtro" id="filtro" role="group" aria-label="Filtrar por categoria" hidden></div>
       <div class="catalogo">
         <article class="produto" data-categoria="Fé e Devoção">
@@ -651,13 +659,21 @@
           </div>
         </article>
       </div>
+      <p class="catalogo__nada" id="nada" hidden>Nenhuma peça encontrada com essa busca. Que tal <a href="/3d/personalizar">encomendar a sua ideia</a>?</p>
     </section>
     <!-- CATALOGO:FIM -->
   </main>
 
   <footer class="rodape">
     <div class="rodape__in">
-      <span>P&amp;C TEC 3D é uma marca da <a href="/">P&amp;C Tec</a> · Perdigão &amp; Carneiro Tecnologias LTDA · <a class="link-insta" href="https://instagram.com/pectec3d" target="_blank" rel="noopener"><svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>@pectec3d</a></span>
+      <a class="marca" href="/3d" aria-label="P&amp;C TEC 3D, início"><img src="/3d/logo-sm.webp" width="120" height="107" alt="" loading="lazy" /><span class="marca__nome">P&amp;C TEC 3D</span></a>
+      <nav class="rodape__menu" aria-label="Rodapé">
+        <a href="/3d">Início</a>
+        <a href="/3d/catalogo">Peças</a>
+        <a href="/3d/personalizar">Personalizar</a>
+        <a class="link-insta" href="https://instagram.com/pectec3d" target="_blank" rel="noopener"><svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>@pectec3d</a>
+      </nav>
+      <p class="rodape__empresa">P&amp;C TEC 3D é uma marca da <a href="/">P&amp;C Tec</a> · Perdigão &amp; Carneiro Tecnologias LTDA</p>
     </div>
   </footer>
 </body>

@@ -246,6 +246,16 @@
   ],
   "redirects": [
     {
+      "source": "/3d/vitrine",
+      "destination": "/3d/catalogo",
+      "permanent": true
+    },
+    {
+      "source": "/3d/vitrine/:resto*",
+      "destination": "/3d/catalogo",
+      "permanent": true
+    },
+    {
       "source": "/3d/pecas",
       "destination": "/3d/catalogo",
       "permanent": true
