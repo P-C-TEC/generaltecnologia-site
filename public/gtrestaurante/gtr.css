@@ -1663,6 +1663,31 @@ html.tema-escuro .kicker {
 .plano--extra {
   border-color: var(--laranja);
 }
+.plano--completo {
+  max-width: 1160px;
+  margin: 16px auto 0;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: 24px 40px;
+  align-items: center;
+}
+.plano--completo ul {
+  margin: 0;
+}
+.plano--completo .botao {
+  margin-top: 0;
+}
+@media (max-width: 1240px) {
+  .plano--completo {
+    margin-left: clamp(16px, 4vw, 40px);
+    margin-right: clamp(16px, 4vw, 40px);
+  }
+}
+@media (max-width: 860px) {
+  .plano--completo {
+    grid-template-columns: 1fr;
+  }
+}
 .planos__cab-extra {
   margin-top: clamp(48px, 7vw, 72px);
 }
