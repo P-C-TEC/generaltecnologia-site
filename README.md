@@ -243,6 +243,10 @@ e chocolate). A Vitrine de nichos (fundo escuro) e a passagem rolando entre pág
   `produto.js` a partir do Supabase.
 - **Personalizar (`/3d/personalizar`):** bloco "Faça sua encomenda" com o passo a passo em 3 itens, o e-mail e o botão
   para o Instagram.
+- **Várias fotos por peça:** cartões e página da peça mostram todas as fotos (menos prévias e
+  simulações) num trilho que desliza com o dedo, com setas no computador e pontinhos (`galeriaFotos`
+  no `sb.js`; o `gerar-catalogo.mjs` escreve a mesma marcação). A primeira foto da lista é a capa: ponha
+  primeiro a que mostra melhor o formato da peça.
 - **Fotos nas molduras:** cartões, atalhos e miniaturas mostram a foto inteira (`object-fit: contain`),
   sem cortar a peça; o hover só aproxima um pouco.
 - **Movimento:** `mov-cedo.js` (no `<head>`) liga as entradas; `movimento.js` dá sombra ao topo ao

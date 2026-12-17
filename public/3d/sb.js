@@ -263,35 +263,27 @@ export function cartaoProduto(p) {
   art.className = 'produto'
   art.dataset.categoria = p.categoria || 'Outros'
   const link = urlProduto(p.slug)
-  const midia = document.createElement('a')
-  midia.className = 'produto__midia'
-  midia.href = link
-  midia.setAttribute('aria-label', `Ver ${p.nome}`)
-  const foto = fotoDaPeca(p)
-  const img = document.createElement('img')
-  img.loading = 'lazy'
-  img.decoding = 'async'
-  const aviso = document.createElement('span')
-  aviso.className = 'produto__aviso'
-  if (foto && foto.caminho) {
-    img.src = urlMiniatura(foto.caminho)
-    img.alt = foto.legenda || p.nome
-    if (foto.largura && foto.altura) {
-      img.width = foto.largura
-      img.height = foto.altura
-    }
-    midia.append(img)
-    // imagem de modelo (ex.: capa da biblioteca), não da nossa peça: avisa
-    if (foto.tipo === 'ilustrativa') {
-      aviso.textContent = 'Foto ilustrativa'
-      midia.append(aviso)
-    }
+  const fotos = fotosDaPeca(p)
+  let midia
+  if (fotos.length) {
+    // fotos que deslizam (dedo, setas, pontinhos); tocar na foto abre a página da peça
+    midia = document.createElement('div')
+    midia.className = 'produto__midia'
+    midia.append(galeriaFotos(p, { link }))
   } else {
+    midia = document.createElement('a')
+    midia.className = 'produto__midia'
+    midia.href = link
+    midia.setAttribute('aria-label', `Ver ${p.nome}`)
+    const img = document.createElement('img')
+    img.loading = 'lazy'
     img.src = '/3d/logo-sm.webp'
     img.alt = ''
     img.width = 120
     img.height = 107
     img.className = 'produto__sem-foto'
+    const aviso = document.createElement('span')
+    aviso.className = 'produto__aviso'
     aviso.textContent = 'Foto em breve'
     midia.append(img, aviso)
   }
@@ -351,4 +343,96 @@ export function escolherDestaques(lista) {
   const real = (p) => fotoDaPeca(p)?.tipo !== 'ilustrativa'
   const comFoto = lista.filter((p) => fotoDaPeca(p))
   return [...comFoto.filter(real), ...comFoto.filter((p) => !real(p))].slice(0, DESTAQUES_INICIO)
+}
+
+// Galeria de fotos de uma peça: as fotos lado a lado num trilho que desliza com o dedo, setas (no
+// computador) e pontinhos. Com link, tocar na foto abre a página da peça. grande: foto inteira (página
+// do produto); senão, a miniatura de 480 px. Mesma marcação que o gerar-catalogo.mjs escreve.
+export function galeriaFotos(p, { link = null, grande = false } = {}) {
+  const fotos = fotosDaPeca(p)
+  const caixa = document.createElement('div')
+  caixa.className = 'galeria'
+  const trilho = document.createElement(link ? 'a' : 'div')
+  trilho.className = 'galeria__trilho'
+  if (link) {
+    trilho.href = link
+    trilho.setAttribute('aria-label', `Ver ${p.nome}`)
+  }
+  fotos.forEach((f, k) => {
+    const img = document.createElement('img')
+    img.src = grande ? urlFoto(f.caminho) : urlMiniatura(f.caminho)
+    img.alt = f.legenda || p.nome
+    img.decoding = 'async'
+    if (k > 0 || !grande) img.loading = 'lazy'
+    if (k === 0 && grande) img.fetchPriority = 'high'
+    if (f.largura && f.altura) {
+      img.width = f.largura
+      img.height = f.altura
+    }
+    if (f.tipo === 'ilustrativa') img.dataset.ilustrativa = ''
+    trilho.append(img)
+  })
+  const aviso = document.createElement('span')
+  aviso.className = 'produto__aviso galeria__aviso'
+  aviso.textContent = 'Foto ilustrativa'
+  aviso.hidden = fotos[0]?.tipo !== 'ilustrativa'
+  caixa.append(trilho, aviso)
+  if (fotos.length > 1) {
+    const seta = (lado, rotulo, simbolo) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = `galeria__seta galeria__seta--${lado}`
+      b.setAttribute('aria-label', rotulo)
+      b.textContent = simbolo
+      return b
+    }
+    const pontos = document.createElement('span')
+    pontos.className = 'galeria__pontos'
+    pontos.setAttribute('aria-hidden', 'true')
+    fotos.forEach((_, k) => {
+      const i = document.createElement('i')
+      if (k === 0) i.className = 'ativo'
+      pontos.append(i)
+    })
+    caixa.append(seta('ant', 'Foto anterior', '‹'), seta('prox', 'Próxima foto', '›'), pontos)
+  }
+  return caixa
+}
+
+// vai para a foto k da galeria
+export function irParaFoto(caixa, k) {
+  const trilho = caixa.querySelector('.galeria__trilho')
+  const n = trilho.children.length
+  const alvo = ((k % n) + n) % n
+  trilho.scrollTo({ left: alvo * trilho.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+const fotoAtual = (trilho) => Math.round(trilho.scrollLeft / Math.max(1, trilho.clientWidth))
+
+// setas e pontinhos de todas as galerias da página (inclusive as que chegam depois)
+if (typeof document !== 'undefined' && !window.__pec3dGalerias) {
+  window.__pec3dGalerias = true
+  document.addEventListener('click', (ev) => {
+    const seta = ev.target.closest?.('.galeria__seta')
+    if (!seta) return
+    ev.preventDefault()
+    const caixa = seta.closest('.galeria')
+    const trilho = caixa.querySelector('.galeria__trilho')
+    irParaFoto(caixa, fotoAtual(trilho) + (seta.classList.contains('galeria__seta--ant') ? -1 : 1))
+  })
+  document.addEventListener(
+    'scroll',
+    (ev) => {
+      const trilho = ev.target
+      if (!(trilho instanceof Element) || !trilho.classList.contains('galeria__trilho')) return
+      const caixa = trilho.closest('.galeria')
+      const k = fotoAtual(trilho)
+      if (caixa.dataset.atual === String(k)) return
+      caixa.dataset.atual = String(k)
+      caixa.querySelectorAll('.galeria__pontos i').forEach((i, n) => i.classList.toggle('ativo', n === k))
+      const aviso = caixa.querySelector('.galeria__aviso')
+      if (aviso) aviso.hidden = !trilho.children[k]?.hasAttribute('data-ilustrativa')
+      caixa.dispatchEvent(new CustomEvent('galeria:troca', { detail: k, bubbles: true }))
+    },
+    true,
+  )
 }
