@@ -1649,6 +1649,14 @@ html.tema-escuro .kicker {
   font-size: 14px;
   color: var(--suave);
 }
+.plano__depois {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--corpo);
+}
+.plano--destaque .plano__depois {
+  color: #c4ccd8;
+}
 .plano--destaque .plano__ano {
   color: #c4ccd8;
 }
