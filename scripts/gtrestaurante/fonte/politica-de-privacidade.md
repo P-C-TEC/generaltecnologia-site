@@ -1,6 +1,6 @@
 # Política de Privacidade
 
-Última atualização: 27 de outubro de 2026
+Última atualização: 17 de dezembro de 2026
 
 ## 1. Quem somos e a quem esta política se aplica
 
@@ -25,6 +25,7 @@ Se você é cliente de um restaurante que usa o GTRestaurante, quem responde pel
 ## 3. Quais dados tratamos
 
 - **Pessoas usuárias:** nome, e-mail, telefone quando informado, perfil e permissões de acesso, foto de perfil quando enviada, registros de acesso e das ações feitas no sistema, e os dados de configuração da verificação em duas etapas.
+- **Quem cria a conta:** nome, e-mail e WhatsApp informados no cadastro e, como prova do aceite destes Termos e desta Política, a versão aceita, a data e a hora, o endereço IP e a identificação do navegador usado, registrados pelo nosso servidor no momento do aceite.
 - **Estabelecimento:** razão social, CNPJ, endereço, telefone, responsável e situação da assinatura. Os dados do cartão de pagamento são informados diretamente à Stripe e não chegam até nós.
 - **Colaboradores:** nome, cargo, setor, escala, presença, atestados enviados como anexo e salário, quando o estabelecimento os registra.
 - **Clientes do estabelecimento:** nome, telefone, e-mail quando informado, data, horário e número de pessoas da reserva, observações, avaliações e comentários, nota de satisfação, orçamentos e pedidos, e as solicitações de direitos feitas pelo formulário de privacidade.
