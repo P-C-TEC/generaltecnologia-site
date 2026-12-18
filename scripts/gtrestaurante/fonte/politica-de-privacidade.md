@@ -94,6 +94,7 @@ Quem recusa, ou não responde, usa a página normalmente e nada é enviado à Me
 - O estabelecimento pode pedir a exclusão definitiva dos dados da conta pelo e-mail privacidade@pectecs.com.br. Mantemos apenas o que a lei nos obriga a guardar, como registros fiscais, pelo prazo legal.
 - Os pedidos de exclusão ou anonimização feitos por clientes do estabelecimento são executados pelo próprio estabelecimento no sistema. O registro de cada pedido é mantido como comprovação do atendimento.
 - Os PDFs de orçamento enviados por link são apagados depois que o link expira, e as fotos do cardápio que ficaram sem uso — de seção e de prato — são apagadas periodicamente.
+- A prova do aceite destes Termos e desta Política (versão, data e hora, endereço IP e navegador) é guardada enquanto a conta existir e apagada junto com ela.
 - Registros técnicos e de erro são mantidos pelo tempo necessário para segurança e diagnóstico.
 
 ## 10. Como protegemos os dados
