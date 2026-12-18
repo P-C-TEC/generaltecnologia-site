@@ -1,6 +1,6 @@
 # Termos de Uso
 
-Última atualização: 16 de setembro de 2026
+Última atualização: 28 de novembro de 2026
 
 ## 1. Aceitação
 

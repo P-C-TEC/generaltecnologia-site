@@ -1,6 +1,6 @@
 # Política de Privacidade
 
-Última atualização: 27 de outubro de 2026
+Última atualização: 17 de dezembro de 2026
 
 ## 1. Quem somos e a quem esta política se aplica
 
@@ -25,6 +25,7 @@ Se você é cliente de um restaurante que usa o GTRestaurante, quem responde pel
 ## 3. Quais dados tratamos
 
 - **Pessoas usuárias:** nome, e-mail, telefone quando informado, perfil e permissões de acesso, foto de perfil quando enviada, registros de acesso e das ações feitas no sistema, e os dados de configuração da verificação em duas etapas.
+- **Quem cria a conta:** nome, e-mail e WhatsApp informados no cadastro e, como prova do aceite destes Termos e desta Política, a versão aceita, a data e a hora, o endereço IP e a identificação do navegador usado, registrados pelo nosso servidor no momento do aceite.
 - **Estabelecimento:** razão social, CNPJ, endereço, telefone, responsável e situação da assinatura. Os dados do cartão de pagamento são informados diretamente à Stripe e não chegam até nós.
 - **Colaboradores:** nome, cargo, setor, escala, presença, atestados enviados como anexo e salário, quando o estabelecimento os registra.
 - **Clientes do estabelecimento:** nome, telefone, e-mail quando informado, data, horário e número de pessoas da reserva, observações, avaliações e comentários, nota de satisfação, orçamentos e pedidos, e as solicitações de direitos feitas pelo formulário de privacidade.
@@ -93,6 +94,7 @@ Quem recusa, ou não responde, usa a página normalmente e nada é enviado à Me
 - O estabelecimento pode pedir a exclusão definitiva dos dados da conta pelo e-mail privacidade@pectecs.com.br. Mantemos apenas o que a lei nos obriga a guardar, como registros fiscais, pelo prazo legal.
 - Os pedidos de exclusão ou anonimização feitos por clientes do estabelecimento são executados pelo próprio estabelecimento no sistema. O registro de cada pedido é mantido como comprovação do atendimento.
 - Os PDFs de orçamento enviados por link são apagados depois que o link expira, e as fotos do cardápio que ficaram sem uso — de seção e de prato — são apagadas periodicamente.
+- A prova do aceite destes Termos e desta Política (versão, data e hora, endereço IP e navegador) é guardada enquanto a conta existir e apagada junto com ela.
 - Registros técnicos e de erro são mantidos pelo tempo necessário para segurança e diagnóstico.
 
 ## 10. Como protegemos os dados
