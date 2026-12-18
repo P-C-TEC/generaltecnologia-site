@@ -1712,7 +1712,7 @@ html.tema-escuro .kicker {
   .planos__grade,
   .planos__grade--quatro,
   .planos__grade--dois {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
