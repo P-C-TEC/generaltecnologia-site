@@ -55,7 +55,7 @@
         <li><strong>Pessoas usuárias:</strong> nome, e-mail, telefone quando informado, perfil e permissões de acesso, foto de perfil quando enviada, registros de acesso e das ações feitas no sistema, e os dados de configuração da verificação em duas etapas.</li>
         <li><strong>Quem cria a conta:</strong> nome, e-mail e WhatsApp informados no cadastro e, como prova do aceite destes Termos e desta Política, a versão aceita, a data e a hora, o endereço IP e a identificação do navegador usado, registrados pelo nosso servidor no momento do aceite.</li>
         <li><strong>Estabelecimento:</strong> razão social, CNPJ, endereço, telefone, responsável e situação da assinatura. No cadastro, consultamos a situação e a atividade do CNPJ por meio de um prestador de serviço. Os dados do cartão de pagamento são informados diretamente à Stripe e não chegam até nós.</li>
-        <li><strong>Colaboradores:</strong> nome, cargo, setor, escala, presença, atestados enviados como anexo e salário, quando o estabelecimento os registra.</li>
+        <li><strong>Colaboradores:</strong> nome, e-mail, telefone, cargo, setor, escala com o valor da diária, presença, atestados enviados como anexo e salário, quando o estabelecimento os registra. O atestado é dado de saúde, uma categoria sensível pela LGPD.</li>
         <li><strong>Clientes do estabelecimento:</strong> nome, telefone, e-mail quando informado, data, horário e número de pessoas da reserva, observações, avaliações e comentários, nota de satisfação, orçamentos e pedidos, e as solicitações de direitos feitas pelo formulário de privacidade.</li>
         <li><strong>Operação do estabelecimento:</strong> checklists e as fotos anexadas como evidência, estoque, notas fiscais importadas, lançamentos financeiros, relatórios de vendas importados, documentos e licenças, e contratos de eventos.</li>
         <li><strong>Dados técnicos:</strong> endereço IP, usado para limitar tentativas repetidas e proteger os formulários públicos, e registros de erro do sistema.</li>
@@ -90,11 +90,13 @@
         <li><strong>Stripe</strong> — processamento de pagamentos e gestão da assinatura.</li>
         <li><strong>Resend</strong> — envio de e-mails transacionais, como o de boas-vindas.</li>
         <li><strong>Z-API</strong> — envio de mensagens por WhatsApp, quando o estabelecimento conecta a integração.</li>
+        <li><strong>Focus NFe</strong> — emissão da nota fiscal ao consumidor (NFC-e), quando o estabelecimento a usa. Recebe os dados da nota, como itens, valores e o CPF do consumidor quando ele pede, e guarda o certificado digital do estabelecimento para assinar as notas.</li>
         <li><strong>Sentry</strong> — monitoramento de erros do aplicativo, quando ativado.</li>
         <li><strong>Google Fonts</strong> — as fontes do aplicativo são carregadas dos servidores do Google, que recebem o endereço IP de quem acessa.</li>
         <li><strong>Serviços de notificação dos navegadores</strong> (como Google, Apple e Mozilla) — entregam as notificações do aplicativo a quem as ativa.</li>
         <li><strong>Meta (Facebook e Instagram)</strong> — mede os resultados dos nossos anúncios nas páginas de campanha, apenas para quem aceita os cookies, conforme a seção 8.</li>
         </ul>
+        <p>Quando o estabelecimento liga o sistema ao seu PDV xMenu (NetControll), o GTRestaurante lê do xMenu, com a chave que o próprio estabelecimento gera, as vendas de cada caixa fechado: produtos, valores, formas de pagamento e o nome de quem atendeu, cancelou ou deu desconto. Não guardamos o CPF do cliente, as observações dos pedidos nem dados de cartão, mesmo quando o xMenu os envia. A chave fica guardada protegida e é apagada quando o estabelecimento desliga a integração.</p>
         <p>Também podemos compartilhar dados com autoridades públicas quando houver obrigação legal ou ordem judicial.</p>
         <h2>7. Transferência internacional</h2>
         <p>Parte desses fornecedores armazena ou processa dados fora do Brasil, principalmente nos Estados Unidos. Essas transferências são feitas para prestar o serviço contratado, nas hipóteses admitidas pelo art. 33 da LGPD.</p>
@@ -111,6 +113,7 @@
         <li>O estabelecimento pode pedir a exclusão definitiva dos dados da conta pelo e-mail <a href="mailto:privacidade@pectecs.com.br">privacidade@pectecs.com.br</a>. Mantemos apenas o que a lei nos obriga a guardar, como registros fiscais, pelo prazo legal.</li>
         <li>Depois da exclusão da conta, guardamos um código gerado a partir do CNPJ, apenas para impedir a repetição do teste grátis.</li>
         <li>Os pedidos de exclusão ou anonimização feitos por clientes do estabelecimento são executados pelo próprio estabelecimento no sistema. O registro de cada pedido é mantido como comprovação do atendimento.</li>
+        <li>Os dados de colaboradores ligados ao trabalho — presença, escala, atestados e valor da diária — são mantidos pelo estabelecimento pelo prazo que a legislação trabalhista e previdenciária exige, também depois do desligamento.</li>
         <li>Os PDFs de orçamento enviados por link são apagados depois que o link expira, e as fotos do cardápio que ficaram sem uso — de seção e de prato — são apagadas periodicamente.</li>
         <li>A prova do aceite destes Termos e desta Política (versão, data e hora, endereço IP e navegador) é guardada enquanto a conta existir e apagada junto com ela.</li>
         <li>Registros técnicos e de erro são mantidos pelo tempo necessário para segurança e diagnóstico.</li>
@@ -120,7 +123,7 @@
         <p>Em caso de incidente de segurança que possa causar risco ou dano relevante, comunicaremos a Autoridade Nacional de Proteção de Dados (ANPD) e os titulares afetados, nos termos da lei.</p>
         <h2>11. Seus direitos</h2>
         <p>Você pode pedir confirmação de que tratamos seus dados, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade, informação sobre com quem compartilhamos, informação sobre a possibilidade de não consentir e revogação do consentimento (art. 18 da LGPD).</p>
-        <p>Pessoas usuárias e estabelecimentos: escreva para <a href="mailto:privacidade@pectecs.com.br">privacidade@pectecs.com.br</a>. Clientes de um restaurante: use o formulário de privacidade do próprio restaurante ou escreva para o mesmo e-mail, que encaminhamos. Respondemos em até 15 dias.</p>
+        <p>Pessoas usuárias e estabelecimentos: escreva para <a href="mailto:privacidade@pectecs.com.br">privacidade@pectecs.com.br</a>. Clientes de um restaurante: use o formulário de privacidade do próprio restaurante ou escreva para o mesmo e-mail, que encaminhamos. Colaboradores de um restaurante: façam o pedido ao próprio restaurante, que é o responsável pelos seus dados e o registra no sistema, ou escrevam para o mesmo e-mail, que encaminhamos. Respondemos em até 15 dias.</p>
         <p>Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</p>
         <h2>12. Alterações desta política</h2>
         <p>Quando alterarmos esta política de forma relevante, avisaremos no aplicativo. A data da última atualização fica no topo deste documento.</p>
