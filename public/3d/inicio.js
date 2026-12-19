@@ -1,6 +1,6 @@
 // P&C TEC 3D — Início: peças em destaque ao vivo (a página já vem com a reserva gerada pelo
 // scripts/pec3d/gerar-catalogo.mjs) e os dois cards do topo em leque.
-import { cartaoProduto, ligarComprar, lerProdutos, escolherDestaques } from './sb.js'
+import { cartaoProduto, lerProdutos, escolherDestaques } from './sb.js'
 import { revelar } from './movimento.js'
 
 const grade = document.getElementById('destaques')
@@ -34,5 +34,4 @@ if (leque) {
   if (!parado) setInterval(() => { if (!sobre && !document.hidden) trocar() }, 6000)
 }
 
-ligarComprar()
 carregar()
