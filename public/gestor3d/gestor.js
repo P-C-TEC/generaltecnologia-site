@@ -105,6 +105,7 @@ async function api(caminho, { metodo = 'GET', corpo, cabecalhos = {} } = {}) {
 const json = { 'Content-Type': 'application/json', Prefer: 'return=representation' }
 
 const listarProdutos = () => api('/rest/v1/produtos?select=*&order=ordem.asc,nome.asc')
+const listarEmbalagens = () => api('/rest/v1/embalagens?select=*&order=ordem.asc,nome.asc')
 const ehAdmin = async () => ((await api('/rest/v1/admins?select=email')) || []).length > 0
 const incluir = (p) => api('/rest/v1/produtos', { metodo: 'POST', corpo: JSON.stringify(p), cabecalhos: json })
 const alterar = (id, p) => api(`/rest/v1/produtos?id=eq.${encodeURIComponent(id)}`, { metodo: 'PATCH', corpo: JSON.stringify(p), cabecalhos: json })
@@ -262,13 +263,13 @@ async function reduzir(arquivo) {
 }
 
 // ---------------- telas ----------------
-const TELAS = ['carregando', 'entrar', 'sem-acesso', '2fa-cadastro', '2fa', 'lista', 'pedidos', 'editor']
+const TELAS = ['carregando', 'entrar', 'sem-acesso', '2fa-cadastro', '2fa', 'lista', 'pedidos', 'embalagens', 'editor']
 function mostrar(tela) {
   for (const t of TELAS) $(`tela-${t}`).hidden = t !== tela
   const logado = Boolean(sessao) && tela !== 'entrar'
   $('sair').hidden = !logado
   $('quem').hidden = !logado
-  $('ir-pedidos').hidden = tela !== 'lista'
+  for (const id of ['ir-pedidos', 'ir-embalagens']) $(id).hidden = tela !== 'lista'
   $('quem').textContent = logado ? emailDoToken(sessao.access_token) : ''
   window.scrollTo(0, 0)
 }
@@ -284,6 +285,7 @@ function avisar(texto, tipo = 'ok') {
 
 // ---------------- lista ----------------
 let produtos = []
+let embalagens = []
 const NOMES_STATUS = { ativo: 'Ativo', rascunho: 'Rascunho', sob_encomenda: 'Sob encomenda', esgotado: 'Esgotado', pausado: 'Pausado' }
 
 // Lista agrupada: abas por categoria (com contador), busca pelo nome e filtro de status.
@@ -301,7 +303,7 @@ function categoriasDaLista() {
 
 async function abrirLista() {
   if (!temSegundoFator()) return pedirSegundoFator()
-  produtos = (await listarProdutos()) || []
+  ;[produtos, embalagens] = (await Promise.all([listarProdutos(), listarEmbalagens()])).map((l) => l || [])
   const cats = categoriasDaLista()
   if (!cats.includes(filtro.cat)) filtro.cat = cats.find((c) => produtos.some((p) => catDe(p) === c)) || cats[0]
   desenharFiltros()
@@ -436,6 +438,7 @@ function abrirEditor(p) {
   f.credito.value = p?.credito || ''
   f.vende_online.checked = p?.vende_online === true
   for (const c of CAIXA) f[c].value = p?.[c] ?? (c === 'dias_producao' ? 3 : '')
+  desenharEmbalagensDaPeca(p)
   $('esconder').hidden = !p
   $('remover').hidden = !p
   $('esconder').textContent = p?.status === 'pausado' ? 'Mostrar no site' : 'Esconder do site'
@@ -494,17 +497,48 @@ async function adicionarArquivos(lista) {
   desenharFotos()
 }
 
-// peso e caixa de uma unidade embalada: só números inteiros
-const CAIXA = ['peso_g', 'caixa_comprimento_cm', 'caixa_largura_cm', 'caixa_altura_cm', 'dias_producao']
+// peso da peça sem embalagem e dias: só números inteiros
+const CAIXA = ['peso_g', 'dias_producao']
+
+function desenharEmbalagensDaPeca(p) {
+  const ligadas = new Map((p?.embalagens || []).map((l) => [l.id, l.cabem]))
+  $('p-embalagens').replaceChildren(
+    ...embalagens
+      .filter((e) => e.ativa || ligadas.has(e.id))
+      .map((e) => {
+        const linha = el('div', 'p-embalagem')
+        const rotulo = el('label', 'admin__liga')
+        const marca = document.createElement('input')
+        marca.type = 'checkbox'
+        marca.value = e.id
+        marca.checked = ligadas.has(e.id)
+        rotulo.append(marca, `${e.nome}${e.ativa ? '' : ' (fora de uso)'}`)
+        const cabem = document.createElement('input')
+        cabem.inputMode = 'numeric'
+        cabem.value = ligadas.get(e.id) || 1
+        cabem.setAttribute('aria-label', `Quantas peças cabem em ${e.nome}`)
+        linha.append(rotulo, el('span', '', 'cabem'), cabem)
+        return linha
+      }),
+  )
+  if (!embalagens.length) $('p-embalagens').append(el('p', 'admin__dica', 'Nenhuma embalagem cadastrada. Volte à lista e toque em Embalagens.'))
+}
+
 function lerCaixa(f, preco) {
   const d = { vende_online: f.vende_online.checked }
   for (const c of CAIXA) {
     const t = f[c].value.trim()
-    if (t && !/^\d{1,5}$/.test(t)) throw new ErroApi('Peso, medidas e dias: use só números inteiros. Exemplo: 100.')
+    if (t && !/^\d{1,5}$/.test(t)) throw new ErroApi('Peso e dias: use só números inteiros. Exemplo: 100.')
     d[c] = t ? Number(t) : c === 'dias_producao' ? 3 : null
   }
-  if (d.vende_online && (!(preco >= 1) || CAIXA.some((c) => d[c] === null))) {
-    throw new ErroApi('Para vender no site, preencha o preço, o peso e as três medidas da peça embalada.')
+  d.embalagens = [...$('p-embalagens').querySelectorAll('.p-embalagem')].flatMap((linha) => {
+    const [marca, cabem] = linha.querySelectorAll('input')
+    if (!marca.checked) return []
+    if (!/^[1-9]\d{0,2}$/.test(cabem.value.trim())) throw new ErroApi('Quantas peças cabem na embalagem: use um número a partir de 1.')
+    return [{ id: marca.value, cabem: Number(cabem.value) }]
+  })
+  if (d.vende_online && (!(preco >= 1) || d.peso_g === null || !d.embalagens.length)) {
+    throw new ErroApi('Para vender no site, preencha o preço, o peso da peça e escolha pelo menos uma embalagem.')
   }
   return d
 }
@@ -623,6 +657,7 @@ function cartaoPedido(p) {
   const linhasDoPedido = [
     p.itens.map((i) => `${i.quantidade} × ${i.nome}`).join(', '),
     p.personalizacao && `Na peça: ${p.personalizacao}`,
+    p.embalagem && `Embalagem: ${p.embalagem}`,
     `${emReais(p.valor_total)} (frete ${p.valor_frete ? emReais(p.valor_frete) : 'grátis'}) · ${new Date(p.pago_em || p.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`,
     `${p.cliente.nome} · CPF ${p.cliente.cpf} · ${p.cliente.email}`,
     e ? `${p.frete.nome}: ${e.rua}, ${e.numero}${e.complemento ? `, ${e.complemento}` : ''}, ${e.bairro}, ${e.cidade}/${e.uf}, CEP ${e.cep}` : p.frete.nome,
@@ -661,6 +696,66 @@ function cartaoPedido(p) {
   acoes.append(situacao, rastreio, salvarPedido, zap)
   li.append(acoes)
   return li
+}
+
+// ---------------- embalagens ----------------
+let embalagemAtual = null
+
+async function abrirEmbalagens() {
+  embalagens = (await listarEmbalagens()) || []
+  desenharEmbalagens()
+  editarEmbalagem(null)
+  mostrar('embalagens')
+}
+
+function desenharEmbalagens() {
+  $('embalagens').replaceChildren(
+    ...embalagens.map((e) => {
+      const li = el('li', 'pedido')
+      const topo = el('div', 'admin__barra')
+      const bt = el('button', 'botao botao--leve botao--pequeno', 'Editar')
+      bt.type = 'button'
+      bt.addEventListener('click', () => {
+        editarEmbalagem(e)
+        $('form-embalagem').scrollIntoView({ block: 'start' })
+      })
+      topo.append(el('b', '', `${e.nome}${e.ativa ? '' : ' (fora de uso)'}`), bt)
+      const n = produtos.filter((p) => (p.embalagens || []).some((l) => l.id === e.id)).length
+      li.append(topo, el('p', '', `${Number(e.preco) ? emReais(Math.round(Number(e.preco) * 100)) : 'Sem custo'} · ${e.comprimento_cm} × ${e.largura_cm} × ${e.altura_cm} cm · ${e.peso_g} g vazia · em ${n} ${n === 1 ? 'peça' : 'peças'}`))
+      if (e.descricao) li.append(el('p', '', e.descricao))
+      return li
+    }),
+  )
+  if (!embalagens.length) $('embalagens').append(el('li', 'admin__vazio', 'Nenhuma embalagem ainda.'))
+}
+
+function editarEmbalagem(e) {
+  embalagemAtual = e
+  const f = $('form-embalagem')
+  $('embalagem-titulo').textContent = e ? `Editar: ${e.nome}` : 'Nova embalagem'
+  for (const c of ['nome', 'descricao', 'peso_g', 'comprimento_cm', 'largura_cm', 'altura_cm']) f[c].value = e?.[c] ?? ''
+  f.preco.value = e ? String(e.preco).replace('.', ',') : ''
+  f.ordem.value = e ? e.ordem : Math.max(0, ...embalagens.map((x) => x.ordem)) + 10
+  f.ativa.checked = e ? e.ativa : true
+}
+
+async function salvarEmbalagem() {
+  const f = $('form-embalagem')
+  const d = { nome: f.nome.value.trim(), descricao: f.descricao.value.trim(), ativa: f.ativa.checked }
+  if (!d.nome) throw new ErroApi('Falta o nome da embalagem.')
+  d.preco = Number((f.preco.value.trim().replace(/^R\$\s*/i, '') || '0').replace(/\./g, '').replace(',', '.'))
+  if (!Number.isFinite(d.preco) || d.preco < 0) throw new ErroApi('Preço inválido. Exemplo: 6,50 (ou 0 para sem custo).')
+  for (const [c, nome, max] of [['comprimento_cm', 'o comprimento', 100], ['largura_cm', 'a largura', 100], ['altura_cm', 'a altura', 100], ['peso_g', 'o peso vazia', 10000], ['ordem', 'a ordem', 9999]]) {
+    const n = f[c].value.trim()
+    if (!/^\d{1,5}$/.test(n) || Number(n) > max || (c.endsWith('_cm') && Number(n) < 1)) throw new ErroApi(`Confira ${nome}: use um número inteiro, até ${max}.`)
+    d[c] = Number(n)
+  }
+  const salvo = embalagemAtual
+    ? await api(`/rest/v1/embalagens?id=eq.${encodeURIComponent(embalagemAtual.id)}`, { metodo: 'PATCH', corpo: JSON.stringify(d), cabecalhos: json })
+    : await api('/rest/v1/embalagens', { metodo: 'POST', corpo: JSON.stringify(d), cabecalhos: json })
+  if (!salvo?.length) throw new ErroApi('O banco não confirmou a gravação.')
+  avisar('Embalagem salva. O site já usa a mudança.')
+  await abrirEmbalagens()
 }
 
 // ---------------- início ----------------
@@ -714,6 +809,10 @@ $('form-entrar').addEventListener(
 $('sair').addEventListener('click', sair)
 $('ir-pedidos').addEventListener('click', comErro(abrirPedidos))
 $('ir-produtos').addEventListener('click', comErro(abrirLista))
+$('ir-embalagens').addEventListener('click', comErro(abrirEmbalagens))
+$('embalagens-voltar').addEventListener('click', comErro(abrirLista))
+$('embalagem-limpar').addEventListener('click', () => editarEmbalagem(null))
+$('form-embalagem').addEventListener('submit', comErro(salvarEmbalagem))
 $('novo-qr').addEventListener('click', comErro(cadastrarApp))
 for (const id of ['form-2fa', 'form-2fa-cadastro']) {
   $(id).addEventListener(

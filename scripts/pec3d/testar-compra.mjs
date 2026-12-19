@@ -15,9 +15,15 @@ const ok = (cond, msg) => {
 }
 const PECA = {
   id: '1', slug: SLUG, nome: 'Suporte de celular Coração', descricao: 'Firme na mesa.', preco: 19.9, status: 'ativo', ordem: 1, categoria: 'Acessórios', cores: [], variacoes: [],
-  personalizacao: ['Nome ou frase em relevo'], vende_online: true, peso_g: 100, caixa_comprimento_cm: 16, caixa_largura_cm: 11, caixa_altura_cm: 8, dias_producao: 3,
+  personalizacao: ['Nome ou frase em relevo'], vende_online: true, peso_g: 38, dias_producao: 3,
+  embalagens: [{ id: '11111111-1111-4111-8111-111111111111', cabem: 1 }, { id: '22222222-2222-4222-8222-222222222222', cabem: 1 }],
   fotos: [{ tipo: 'foto', caminho: '/3d/fotos/suporte-celular-coracao-lado.webp', largura: 1200, altura: 1200 }],
 }
+// as mesmas do modo de teste do servidor (api/_loja.ts)
+const EMBALAGENS = [
+  { id: '11111111-1111-4111-8111-111111111111', nome: 'Embalagem padrão', descricao: 'Caixa simples.', preco: 0, comprimento_cm: 16, largura_cm: 11, altura_cm: 8, peso_g: 62, ativa: true, ordem: 10 },
+  { id: '22222222-2222-4222-8222-222222222222', nome: 'Caixa de presente', descricao: 'Com laço e cartão.', preco: 6.5, comprimento_cm: 20, largura_cm: 20, altura_cm: 10, peso_g: 150, ativa: true, ordem: 20 },
+]
 const SEM_PRECO = { ...PECA, id: '2', slug: 'kit-canto-de-fe', nome: 'Kit Canto de Fé', preco: null, status: 'sob_encomenda', vende_online: false }
 
 const navegador = await chromium.launch()
@@ -30,6 +36,7 @@ async function nova(largura, altura = 900) {
     const lista = [PECA, SEM_PRECO].filter((x) => !slug || x.slug === slug).filter((x) => !r.request().url().includes('status=eq.ativo') || x.status === 'ativo')
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify(lista) })
   })
+  await p.route(`${SB}/rest/v1/embalagens**`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(EMBALAGENS) }))
   return p
 }
 const semRolagem = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
@@ -60,6 +67,11 @@ const abrir = (p) => p.goto(`${BASE}/3d/comprar/index.html?p=${SLUG}`)
   ok((await p.$$('#fretes .opcao')).length === 3, 'mostra PAC, SEDEX e retirada (o serviço com erro fica de fora)')
   await p.check('input[name=frete][value="1"]')
   ok(/61,70/.test(await p.textContent('#r-total')), 'total: 2 × 19,90 + 21,90 = 61,70')
+  ok(await p.isHidden('#r-embalagem'), 'embalagem padrão não aparece como custo')
+  const pedidoFrete = p.waitForRequest('**/api/lojafrete')
+  await p.check('input[name=embalagem][value^="2222"]')
+  ok((await pedidoFrete).postDataJSON().embalagem.startsWith('2222'), 'trocar a embalagem calcula o frete de novo')
+  ok(/74,70/.test(await p.textContent('#r-total')) && /13,00/.test(await p.textContent('#r-embalagem')), 'caixa de presente: mais 2 × 6,50, total 74,70')
   await p.click('#pagar')
   await p.waitForSelector('#erro:not([hidden])')
   ok((await p.textContent('#erro')).includes('nome e sobrenome'), 'campo faltando: diz qual é')
@@ -74,7 +86,7 @@ const abrir = (p) => p.goto(`${BASE}/3d/comprar/index.html?p=${SLUG}`)
   ok(!(await p.evaluate(() => JSON.stringify(sessionStorage))).includes('529'), 'o CPF não fica guardado no navegador')
   await p.click('#pagar')
   await p.waitForSelector('#resumo:not([hidden])')
-  ok((await p.textContent('#titulo')) === 'Pagamento confirmado!' && /61,70/.test(await p.textContent('#p-total')), 'volta do pagamento: confirmado, com o resumo')
+  ok((await p.textContent('#titulo')) === 'Pagamento confirmado!' && /74,70/.test(await p.textContent('#p-total')) && /2 × Caixa de presente/.test(await p.textContent('#p-itens')), 'volta do pagamento: confirmado, com o resumo')
   ok(await p.isVisible('#selo'), 'o símbolo de confirmado aparece')
   ok(await semRolagem(p), 'página do pedido sem rolagem lateral')
   await foto(p, 'pedido-celular')
@@ -120,9 +132,11 @@ const abrir = (p) => p.goto(`${BASE}/3d/comprar/index.html?p=${SLUG}`)
       const r = await fetch('/api/lojapedido', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
       return { status: r.status, ...(await r.json()) }
     }, corpo)
-  const bom = { slug: SLUG, quantidade: 1, personalizacao: 'Ana', nome: 'Ana Exemplo', email: 'ana@exemplo.com', telefone: '73900000000', cpf: '52998224725', frete: 'retirada', total: 1990, site: '' }
+  const bom = { slug: SLUG, quantidade: 1, personalizacao: 'Ana', nome: 'Ana Exemplo', email: 'ana@exemplo.com', telefone: '73900000000', cpf: '52998224725', frete: 'retirada', embalagem: '11111111-1111-4111-8111-111111111111', total: 1990, site: '' }
   ok((await pedir(bom)).status === 200, 'retirada não pede endereço')
   ok((await pedir({ ...bom, total: 1 })).status === 409, 'total adulterado no navegador é recusado')
+  ok((await pedir({ ...bom, embalagem: '22222222-2222-4222-8222-222222222222' })).status === 409, 'caixa de presente sem pagar por ela é recusada')
+  ok((await pedir({ ...bom, embalagem: 'inventada' })).campo === 'embalagem', 'embalagem que não é da peça é recusada')
   ok((await pedir({ ...bom, quantidade: -5 })).status === 400, 'quantidade negativa é recusada')
   ok((await pedir({ ...bom, slug: 'kit-canto-de-fe' })).status === 404, 'peça sem preço não vende pelo site')
   ok((await pedir({ ...bom, personalizacao: '' })).campo === 'personalizacao', 'peça personalizada exige o nome e as cores')
@@ -153,7 +167,7 @@ const abrir = (p) => p.goto(`${BASE}/3d/comprar/index.html?p=${SLUG}`)
   let mudou = null
   let gravou = null
   const pedido = {
-    id: 'abc', numero: 1001, situacao: 'pago', itens: [{ nome: '<img src=x onerror=alert(1)>', quantidade: 2, preco: 1990 }], personalizacao: 'Ana em rosa', valor_itens: 3980, valor_frete: 2190, valor_total: 6170,
+    id: 'abc', numero: 1001, situacao: 'pago', itens: [{ nome: '<img src=x onerror=alert(1)>', quantidade: 2, preco: 1990 }], personalizacao: 'Ana em rosa', embalagem: '2 × Caixa de presente', valor_itens: 3980, valor_frete: 2190, valor_total: 6170,
     cliente: { nome: 'Ana Exemplo', email: 'ana@exemplo.com', telefone: '73900000000', cpf: '52998224725' }, endereco: { cep: '01001000', rua: 'Praça da Sé', numero: '100', complemento: '', bairro: 'Sé', cidade: 'São Paulo', uf: 'SP' },
     frete: { nome: 'Correios PAC' }, criado_em: '2026-12-19T15:00:00Z', pago_em: '2026-12-19T15:02:00Z', rastreio: null,
   }
@@ -168,7 +182,7 @@ const abrir = (p) => p.goto(`${BASE}/3d/comprar/index.html?p=${SLUG}`)
   await p.goto(`${BASE}/gestor3d/index.html`)
   await p.click('#ir-pedidos')
   await p.waitForSelector('.pedido')
-  ok((await p.textContent('.pedido')).includes('Ana em rosa') && (await p.$$('.pedido img')).length === 0, 'gestor mostra o pedido, e o texto do cliente nunca vira código')
+  ok((await p.textContent('.pedido')).includes('Ana em rosa') && (await p.textContent('.pedido')).includes('2 × Caixa de presente') && (await p.$$('.pedido img')).length === 0, 'gestor mostra o pedido, e o texto do cliente nunca vira código')
   ok(await semRolagem(p), 'pedidos sem rolagem lateral no celular')
   await foto(p, 'gestor-pedidos')
   await p.selectOption('.pedido select', 'enviado')
@@ -180,15 +194,42 @@ const abrir = (p) => p.goto(`${BASE}/3d/comprar/index.html?p=${SLUG}`)
   ok(decodeURIComponent(await p.getAttribute('.pedido a', 'href')).includes('AB123456789BR'), 'recado do WhatsApp já leva o rastreio')
   await p.click('#ir-produtos')
   await p.click('#lista button')
-  await p.fill('[name=peso_g]', '')
+  await p.fill('#form-produto [name=peso_g]', '')
   await p.click('#salvar')
-  await p.waitForFunction(() => /embalada/.test(document.getElementById('aviso').textContent))
+  await p.waitForFunction(() => /embalagem/.test(document.getElementById('aviso').textContent))
   ok(gravou === null, 'não deixa ligar a compra sem o peso')
-  await p.fill('[name=peso_g]', '120')
+  await p.fill('#form-produto [name=peso_g]', '120')
   await foto(p, 'gestor-produto')
   await p.click('#salvar')
   await p.waitForSelector('#tela-lista:not([hidden])')
-  ok(gravou?.vende_online === true && gravou?.peso_g === 120 && gravou?.caixa_altura_cm === 8, 'gestor grava a compra online, o peso e a caixa')
+  ok(gravou?.vende_online === true && gravou?.peso_g === 120 && gravou?.embalagens?.length === 2 && gravou.embalagens[0].cabem === 1, 'gestor grava a compra online, o peso e as embalagens')
+  await p.click('#lista button')
+  for (const m of await p.$$('#p-embalagens [type=checkbox]')) await m.uncheck()
+  gravou = null
+  await p.click('#salvar')
+  await p.waitForTimeout(150)
+  ok(gravou === null && /pelo menos uma embalagem/.test(await p.textContent('#aviso')), 'sem embalagem, não deixa vender no site')
+  await p.click('#voltar')
+
+  // embalagens
+  let gravada = null
+  await p.route(`${SB}/rest/v1/embalagens**`, (r) => {
+    if (r.request().method() !== 'GET') gravada = { metodo: r.request().method(), ...r.request().postDataJSON() }
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(EMBALAGENS) })
+  })
+  await p.click('#ir-embalagens')
+  await p.waitForSelector('#tela-embalagens:not([hidden]) #embalagens li')
+  ok((await p.$$('#embalagens li')).length === 2 && /Sem custo/.test(await p.textContent('#embalagens')), 'gestor lista as embalagens')
+  for (const [k, v] of Object.entries({ nome: 'Saquinho de tecido', preco: '1.004,90', peso_g: '15', comprimento_cm: '20', largura_cm: '15', altura_cm: '0' })) await p.fill(`#form-embalagem [name=${k}]`, v)
+  await p.click('#form-embalagem [type=submit]')
+  await p.waitForFunction(() => /altura/.test(document.getElementById('aviso').textContent))
+  ok(gravada === null, 'medida zerada não é aceita')
+  await p.fill('#form-embalagem [name=altura_cm]', '3')
+  ok(await semRolagem(p), 'embalagens sem rolagem lateral no celular')
+  await foto(p, 'gestor-embalagens')
+  await p.click('#form-embalagem [type=submit]')
+  await p.waitForFunction(() => /Embalagem salva/.test(document.getElementById('aviso').textContent))
+  ok(gravada?.metodo === 'POST' && gravada.preco === 1004.9 && gravada.altura_cm === 3 && gravada.ativa === true && gravada.ordem === 30, 'embalagem nova gravada')
   await p.context().close()
 }
 

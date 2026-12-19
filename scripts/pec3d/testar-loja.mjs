@@ -9,7 +9,8 @@ delete process.env.SMTP_USER
 const loja = await import('../../api/_loja.ts')
 
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e'
-const produto = { slug: 'suporte', nome: 'Suporte', preco: 1990, personaliza: true, peso_g: 100, caixa: [16, 11, 8], dias: 3 }
+const produto = { slug: 'suporte', nome: 'Suporte', preco: 1990, personaliza: true, peso_g: 38, embalagens: [], dias: 3 }
+const padrao = { id: 'e1', nome: 'Padrão', preco: 0, caixa: [16, 11, 8], peso_g: 62, cabem: 1 }
 const cliente = { nome: 'Ana Exemplo', email: 'ana@exemplo.com', telefone: '73900000000', cpf: '52998224725' }
 let pedido, respostas, chamadas
 const json = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status })
@@ -116,7 +117,7 @@ test('frete: soma a produção, ordena, tira os que têm erro e oferece a retira
     { id: 1, name: 'PAC', price: '99', custom_price: '21.90', custom_delivery_range: { min: 6, max: 9 }, company: { name: 'Correios' } },
     { id: 17, name: 'Mini', error: 'x', company: { name: 'Correios' } },
   ]
-  const o = await loja.calcularFrete(produto, 2, '01001000')
+  const o = await loja.calcularFrete(produto, padrao, 2, '01001000')
   assert.deepEqual(o.map((x) => [x.id, x.preco]), [['1', 2190], ['2', 3250], ['retirada', 0]])
   assert.match(o[0].prazo, /9 a 12 dias úteis/)
   assert.match(o[1].prazo, /em 6 dias úteis/)
@@ -127,22 +128,22 @@ test('frete: outra transportadora só aparece se economizar de verdade, ou sem C
   const opcao = (id, nome, preco, empresa) => ({ id, name: nome, custom_price: preco, custom_delivery_range: { min: 1, max: 2 }, company: { name: empresa } })
   const ids = async (...frete) => {
     respostas.frete = frete
-    return (await loja.calcularFrete(produto, 1, '01001000')).map((x) => x.id)
+    return (await loja.calcularFrete(produto, padrao, 1, '01001000')).map((x) => x.id)
   }
   const pac = opcao(1, 'PAC', '52.82', 'Correios')
-  const total = opcao(35, 'Standard', '17.44', 'Total Express')
-  assert.deepEqual(await ids(opcao(16, 'Express', '50.00', 'Azul'), pac), ['1', 'retirada'])
-  assert.deepEqual(await ids(pac, opcao(2, 'SEDEX', '67.90', 'Correios'), total, opcao(31, 'Express', '22.98', 'Loggi'), opcao(34, 'Loggi Ponto', '23.55', 'Loggi')), ['35', '31', '1', '2', 'retirada'])
-  assert.deepEqual(await ids(total, { ...pac, error: 'não atende' }), ['35', 'retirada'])
-  await ids(opcao(34, 'Loggi Ponto', '23.55', 'Loggi'))
-  assert.equal((await loja.calcularFrete(produto, 1, '01001000'))[0].nome, 'Loggi Ponto')
+  const jad = opcao(3, '.Package', '23.10', 'Jadlog')
+  assert.deepEqual(await ids(opcao(16, 'Express', '50.00', 'Azul Cargo'), pac), ['1', 'retirada'])
+  assert.deepEqual(await ids(pac, opcao(2, 'SEDEX', '67.90', 'Correios'), jad), ['3', '1', '2', 'retirada'])
+  assert.deepEqual(await ids(jad, { ...pac, error: 'não atende' }), ['3', 'retirada'])
+  // cotam o frete, mas não têm onde postar em Itabuna
+  assert.deepEqual(await ids(pac, opcao(35, 'Standard', '17.44', 'Total Express'), opcao(31, 'Express', '22.98', 'Loggi'), opcao(34, 'Loggi Ponto', '23.55', 'Loggi'), opcao(27, '.Package Centralizado', '22.04', 'Jadlog')), ['1', 'retirada'])
 })
 
 test('frete: token vencido avisa a pessoa; CEP ruim aponta o campo', async () => {
   respostas.freteStatus = 401
-  await calado(() => assert.rejects(loja.calcularFrete(produto, 1, '01001000'), { status: 503 }))
+  await calado(() => assert.rejects(loja.calcularFrete(produto, padrao, 1, '01001000'), { status: 503 }))
   respostas.freteStatus = 422
-  await assert.rejects(loja.calcularFrete(produto, 1, '99999999'), { status: 400 })
+  await assert.rejects(loja.calcularFrete(produto, padrao, 1, '99999999'), { status: 400 })
 })
 
 test('campos: CPF, telefone com 55, quantidade e nome completo', () => {
@@ -182,4 +183,25 @@ test('meus pedidos: só com o número e o e-mail certos, e sem dizer qual errou'
   chamadas.length = 0
   await loja.acharPedido('1001&select=*', 'x@x.com').catch(() => {})
   assert.ok(chamadas.every((c) => c.url.endsWith('/pedidos?numero=eq.1001&limit=1')), 'só números chegam ao banco')
+})
+
+test('embalagens: volumes cheios e o resto, com o peso das peças e da caixa', () => {
+  const quatro = { ...padrao, cabem: 4 }
+  const v = loja.volumes(produto, quatro, 10)
+  assert.deepEqual(v.map((x) => [x.quantity, x.weight, x.insurance_value]), [[2, 0.214, 79.6], [1, 0.138, 39.8]])
+  assert.equal(new Set(v.map((x) => x.id)).size, 2)
+  assert.equal(loja.volumes(produto, quatro, 3).length, 1)
+  assert.deepEqual([1, 4, 5].map((q) => loja.quantasEmbalagens(quatro, q)), [1, 1, 2])
+})
+
+test('embalagens: só as ligadas e completas; a pessoa não inventa uma', () => {
+  const linha = { id: 'e1', nome: 'Padrão', preco: '0.00', comprimento_cm: 16, largura_cm: 11, altura_cm: 8, peso_g: 62 }
+  const todas = [linha, { ...linha, id: 'e2', nome: 'Presente', preco: 6.5 }, { ...linha, id: 'e3', altura_cm: 0 }, { ...linha, id: 'e4' }]
+  const e = loja.embalagensDaPeca([{ id: 'e2', cabem: 2 }, { id: 'e1', cabem: 1 }, { id: 'e3', cabem: 1 }, { id: 'e4', cabem: 0 }, null], todas)
+  assert.deepEqual(e.map((x) => [x.id, x.preco, x.cabem]), [['e1', 0, 1], ['e2', 650, 2]])
+  assert.deepEqual(loja.embalagensDaPeca('x', todas), [])
+  const p = { ...produto, embalagens: e }
+  assert.equal(loja.escolherEmbalagem(p, 'e2').nome, 'Presente')
+  for (const id of ['e4', undefined, null, {}]) assert.throws(() => loja.escolherEmbalagem(p, id), { status: 409 }, String(id))
+  assert.equal(loja.escolherEmbalagem({ ...produto, embalagens: [e[0]] }, undefined).id, 'e1')
 })

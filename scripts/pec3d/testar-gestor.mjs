@@ -17,7 +17,12 @@ const ok = (cond, msg) => {
 await mkdir('teste', { recursive: true })
 
 const navegador = await chromium.launch()
-const nova = async (opcoes = {}) => (await navegador.newContext({ locale: 'pt-BR', ...opcoes })).newPage()
+const nova = async (opcoes = {}) => {
+  const p = await (await navegador.newContext({ locale: 'pt-BR', ...opcoes })).newPage()
+  // as embalagens têm teste próprio (testar-compra.mjs)
+  await p.route(`${SB}/rest/v1/embalagens**`, (r) => r.fulfill({ contentType: 'application/json', body: '[]' }))
+  return p
+}
 // endereço das páginas: no vite preview, com /index.html; no site, como o visitante usa
 const local = /localhost|127\.0\.0\.1/.test(BASE)
 const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/index.html' : ''}${busca}`
@@ -356,7 +361,7 @@ for (const caso of ['senha']) {
   ok((await nomes()).join('|') === 'Mini Nossa Senhora Aparecida', 'filtro de status "Sob encomenda"')
   await p.click('#g-status button:nth-child(1)')
   await p.click('#novo')
-  ok((await p.$eval('select[name="categoria"]', (s) => s.value)) === 'Fé e Devoção' && (await p.$$eval('select[name="categoria"] option', (l) => l.length)) === 12, 'produto novo já vem na categoria da aba; categoria é lista fixa')
+  ok((await p.$eval('#form-produto [name="categoria"]', (s) => s.value)) === 'Fé e Devoção' && (await p.$$eval('select[name="categoria"] option', (l) => l.length)) === 12, 'produto novo já vem na categoria da aba; categoria é lista fixa')
   await p.context().close()
 }
 
@@ -388,10 +393,10 @@ for (const caso of ['senha']) {
 
   await p.click('#lista li:first-child button')
   await p.waitForSelector('#tela-editor:not([hidden])')
-  await p.fill('input[name="preco"]', '49,90')
-  await p.fill('textarea[name="cores"]', 'bege\nmarrom')
-  await p.selectOption('select[name="categoria"]', 'Natal')
-  await p.selectOption('select[name="status"]', 'sob_encomenda')
+  await p.fill('#form-produto [name="preco"]', '49,90')
+  await p.fill('#form-produto [name="cores"]', 'bege\nmarrom')
+  await p.selectOption('#form-produto [name="categoria"]', 'Natal')
+  await p.selectOption('#form-produto [name="status"]', 'sob_encomenda')
   const foto = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#c08a60' } }).jpeg().toBuffer()
   await writeFile('teste/foto-grande.jpg', foto)
   await p.setInputFiles('#arquivo', 'teste/foto-grande.jpg')

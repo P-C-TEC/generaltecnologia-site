@@ -267,6 +267,10 @@ e chocolate). A Vitrine de nichos (fundo escuro) e a passagem rolando entre pág
   - Funções: `api/lojafrete.ts` (Melhor Envio), `api/lojapedido.ts` (grava o pedido e abre o
     pagamento), `api/lojaaviso.ts` (aviso da InfinitePay) e `api/lojastatus.ts` (volta da pessoa). As
     regras e a lista de variáveis de ambiente estão em `api/_loja.ts`.
+  - **Embalagens** (tabela `embalagens`, `/gestor3d` › Embalagens): tamanho, peso vazia e preço, ligadas a
+    cada peça com quantas cabem (`produtos.embalagens`). O cliente escolhe, e o frete usa uma caixa por
+    embalagem (`volumes()` em `api/_loja.ts`). `peso_g` da peça é sem embalagem.
+  - Só entram transportadoras com ponto em Itabuna (`SERVICOS`, em `api/_loja.ts`).
   - Preço, frete e total são calculados no servidor. O aviso da InfinitePay não é assinado: o pedido
     só vira "pago" depois de conferir lá (`payment_check`) e se o valor bater.
   - **Meus pedidos** (`/3d/pedidos`), sem cadastro: os feitos no aparelho (só número e código, no
