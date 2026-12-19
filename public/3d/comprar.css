@@ -39,6 +39,7 @@
 .compra__conta dd { margin: 0; text-align: right; }
 .compra__conta .total { font-family: var(--titulo); font-weight: 700; font-size: 1.3rem; color: var(--chocolate2); padding-top: 8px; border-top: 1px solid var(--linha); }
 .compra__resumo .botao { width: 100%; border: 0; cursor: pointer; min-height: 54px; font-size: 1.12rem; text-align: center; }
+.compra button.botao { border: 0; cursor: pointer; }
 .compra .botao:disabled { opacity: .5; cursor: default; }
 .compra__erro { background: #f8e3df; color: #8a2b1d; font-weight: 700; border-radius: 12px; padding: 11px 14px; margin: 0 0 14px; }
 .compra__legal { font-size: .85rem; line-height: 1.5; color: var(--suave); margin: 14px 0 0; }
@@ -48,6 +49,21 @@
 .compra__selo { width: 76px; height: 76px; margin: 0 auto 10px; display: block; }
 .compra__texto { max-width: 760px; }
 .compra__texto h2 { margin-top: 26px; }
+
+/* andamento do pedido e "Meus pedidos" */
+.passos-pedido { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 22px 0 0; padding: 0; font-size: .85rem; line-height: 1.3; color: var(--suave); }
+.passos-pedido li { position: relative; padding: 26px 4px 0; }
+.passos-pedido li::before { content: ''; position: absolute; top: 0; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--nude); z-index: 1; }
+.passos-pedido li + li::after { content: ''; position: absolute; top: 8px; right: 50%; width: 100%; height: 3px; background: var(--nude); }
+.passos-pedido .feito { color: var(--chocolate2); }
+.passos-pedido .feito::before, .passos-pedido .feito + .feito::after { background: var(--chocolate); }
+.passos-pedido [aria-current] { font-weight: 700; }
+.rastreio { font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+.compra__centro--esq { text-align: left; max-width: 520px; }
+.lista-pedidos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lista-pedidos a { display: block; padding: 12px 14px; border: 1.5px solid var(--nude2); border-radius: 14px; font-weight: 700; text-decoration: none; }
+.lista-pedidos a:hover { background: var(--fundo); }
+.compra__link { border: 0; padding: 0; background: none; font: inherit; color: var(--chocolate); text-decoration: underline; cursor: pointer; }
 
 @media (max-width: 860px) {
   .compra__grade { grid-template-columns: minmax(0, 1fr); gap: 0; }

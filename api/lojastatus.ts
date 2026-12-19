@@ -1,4 +1,4 @@
-// A pessoa voltou do pagamento: confere e mostra o pedido, sem nenhum dado pessoal.
+// Página do pedido (volta do pagamento e acompanhamento): confere e mostra, sem nenhum dado pessoal.
 import { atender, confirmarPagamento, exigirMesmaOrigem, lerJson, limitar, resposta } from './_loja.js'
 
 export function POST(request: Request) {
@@ -11,6 +11,8 @@ export function POST(request: Request) {
     return resposta(200, {
       numero: p.numero,
       pago: Boolean(p.pago_em),
+      situacao: p.situacao,
+      rastreio: p.rastreio || null,
       itens: p.itens.map((i) => ({ nome: i.nome, quantidade: i.quantidade })),
       frete: { nome: p.frete.nome, prazo: p.frete.prazo },
       retirada: !p.endereco,
