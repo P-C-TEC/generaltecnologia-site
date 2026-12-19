@@ -2,9 +2,8 @@
 // Foto grande (e as outras fotos em miniatura), preço ou "Sob consulta"/"Sob encomenda", descrição,
 // cores, variações, personalização, "Comprar" (fixo no rodapé do celular) e peças da mesma categoria.
 import { revelar } from './movimento.js'
-import { SUPABASE_URL, SUPABASE_CHAVE, urlMiniatura, galeriaFotos, irParaFoto, fotosDaPeca, textoPreco, botaoComprar, cartaoProduto, ligarComprar, urlProduto } from './sb.js'
+import { SUPABASE_URL, SUPABASE_CHAVE, urlMiniatura, galeriaFotos, irParaFoto, fotosDaPeca, textoPreco, botaoComprar, cartaoProduto, urlProduto } from './sb.js'
 
-ligarComprar()
 const main = document.getElementById('conteudo')
 // endereços antigos de peças que mudaram de slug continuam abrindo a peça
 const SLUGS_ANTIGOS = { 'suporte-celular-coracao-casamento': 'suporte-celular-coracao' }

@@ -207,10 +207,10 @@ A peça "ORE e confie" é de um modelo com licença CC BY: o crédito ao autor a
 pequena, só nos produtos do catálogo que usam a peça (campo `credito`), e não pode sair de lá.
 
 O Instagram é @pectec3d: todo @pectec3d da página leva o ícone do Instagram (SVG em traço, sem
-biblioteca). O WhatsApp ainda não existe, e o lugar dele está comentado na seção de encomendas.
+biblioteca).
 
-**Catálogo.** A venda é pelo Instagram: cada produto tem foto, nome, descrição, preço e o botão
-"Comprar", que abre o @pectec3d em nova aba; frete, retirada e pagamento são combinados lá (não há
+**Catálogo.** A venda é pelo WhatsApp: cada produto tem foto, nome, descrição, preço e o botão
+"Comprar", que abre o WhatsApp em nova aba; frete, retirada e pagamento são combinados lá (não há
 carrinho). Os produtos são cuidados pelo gestor `/gestor3d` (ver "Gestor de produtos").
 
 **Só fotos tiradas das peças.** O catálogo não mostra imagem do computador (prévia do fatiador,
@@ -241,8 +241,8 @@ e chocolate). A Vitrine de nichos (fundo escuro) e a passagem rolando entre pág
   consulta"/"Sob encomenda", descrição, cores, variações e personalização, "Comprar" e, no
   celular, uma barra de compra fixa no rodapé; embaixo, peças da mesma categoria. Montada pelo
   `produto.js` a partir do Supabase.
-- **Personalizar (`/3d/personalizar`):** bloco "Faça sua encomenda" com o passo a passo em 3 itens, o e-mail e o botão
-  para o Instagram.
+- **Personalizar (`/3d/personalizar`):** bloco "Faça sua encomenda" com o passo a passo em 3 itens, o botão
+  do WhatsApp, o Instagram e o e-mail.
 - **Várias fotos por peça:** cartões e página da peça mostram todas as fotos (menos prévias e
   simulações) num trilho que desliza com o dedo, com setas no computador e pontinhos (`galeriaFotos`
   no `sb.js`; o `gerar-catalogo.mjs` escreve a mesma marcação). A primeira foto da lista é a capa: ponha
@@ -257,15 +257,11 @@ e chocolate). A Vitrine de nichos (fundo escuro) e a passagem rolando entre pág
 - **Endereços antigos:** `/3d/vitrine` vai para `/3d/catalogo` (redirecionamento permanente).
 - **Endereços antigos:** `/3d/pecas` vai para `/3d/catalogo` e `/3d/encomendas` para
   `/3d/personalizar` (redirecionamento permanente no `vercel.json`).
-- **"Comprar":** abre o Direct do @pectec3d (`https://ig.me/m/pectec3d`) e, como o Direct não aceita
-  texto nem imagem vindos do link, copia a foto da peça (até 3 fotos numa imagem só, com o nome
-  embaixo, a partir de `data-fotos`) e mostra um aviso para colar a foto e mandar "Olá! Quero o
-  produto “<nome>”" (aviso grande, com "toque e segure → Colar" no celular e Ctrl+V/⌘V no
-  computador). No iPhone/iPad o ig.me abre no navegador, então lá o botão chama o app
-  (`instagram://user?username=pectec3d`, botão Mensagem) e, se o app não abrir em 1,6 s, vai para o
-  ig.me. Sem foto, ou num navegador que não copia imagem, copia só a mensagem
-  (`ligarComprar()`, no `sb.js`, em todo link com `data-comprar`). Está no Início, no catálogo, no produto e em
-  Personalizar.
+- **"Comprar":** abre o WhatsApp da P&C TEC (+55 73 8106-3937) com a mensagem pronta, que leva o nome
+  e o link da peça (`mensagemCompra` e `linkWhatsApp`, no `sb.js`; o `gerar-catalogo.mjs` escreve o
+  mesmo link na reserva). Quem responde é o atendimento automático da P&C TEC, que reconhece a loja
+  pelo nome "P&C TEC 3D" na mensagem: não tire esse nome do texto. Desde 19/12/2026; antes, abria o
+  Direct do @pectec3d.
 - **Leveza:** os cartões usam miniaturas de 480 px (`<foto>-480.webp`, geradas por
   `scripts/pec3d/miniaturas.mjs`) e carregam só quando aparecem; a foto grande só na página do produto.
 

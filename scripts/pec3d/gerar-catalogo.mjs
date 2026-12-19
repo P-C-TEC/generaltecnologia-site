@@ -13,7 +13,8 @@ const SUPABASE_CHAVE = 'sb_publishable_Unq-7QGi77RhMd0_0A_caA_mbzgI42W'
 const PAGINA = 'public/3d/catalogo/index.html'
 const INICIO = 'public/3d/index.html'
 const DESTAQUES_INICIO = 8 // o mesmo do sb.js
-const INSTAGRAM_DIRECT = 'https://ig.me/m/pectec3d'
+// o mesmo número e a mesma mensagem do sb.js
+const linkCompra = (p) => `https://wa.me/5573981063937?text=${encodeURIComponent(`Olá! Quero a peça “${p.nome}” da P&C TEC 3D: https://pectecs.com.br/3d/produto?p=${encodeURIComponent(p.slug)}`)}`
 const IMAGEM_DO_COMPUTADOR = ['previa', 'simulacao']
 
 const resp = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,categoria&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`, {
@@ -34,9 +35,6 @@ function preco(p) {
 }
 const urlMiniatura = (c) => (c.startsWith('/3d/fotos/') && c.endsWith('.webp') ? c.replace(/\.webp$/, '-480.webp') : urlFoto(c))
 const urlFoto = (c) => (c.startsWith('/') ? c : `${SUPABASE_URL}/storage/v1/object/public/produtos/${c.split('/').map(encodeURIComponent).join('/')}`)
-const fotosDe = new Map(
-  produtos.map((p) => [p.slug, (p.fotos || []).filter((f) => f?.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo)).slice(0, 3).map((f) => urlFoto(f.caminho)).join('|')])
-)
 const fotoDe = new Map(
   produtos
     .map((p) => [p.slug, (p.fotos || []).find((f) => f?.caminho && !IMAGEM_DO_COMPUTADOR.includes(f.tipo))])
@@ -44,7 +42,7 @@ const fotoDe = new Map(
     .map(([slug, f]) => [slug, { src: urlMiniatura(f.caminho), largura: f.largura, altura: f.altura, legenda: f.legenda, tipo: f.tipo }]),
 )
 
-const ICONE_INSTA = '<svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>'
+const ICONE_ZAP = '<svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></svg>'
 
 // fotos que deslizam (a mesma marcação do galeriaFotos do sb.js)
 function midiaDe(p, link) {
@@ -66,7 +64,7 @@ const cartao = (p, recuo = '        ') => {
             <p>${esc(p.descricao)}</p>${p.credito ? `\n            <p class="produto__credito">${esc(p.credito)}</p>` : ''}
             <div class="produto__pe">
               <b class="produto__preco">${preco(p)}</b>
-              <a class="botao botao--pequeno" href="${INSTAGRAM_DIRECT}" target="_blank" rel="noopener" data-comprar="${esc(p.nome)}"${fotosDe.get(p.slug) ? ` data-fotos="${esc(fotosDe.get(p.slug))}"` : ''}>${ICONE_INSTA}${p.status === 'esgotado' ? 'Encomendar' : 'Comprar'}</a>
+              <a class="botao botao--pequeno" href="${esc(linkCompra(p))}" target="_blank" rel="noopener" data-comprar="${esc(p.nome)}">${ICONE_ZAP}${p.status === 'esgotado' ? 'Encomendar' : 'Comprar'}</a>
             </div>
           </div>
         </article>`.replace(/\n {8}/g, `\n${recuo}`).replace(/^/, recuo)
@@ -77,7 +75,7 @@ const secao = `<!-- CATALOGO:INICIO (gerado por scripts/pec3d/gerar-catalogo.mjs
     <section class="secao" id="catalogo">
       <div class="cabeca">
         <h1 class="titulo-pagina">Nossas peças</h1>
-        <p class="frase">Escolha a sua e compre pelo Instagram!</p>
+        <p class="frase">Escolha a sua e compre pelo WhatsApp!</p>
       </div>
       <label class="busca">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>

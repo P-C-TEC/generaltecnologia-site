@@ -2,7 +2,7 @@
 // scripts/pec3d/gerar-catalogo.mjs); este script troca pelo que está no Supabase. Se a leitura
 // falhar ou demorar, o estático fica como está: a página nunca fica em branco.
 // Filtro por categoria (aceita ?cat=<categoria>) e busca por nome/descrição, sem ligar para acento.
-import { cartaoProduto, ordemCategoria, ligarComprar, lerProdutos } from './sb.js'
+import { cartaoProduto, ordemCategoria, lerProdutos } from './sb.js'
 import { revelar, reentrar } from './movimento.js'
 
 const alvo = document.querySelector('.catalogo')
@@ -93,5 +93,4 @@ busca?.addEventListener('input', () => {
   espera = setTimeout(aplicar, 120)
 })
 
-ligarComprar()
 carregar()
