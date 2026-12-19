@@ -106,6 +106,7 @@ test('com a chave da InfinitePay, o link aceita um pagamento só e vence', async
   await loja.criarLink(pedido)
   delete process.env.INFINITEPAY_API_KEY
   assert.equal(chamadas.at(-1).corpo.options.single_payment, true)
+  assert.equal(chamadas.at(-1).corpo.options.require_delivery_address, false)
   assert.ok(new Date(chamadas.at(-1).corpo.options.valid_until) > new Date())
 })
 
@@ -120,6 +121,15 @@ test('frete: soma a produção, ordena, tira os que têm erro e oferece a retira
   assert.match(o[0].prazo, /9 a 12 dias úteis/)
   assert.match(o[1].prazo, /em 6 dias úteis/)
   assert.deepEqual(chamadas[0].corpo.products[0], { id: 'suporte', length: 16, width: 11, height: 8, weight: 0.1, insurance_value: 19.9, quantity: 2 })
+})
+
+test('frete: com Correios, as outras ficam de fora; sem Correios, elas aparecem', async () => {
+  const outra = { id: 3, name: '.Package', custom_price: '10.00', custom_delivery_range: { min: 1, max: 2 }, company: { name: 'Jadlog' } }
+  const pac = { id: 1, name: 'PAC', custom_price: '20.00', custom_delivery_range: { min: 1, max: 2 }, company: { name: 'Correios' } }
+  respostas.frete = [outra, pac]
+  assert.deepEqual((await loja.calcularFrete(produto, 1, '01001000')).map((x) => x.id), ['1', 'retirada'])
+  respostas.frete = [outra, { ...pac, error: 'não atende' }]
+  assert.deepEqual((await loja.calcularFrete(produto, 1, '01001000')).map((x) => x.id), ['3', 'retirada'])
 })
 
 test('frete: token vencido avisa a pessoa; CEP ruim aponta o campo', async () => {

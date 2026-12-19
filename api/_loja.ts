@@ -287,9 +287,15 @@ async function cotar(p: ProdutoLoja, quantidade: number, cep: string): Promise<A
   return Array.isArray(lido) ? lido : []
 }
 
-/** As 4 entregas mais baratas e a retirada. O prazo já soma os dias para produzir a peça. */
+/**
+ * Correios e retirada; outra transportadora só quando os Correios não atendem o CEP. As outras
+ * exigem postar em pontos próprios, e os Correios têm agência em Itabuna. O prazo já soma os dias
+ * para produzir a peça.
+ */
 export async function calcularFrete(p: ProdutoLoja, quantidade: number, cep: string): Promise<OpcaoFrete[]> {
-  const envios = (await cotar(p, quantidade, cep)).flatMap((s): OpcaoFrete[] => {
+  const cotacao = await cotar(p, quantidade, cep)
+  const ehCorreios = (s: Record<string, unknown>) => (s.company as { name?: string } | undefined)?.name === 'Correios' && !s.error
+  const envios = (cotacao.some(ehCorreios) ? cotacao.filter(ehCorreios) : cotacao).flatMap((s): OpcaoFrete[] => {
     const preco = Math.round(Number(s.custom_price ?? s.price) * 100)
     if (s.error || !(preco > 0)) return []
     const faixa = (s.custom_delivery_range ?? s.delivery_range) as { min?: number; max?: number } | undefined
@@ -408,7 +414,8 @@ export async function criarLink(p: Pedido): Promise<string> {
       redirect_url: `${SITE}/3d/pedido`,
       webhook_url: `${SITE}/api/lojaaviso`,
       customer: { name: p.cliente.nome, email: p.cliente.email, phone_number: `+55${p.cliente.telefone}` },
-      ...(chave ? { options: { single_payment: true, valid_until: vence } } : {}),
+      // o endereço já foi preenchido aqui: a InfinitePay não precisa pedir de novo
+      ...(chave ? { options: { single_payment: true, valid_until: vence, require_delivery_address: false } } : {}),
     }),
     signal: AbortSignal.timeout(10_000),
   })
