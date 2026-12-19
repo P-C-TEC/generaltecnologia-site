@@ -225,7 +225,7 @@ personagem de marca. Os "Chaveiros personalizados" usam 5 capas assim (`/3d/foto
 
 ### Páginas (site de vendas)
 
-Menu: **Início · Peças · Personalizar**, mais o ícone do Instagram e o botão **Encomendar**
+Menu: **Início · Peças · Personalizar · Meus pedidos**, mais o ícone do Instagram e o botão **Encomendar**
 (leva a Personalizar). Topo e rodapé são repetidos em cada `index.html`: ao mudar um, mude todos
 (início, catálogo, produto e personalizar). Todas as páginas seguem o modelo do Início (bege, nude
 e chocolate). A Vitrine de nichos (fundo escuro) e a passagem rolando entre páginas saíram em 17/12.
