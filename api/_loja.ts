@@ -7,7 +7,9 @@
 //   INFINITEPAY_API_KEY     opcional; com ela, cada link aceita um pagamento só e vence
 //   MELHOR_ENVIO_TOKEN      token da conta no Melhor Envio
 //   SMTP_USER / SMTP_PASS   as mesmas do formulário de contato
-//   LOJA_PARA               quem recebe os pedidos (opcional; padrão pec3d@pectecs.com.br)
+//   LOJA_PARA               quem recebe os pedidos, separados por vírgula (padrão pec3d@pectecs.com.br).
+//                           Use uma caixa diferente da SMTP_USER: o Gmail não avisa do e-mail que
+//                           sai e chega na mesma conta.
 //   LOJA_DE                 remetente (opcional; padrão pec3d@pectecs.com.br). Precisa estar em
 //                           "Enviar e-mail como" no Gmail da conta SMTP_USER; enquanto não estiver,
 //                           o Gmail troca sozinho pelo endereço da conta.
@@ -567,11 +569,12 @@ async function avisarPorEmail(p: Pedido, forma: string): Promise<void> {
     secure: true,
     auth: { user: usuario, pass: SMTP_PASS.replace(/\s+/g, '') },
   })
-  const from = { name: 'P&C TEC 3D', address: (process.env.LOJA_DE || 'pec3d@pectecs.com.br').trim() }
+  const daLoja = (process.env.LOJA_DE || 'pec3d@pectecs.com.br').trim()
+  const from = { name: 'P&C TEC 3D', address: daLoja }
   // Um não depende do outro. Se falhar, o pedido já está pago e aparece no gestor.
   const envios = await Promise.allSettled([
     transporte.sendMail({ from, to: loja, replyTo: p.cliente.email, subject: e.loja.assunto, text: e.loja.texto }),
-    transporte.sendMail({ from, to: p.cliente.email, replyTo: loja, subject: e.cliente.assunto, text: e.cliente.texto, html: e.cliente.html }),
+    transporte.sendMail({ from, to: p.cliente.email, replyTo: daLoja, subject: e.cliente.assunto, text: e.cliente.texto, html: e.cliente.html }),
   ])
   envios.forEach((r, i) => {
     if (r.status === 'rejected') console.error(`[loja] e-mail do pedido ${p.numero} para ${i ? 'o cliente' : 'a loja'} falhou:`, (r.reason as Error)?.message ?? '')
