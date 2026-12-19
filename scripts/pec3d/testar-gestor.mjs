@@ -86,7 +86,7 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
     antigos: [...document.querySelectorAll('a')].filter((a) => /\/3d\/(pecas|encomendas)/.test(a.getAttribute('href') || '')).length,
     largura: document.documentElement.scrollWidth,
   }))
-  ok(inicio.menu === 'Início|Peças|Personalizar', `menu: ${inicio.menu} (+ Instagram e Encomendar)`)
+  ok(inicio.menu === 'Início|Peças|Personalizar|Meus pedidos', `menu: ${inicio.menu} (+ Instagram e Encomendar)`)
   ok(inicio.antigos === 0, 'início sem links para as páginas antigas (Peças, Encomendas)')
   ok(inicio.largura <= 390, 'início sem rolagem lateral no celular')
   await p.goto(pagina('catalogo'))
