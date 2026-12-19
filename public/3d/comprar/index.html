@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Comprar — P&amp;C TEC 3D</title>
+  <meta name="description" content="Escolha a quantidade, calcule o frete e pague com Pix ou cartão." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#f3e9df" />
+  <link rel="canonical" href="https://pectecs.com.br/3d/comprar" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="P&amp;C TEC 3D" />
+  <meta property="og:url" content="https://pectecs.com.br/3d/comprar" />
+  <meta property="og:title" content="Comprar — P&amp;C TEC 3D" />
+  <meta property="og:description" content="Escolha a quantidade, calcule o frete e pague com Pix ou cartão." />
+  <meta property="og:image" content="https://pectecs.com.br/3d/og-pec3d.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/3d/icone-64.png" />
+  <link rel="apple-touch-icon" href="/3d/icone-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&amp;family=Fredoka:wght@500;600;700&amp;family=Nunito:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/3d/p3d.css" />
+  <link rel="stylesheet" href="/3d/comprar.css" />
+  <script src="/3d/mov-cedo.js"></script>
+  <script type="module" src="/3d/comprar.js"></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo__in">
+      <a class="marca" href="/3d" aria-label="P&amp;C TEC 3D, início">
+        <img src="/3d/logo-sm.webp" width="120" height="107" alt="" />
+        <span class="marca__nome">P&amp;C TEC 3D</span>
+      </a>
+      <nav class="topo__menu" aria-label="Páginas">
+        <a href="/3d">Início</a>
+        <a href="/3d/catalogo">Peças</a>
+        <a href="/3d/personalizar">Personalizar</a>
+        <a class="topo__insta" href="https://instagram.com/pectec3d" target="_blank" rel="noopener" aria-label="Instagram @pectec3d"><svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg></a>
+      </nav>
+      <a class="topo__botao" href="/3d/personalizar">Encomendar</a>
+    </div>
+  </header>
+
+  <main id="conteudo" class="compra">
+    <p class="pp__carregando" id="carregando">Carregando a peça…</p>
+    <noscript><p class="pp__carregando">Para comprar pelo site, ative o JavaScript ou <a href="https://wa.me/5573981063937?text=Quero%20encomendar%20uma%20pe%C3%A7a%20da%20P%26C%20TEC%203D">chame no WhatsApp</a>.</p></noscript>
+
+    <section id="fechado" class="compra__bloco compra__centro" hidden>
+      <h1>Esta peça é vendida pelo WhatsApp</h1>
+      <p>Conte o que você quer, e combinamos o valor e o prazo com você.</p>
+      <a class="botao" id="fechado-zap" href="https://wa.me/5573981063937?text=Quero%20encomendar%20uma%20pe%C3%A7a%20da%20P%26C%20TEC%203D" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+    </section>
+
+    <form id="form-compra" novalidate hidden>
+      <p class="pp__migalha"><a id="voltar" href="/3d/catalogo">Voltar para a peça</a></p>
+      <h1>Finalizar a compra</h1>
+      <div class="compra__grade">
+        <div>
+          <section class="compra__bloco">
+            <div class="compra__peca">
+              <img id="foto-peca" alt="" width="104" height="104" />
+              <div>
+                <h2 id="nome-peca"></h2>
+                <p id="preco-peca"></p>
+                <div class="qtd" role="group" aria-label="Quantidade">
+                  <button type="button" id="menos" aria-label="Diminuir">−</button>
+                  <output id="quantidade" aria-live="polite">1</output>
+                  <button type="button" id="mais" aria-label="Aumentar">+</button>
+                </div>
+              </div>
+            </div>
+            <label id="bloco-personalizacao" style="margin:16px 0 0">Nome ou frase e cores de cada peça
+              <textarea name="personalizacao" id="personalizacao" rows="3" maxlength="600" placeholder="Ex.: 1 com o nome Ana, em rosa; 1 com o nome Beto, em azul"></textarea>
+            </label>
+          </section>
+
+          <section class="compra__bloco">
+            <h2>Entrega</h2>
+            <label>CEP
+              <input name="cep" id="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" />
+            </label>
+            <p class="compra__dica" id="frete-aviso" role="status">Digite o CEP para ver o frete e o prazo.</p>
+            <div id="fretes" role="radiogroup" aria-label="Como receber" hidden></div>
+            <div id="endereco" class="compra__campos" hidden>
+              <label class="g">Rua<input name="rua" id="rua" autocomplete="address-line1" maxlength="120" /></label>
+              <label class="p">Número<input name="numero" id="numero" maxlength="20" /></label>
+              <label class="m">Complemento<input name="complemento" id="complemento" autocomplete="address-line2" maxlength="80" /></label>
+              <label class="m">Bairro<input name="bairro" id="bairro" autocomplete="address-level3" maxlength="80" /></label>
+              <label class="g">Cidade<input name="cidade" id="cidade" autocomplete="address-level2" maxlength="80" /></label>
+              <label class="p">Estado<input name="uf" id="uf" autocomplete="address-level1" maxlength="2" autocapitalize="characters" /></label>
+            </div>
+          </section>
+
+          <section class="compra__bloco" id="dados" hidden>
+            <h2>Seus dados</h2>
+            <div class="compra__campos">
+              <label>Nome e sobrenome<input name="nome" id="nome" autocomplete="name" maxlength="100" /></label>
+              <label>E-mail<input name="email" id="email" type="email" autocomplete="email" maxlength="200" autocapitalize="off" spellcheck="false" /></label>
+              <label class="m">WhatsApp<input name="telefone" id="telefone" type="tel" autocomplete="tel-national" maxlength="20" placeholder="(73) 90000-0000" /></label>
+              <label class="m">CPF<input name="cpf" id="cpf" inputmode="numeric" autocomplete="off" maxlength="14" /></label>
+            </div>
+            <p class="compra__dica">O CPF é pedido para o envio e a nota fiscal.</p>
+          </section>
+          <label class="compra__site" aria-hidden="true">Não preencha<input name="site" id="site" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <aside class="compra__bloco compra__resumo">
+          <h2>Resumo</h2>
+          <dl class="compra__conta">
+            <dt>Peças</dt><dd id="r-pecas"></dd>
+            <dt>Frete</dt><dd id="r-frete"></dd>
+            <dt class="total">Total</dt><dd class="total" id="r-total" aria-live="polite"></dd>
+          </dl>
+          <p class="compra__erro" id="erro" role="alert" hidden></p>
+          <button class="botao" type="submit" id="pagar" disabled>Ir para o pagamento</button>
+          <p class="compra__legal">Pix ou cartão, na página segura da InfinitePay. Ao comprar, você concorda com as <a href="/3d/trocas" target="_blank">trocas e devoluções</a> e com a <a href="/privacidade" target="_blank">política de privacidade</a>.</p>
+          <p class="compra__legal">Prefere conversar? <a href="https://wa.me/5573981063937?text=Quero%20encomendar%20uma%20pe%C3%A7a%20da%20P%26C%20TEC%203D" target="_blank" rel="noopener">Chame no WhatsApp</a>.</p>
+        </aside>
+      </div>
+    </form>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape__in">
+      <a class="marca" href="/3d" aria-label="P&amp;C TEC 3D, início"><img src="/3d/logo-sm.webp" width="120" height="107" alt="" loading="lazy" /><span class="marca__nome">P&amp;C TEC 3D</span></a>
+      <nav class="rodape__menu" aria-label="Rodapé">
+        <a href="/3d">Início</a>
+        <a href="/3d/catalogo">Peças</a>
+        <a href="/3d/personalizar">Personalizar</a>
+        <a href="/3d/trocas">Trocas e devoluções</a>
+        <a class="link-insta" href="https://instagram.com/pectec3d" target="_blank" rel="noopener"><svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>@pectec3d</a>
+      </nav>
+      <p class="rodape__empresa">P&amp;C TEC 3D é uma marca da <a href="/">P&amp;C Tec</a> · Perdigão &amp; Carneiro Tecnologias LTDA · CNPJ 68.508.547/0001-36</p>
+    </div>
+  </footer>
+</body>
+</html>

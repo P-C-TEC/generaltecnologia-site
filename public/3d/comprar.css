@@ -1,0 +1,60 @@
+/* P&C TEC 3D — compra, volta do pagamento e trocas. Usa as cores e letras do p3d.css. */
+.compra [hidden] { display: none !important; }
+.compra { max-width: 1040px; margin: 0 auto; padding: 20px 20px 60px; }
+.compra h1 { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.15; color: var(--chocolate2); margin: 6px 0 18px; }
+.compra h2 { font-family: var(--titulo); font-weight: 600; font-size: 1.25rem; color: var(--chocolate2); margin: 0 0 12px; }
+.compra__grade { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.compra__bloco { background: #fff; border-radius: var(--raio); padding: 20px; margin: 0 0 16px; border: 0; min-width: 0; box-shadow: 0 18px 40px -28px rgba(94, 61, 39, .6); }
+.compra__peca { display: flex; gap: 16px; align-items: center; }
+.compra__peca img { width: 104px; height: 104px; object-fit: contain; border-radius: 14px; background: var(--bege); flex: none; }
+.compra__peca h2 { margin: 0; }
+.compra__peca p { margin: 2px 0 10px; font-weight: 700; color: var(--chocolate); }
+
+.compra label:not(.opcao) { display: block; font-weight: 700; font-size: .95rem; color: var(--chocolate2); margin-bottom: 12px; }
+.compra input:not([type='radio']), .compra textarea { display: block; width: 100%; min-height: 48px; margin-top: 5px; padding: 10px 12px; font: inherit; font-size: 16px; font-weight: 400; color: var(--texto); background: var(--fundo); border: 1.5px solid #a98b75; border-radius: 12px; }
+.compra textarea { resize: vertical; }
+.compra [aria-invalid] { border-color: #a5301f !important; background: #fdf1ee !important; }
+.compra__campos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 12px; }
+.compra__campos > * { grid-column: span 6; }
+.compra__campos .m { grid-column: span 3; }
+.compra__campos .p { grid-column: span 2; }
+.compra__campos .g { grid-column: span 4; }
+.compra__dica { font-size: .9rem; color: var(--suave); margin: 0 0 12px; }
+.compra__site { position: absolute; left: -9999px; }
+
+.qtd { display: inline-flex; align-items: center; border: 1.5px solid #a98b75; border-radius: 12px; overflow: hidden; }
+.qtd button { width: 48px; height: 46px; border: 0; background: transparent; font-size: 1.5rem; color: var(--chocolate); cursor: pointer; }
+.qtd button:disabled { opacity: .35; cursor: default; }
+.qtd output { min-width: 40px; text-align: center; font-weight: 700; font-size: 1.1rem; }
+
+.opcao { display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin-bottom: 8px; border: 1.5px solid var(--nude2); border-radius: 14px; cursor: pointer; line-height: 1.35; }
+.opcao:has(:checked) { border-color: var(--chocolate); background: var(--fundo); }
+.opcao input { width: 20px; height: 20px; accent-color: var(--chocolate); flex: none; margin: 0; }
+.opcao span { flex: 1; min-width: 0; font-size: .92rem; }
+.opcao b { display: block; font-size: 1rem; color: var(--chocolate2); }
+.opcao strong { flex: none; color: var(--chocolate); }
+
+.compra__resumo { position: sticky; top: 86px; }
+.compra__conta { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0 0 16px; }
+.compra__conta dd { margin: 0; text-align: right; }
+.compra__conta .total { font-family: var(--titulo); font-weight: 700; font-size: 1.3rem; color: var(--chocolate2); padding-top: 8px; border-top: 1px solid var(--linha); }
+.compra__resumo .botao { width: 100%; border: 0; cursor: pointer; min-height: 54px; font-size: 1.12rem; text-align: center; }
+.compra .botao:disabled { opacity: .5; cursor: default; }
+.compra__erro { background: #f8e3df; color: #8a2b1d; font-weight: 700; border-radius: 12px; padding: 11px 14px; margin: 0 0 14px; }
+.compra__legal { font-size: .85rem; line-height: 1.5; color: var(--suave); margin: 14px 0 0; }
+
+.compra__centro { max-width: 620px; margin: 24px auto; text-align: center; }
+.compra__centro .compra__conta { text-align: left; margin-top: 18px; }
+.compra__selo { width: 76px; height: 76px; margin: 0 auto 10px; display: block; }
+.compra__texto { max-width: 760px; }
+.compra__texto h2 { margin-top: 26px; }
+
+@media (max-width: 860px) {
+  .compra__grade { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .compra__resumo { position: static; }
+}
+@media (max-width: 420px) {
+  .compra { padding: 14px 14px 48px; }
+  .compra__bloco { padding: 16px; }
+  .compra__peca img { width: 84px; height: 84px; }
+}

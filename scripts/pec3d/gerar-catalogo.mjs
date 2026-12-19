@@ -17,7 +17,7 @@ const DESTAQUES_INICIO = 8 // o mesmo do sb.js
 const linkCompra = (p) => `https://wa.me/5573981063937?text=${encodeURIComponent(`Olá! Quero a peça “${p.nome}” da P&C TEC 3D: https://pectecs.com.br/3d/produto?p=${encodeURIComponent(p.slug)}`)}`
 const IMAGEM_DO_COMPUTADOR = ['previa', 'simulacao']
 
-const resp = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,categoria&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`, {
+const resp = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,categoria,vende_online&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`, {
   headers: { apikey: SUPABASE_CHAVE },
 })
 if (!resp.ok) throw new Error(`Supabase respondeu ${resp.status}`)
@@ -55,6 +55,12 @@ function midiaDe(p, link) {
   return `<div class="produto__midia"><div class="galeria"><a class="galeria__trilho" href="${link}" aria-label="Ver ${esc(p.nome)}">${imgs}</a><span class="produto__aviso galeria__aviso"${fotos[0].tipo === 'ilustrativa' ? '' : ' hidden'}>Foto ilustrativa</span>${extra}</div></div>`
 }
 
+// peça com a compra online ligada é comprada no site; as outras, pelo WhatsApp (como o botaoComprar do sb.js)
+const botaoDe = (p) =>
+  p.vende_online === true && p.status === 'ativo' && Number(p.preco) >= 1
+    ? `<a class="botao botao--pequeno" href="/3d/comprar?p=${encodeURIComponent(p.slug)}" data-comprar="${esc(p.nome)}">Comprar</a>`
+    : `<a class="botao botao--pequeno" href="${esc(linkCompra(p))}" target="_blank" rel="noopener" data-comprar="${esc(p.nome)}">${ICONE_ZAP}${p.status === 'esgotado' ? 'Encomendar' : 'Comprar'}</a>`
+
 const cartao = (p, recuo = '        ') => {
   const link = `/3d/produto?p=${encodeURIComponent(p.slug)}`
   return `<article class="produto" data-categoria="${esc(p.categoria || 'Outros')}">
@@ -64,7 +70,7 @@ const cartao = (p, recuo = '        ') => {
             <p>${esc(p.descricao)}</p>${p.credito ? `\n            <p class="produto__credito">${esc(p.credito)}</p>` : ''}
             <div class="produto__pe">
               <b class="produto__preco">${preco(p)}</b>
-              <a class="botao botao--pequeno" href="${esc(linkCompra(p))}" target="_blank" rel="noopener" data-comprar="${esc(p.nome)}">${ICONE_ZAP}${p.status === 'esgotado' ? 'Encomendar' : 'Comprar'}</a>
+              ${botaoDe(p)}
             </div>
           </div>
         </article>`.replace(/\n {8}/g, `\n${recuo}`).replace(/^/, recuo)
@@ -75,7 +81,7 @@ const secao = `<!-- CATALOGO:INICIO (gerado por scripts/pec3d/gerar-catalogo.mjs
     <section class="secao" id="catalogo">
       <div class="cabeca">
         <h1 class="titulo-pagina">Nossas peças</h1>
-        <p class="frase">Escolha a sua e compre pelo WhatsApp!</p>
+        <p class="frase">Escolha a sua e peça do seu jeito!</p>
       </div>
       <label class="busca">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>

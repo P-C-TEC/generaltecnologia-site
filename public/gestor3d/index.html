@@ -23,6 +23,7 @@
         <span class="marca__nome">Gestor 3D</span>
       </a>
       <span class="admin__quem" id="quem" hidden></span>
+      <button class="botao botao--leve botao--pequeno" type="button" id="ir-pedidos" hidden>Pedidos</button>
       <button class="botao botao--leve botao--pequeno" type="button" id="sair" hidden>Sair</button>
     </div>
   </header>
@@ -108,6 +109,17 @@
       <p class="admin__dica">Na categoria, os produtos aparecem no site na ordem acima (campo “Ordem”). “Pausado” fica escondido do site.</p>
     </section>
 
+    <!-- pedidos -->
+    <section id="tela-pedidos" hidden>
+      <div class="admin__barra">
+        <h1>Pedidos</h1>
+        <button class="botao botao--leve botao--pequeno" type="button" id="ir-produtos">Produtos</button>
+      </div>
+      <div class="gfiltros"><div class="gstatus" id="p-filtro" role="group" aria-label="Filtrar por situação"></div></div>
+      <ul class="admin__lista" id="pedidos"></ul>
+      <p class="admin__dica">Pedido não pago some sozinho depois de 30 dias. Para devolver dinheiro, use o app da InfinitePay.</p>
+    </section>
+
     <!-- editor -->
     <section id="tela-editor" class="admin__cartao" hidden>
       <div class="admin__barra">
@@ -152,6 +164,18 @@
         <label>Personalização (uma por linha)
           <textarea name="personalizacao" rows="3"></textarea>
         </label>
+        <fieldset class="admin__fotos">
+          <legend>Compra no site</legend>
+          <label class="admin__liga"><input type="checkbox" name="vende_online" /> Vender esta peça direto no site</label>
+          <p class="admin__dica">Precisa de preço, status “Ativo” e os dados de uma unidade já embalada, que calculam o frete. Desligado, o “Comprar” abre o WhatsApp.</p>
+          <div class="admin__linha admin__linha--caixa">
+            <label>Peso (g)<input name="peso_g" inputmode="numeric" /></label>
+            <label>Comprimento (cm)<input name="caixa_comprimento_cm" inputmode="numeric" /></label>
+            <label>Largura (cm)<input name="caixa_largura_cm" inputmode="numeric" /></label>
+            <label>Altura (cm)<input name="caixa_altura_cm" inputmode="numeric" /></label>
+            <label>Dias para produzir<input name="dias_producao" inputmode="numeric" /></label>
+          </div>
+        </fieldset>
         <label>Crédito / licença (aparece pequeno no produto)
           <input name="credito" maxlength="300" />
         </label>

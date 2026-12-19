@@ -26,7 +26,7 @@ function apiLocal(mode: string): Plugin {
     name: 'api-local',
     configureServer(server) {
       const env = loadEnv(mode, process.cwd(), '')
-      Object.assign(process.env, { CONTATO_MODO_TESTE: '1', ...env })
+      Object.assign(process.env, { CONTATO_MODO_TESTE: '1', LOJA_MODO_TESTE: '1', ...env })
       // /api/<nome> executa api/<nome>.ts, chamando o GET ou o POST exportado, como na Vercel
       server.middlewares.use('/api', async (req, res, proximo) => {
         const nome = (req.url ?? '').split('?')[0].replace(/^\//, '')
@@ -42,7 +42,7 @@ function apiLocal(mode: string): Plugin {
         const cabecalhos = new Headers()
         for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') cabecalhos.set(k, v)
         const r: Response = await funcao(
-          new Request(`http://${req.headers.host}/api/${nome}`, {
+          new Request(`http://${req.headers.host}/api${req.url}`, {
             method: req.method,
             headers: cabecalhos,
             body: req.method === 'GET' || req.method === 'HEAD' ? undefined : Buffer.concat(partes),

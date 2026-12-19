@@ -262,6 +262,18 @@ e chocolate). A Vitrine de nichos (fundo escuro) e a passagem rolando entre pág
   mesmo link na reserva). Quem responde é o atendimento automático da P&C TEC, que reconhece a loja
   pelo nome "P&C TEC 3D" na mensagem: não tire esse nome do texto. Desde 19/12/2026; antes, abria o
   Direct do @pectec3d.
+- **Compra no site** (`/3d/comprar?p=<slug>`, `/3d/pedido`, `/3d/trocas`): peça com preço, "Ativo" e
+  "Vender esta peça direto no site" ligado no gestor. As outras continuam no WhatsApp.
+  - Funções: `api/lojafrete.ts` (Melhor Envio), `api/lojapedido.ts` (grava o pedido e abre o
+    pagamento), `api/lojaaviso.ts` (aviso da InfinitePay) e `api/lojastatus.ts` (volta da pessoa). As
+    regras e a lista de variáveis de ambiente estão em `api/_loja.ts`.
+  - Preço, frete e total são calculados no servidor. O aviso da InfinitePay não é assinado: o pedido
+    só vira "pago" depois de conferir lá (`payment_check`) e se o valor bater.
+  - Pedidos na tabela `pedidos` do Supabase `pc-tec-3d`, vistos em `/gestor3d` › Pedidos. Não pago
+    some em 30 dias.
+  - O token do Melhor Envio vence. Se o frete parar, renove `MELHOR_ENVIO_TOKEN` na Vercel.
+  - Testes: `node --test scripts/pec3d/testar-loja.mjs` e, com `npx vite --port 5193 --strictPort`
+    aberto, `node scripts/pec3d/testar-compra.mjs`. No `vite dev`, frete, pagamento e banco são de mentira.
 - **Leveza:** os cartões usam miniaturas de 480 px (`<foto>-480.webp`, geradas por
   `scripts/pec3d/miniaturas.mjs`) e carregam só quando aparecem; a foto grande só na página do produto.
 

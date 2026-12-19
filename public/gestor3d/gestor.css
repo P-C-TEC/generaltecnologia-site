@@ -92,3 +92,12 @@ body.admin { min-height: 100vh; }
   .gfiltros { flex-direction: column; align-items: stretch; }
   .gfiltros input { flex: none; width: 100%; }
 }
+
+/* compra no site e pedidos */
+.admin__form .admin__liga { display: flex; align-items: center; gap: 10px; }
+.admin__form .admin__liga input { width: 22px; min-height: 22px; accent-color: var(--chocolate); }
+.admin__form .admin__linha--caixa { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.pedido { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 14px 30px -26px rgba(94, 61, 39, .7); }
+.pedido p { margin: 5px 0 0; font-size: .93rem; line-height: 1.45; overflow-wrap: anywhere; }
+.pedido__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pedido__acoes select, .pedido__acoes input { font: inherit; font-size: 16px; min-height: 42px; padding: 6px 10px; border: 1.5px solid var(--nude2); border-radius: 12px; background: var(--fundo); color: var(--texto); flex: 1 1 150px; min-width: 0; }
