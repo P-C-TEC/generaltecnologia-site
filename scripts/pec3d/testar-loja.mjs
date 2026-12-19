@@ -123,13 +123,19 @@ test('frete: soma a produção, ordena, tira os que têm erro e oferece a retira
   assert.deepEqual(chamadas[0].corpo.products[0], { id: 'suporte', length: 16, width: 11, height: 8, weight: 0.1, insurance_value: 19.9, quantity: 2 })
 })
 
-test('frete: com Correios, as outras ficam de fora; sem Correios, elas aparecem', async () => {
-  const outra = { id: 3, name: '.Package', custom_price: '10.00', custom_delivery_range: { min: 1, max: 2 }, company: { name: 'Jadlog' } }
-  const pac = { id: 1, name: 'PAC', custom_price: '20.00', custom_delivery_range: { min: 1, max: 2 }, company: { name: 'Correios' } }
-  respostas.frete = [outra, pac]
-  assert.deepEqual((await loja.calcularFrete(produto, 1, '01001000')).map((x) => x.id), ['1', 'retirada'])
-  respostas.frete = [outra, { ...pac, error: 'não atende' }]
-  assert.deepEqual((await loja.calcularFrete(produto, 1, '01001000')).map((x) => x.id), ['3', 'retirada'])
+test('frete: outra transportadora só aparece se economizar de verdade, ou sem Correios', async () => {
+  const opcao = (id, nome, preco, empresa) => ({ id, name: nome, custom_price: preco, custom_delivery_range: { min: 1, max: 2 }, company: { name: empresa } })
+  const ids = async (...frete) => {
+    respostas.frete = frete
+    return (await loja.calcularFrete(produto, 1, '01001000')).map((x) => x.id)
+  }
+  const pac = opcao(1, 'PAC', '52.82', 'Correios')
+  const total = opcao(35, 'Standard', '17.44', 'Total Express')
+  assert.deepEqual(await ids(opcao(16, 'Express', '50.00', 'Azul'), pac), ['1', 'retirada'])
+  assert.deepEqual(await ids(pac, opcao(2, 'SEDEX', '67.90', 'Correios'), total, opcao(31, 'Express', '22.98', 'Loggi'), opcao(34, 'Loggi Ponto', '23.55', 'Loggi')), ['35', '31', '1', '2', 'retirada'])
+  assert.deepEqual(await ids(total, { ...pac, error: 'não atende' }), ['35', 'retirada'])
+  await ids(opcao(34, 'Loggi Ponto', '23.55', 'Loggi'))
+  assert.equal((await loja.calcularFrete(produto, 1, '01001000'))[0].nome, 'Loggi Ponto')
 })
 
 test('frete: token vencido avisa a pessoa; CEP ruim aponta o campo', async () => {
