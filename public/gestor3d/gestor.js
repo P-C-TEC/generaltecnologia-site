@@ -262,12 +262,13 @@ async function reduzir(arquivo) {
 }
 
 // ---------------- telas ----------------
-const TELAS = ['carregando', 'entrar', 'sem-acesso', '2fa-cadastro', '2fa', 'lista', 'editor']
+const TELAS = ['carregando', 'entrar', 'sem-acesso', '2fa-cadastro', '2fa', 'lista', 'pedidos', 'editor']
 function mostrar(tela) {
   for (const t of TELAS) $(`tela-${t}`).hidden = t !== tela
   const logado = Boolean(sessao) && tela !== 'entrar'
   $('sair').hidden = !logado
   $('quem').hidden = !logado
+  $('ir-pedidos').hidden = tela !== 'lista'
   $('quem').textContent = logado ? emailDoToken(sessao.access_token) : ''
   window.scrollTo(0, 0)
 }
@@ -433,6 +434,8 @@ function abrirEditor(p) {
   f.cores.value = (p?.cores || []).join('\n')
   f.personalizacao.value = (p?.personalizacao || []).join('\n')
   f.credito.value = p?.credito || ''
+  f.vende_online.checked = p?.vende_online === true
+  for (const c of CAIXA) f[c].value = p?.[c] ?? (c === 'dias_producao' ? 3 : '')
   $('esconder').hidden = !p
   $('remover').hidden = !p
   $('esconder').textContent = p?.status === 'pausado' ? 'Mostrar no site' : 'Esconder do site'
@@ -491,6 +494,21 @@ async function adicionarArquivos(lista) {
   desenharFotos()
 }
 
+// peso e caixa de uma unidade embalada: só números inteiros
+const CAIXA = ['peso_g', 'caixa_comprimento_cm', 'caixa_largura_cm', 'caixa_altura_cm', 'dias_producao']
+function lerCaixa(f, preco) {
+  const d = { vende_online: f.vende_online.checked }
+  for (const c of CAIXA) {
+    const t = f[c].value.trim()
+    if (t && !/^\d{1,5}$/.test(t)) throw new ErroApi('Peso, medidas e dias: use só números inteiros. Exemplo: 100.')
+    d[c] = t ? Number(t) : c === 'dias_producao' ? 3 : null
+  }
+  if (d.vende_online && (!(preco >= 1) || CAIXA.some((c) => d[c] === null))) {
+    throw new ErroApi('Para vender no site, preencha o preço, o peso e as três medidas da peça embalada.')
+  }
+  return d
+}
+
 function lerFormulario() {
   const f = $('form-produto')
   const nome = f.nome.value.trim()
@@ -515,6 +533,7 @@ function lerFormulario() {
     cores: linhas(f.cores.value),
     personalizacao: linhas(f.personalizacao.value),
     credito: f.credito.value.trim() || null,
+    ...lerCaixa(f, preco),
   }
 }
 
@@ -557,6 +576,91 @@ async function remover() {
   await apagarFotos((atual.fotos || []).map((f) => f.caminho))
   avisar('Produto removido.')
   await abrirLista()
+}
+
+// ---------------- pedidos ----------------
+const SITUACOES = { aguardando: 'Não pago', pago: 'Pago', em_producao: 'Em produção', enviado: 'Enviado', entregue: 'Entregue', cancelado: 'Cancelado' }
+const FILTROS_PEDIDO = [['fazer', 'Para fazer'], ['enviado', 'Enviados'], ['entregue', 'Entregues'], ['aguardando', 'Não pagos'], ['', 'Todos']]
+let pedidos = []
+let filtroPedido = 'fazer'
+const emReais = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const el = (tag, classe, texto) => {
+  const e = document.createElement(tag)
+  if (classe) e.className = classe
+  if (texto !== undefined) e.textContent = texto
+  return e
+}
+
+async function abrirPedidos() {
+  pedidos = (await api('/rest/v1/pedidos?select=*&order=criado_em.desc&limit=200')) || []
+  desenharPedidos()
+  mostrar('pedidos')
+}
+
+function desenharPedidos() {
+  $('p-filtro').replaceChildren(
+    ...FILTROS_PEDIDO.map(([valor, rotulo]) => {
+      const b = el('button', '', rotulo)
+      b.type = 'button'
+      b.setAttribute('aria-pressed', valor === filtroPedido ? 'true' : 'false')
+      b.addEventListener('click', () => {
+        filtroPedido = valor
+        desenharPedidos()
+      })
+      return b
+    }),
+  )
+  const visiveis = pedidos.filter((p) => !filtroPedido || (filtroPedido === 'fazer' ? ['pago', 'em_producao'].includes(p.situacao) : p.situacao === filtroPedido))
+  $('pedidos').replaceChildren(...visiveis.map(cartaoPedido))
+  if (!visiveis.length) $('pedidos').append(el('li', 'admin__vazio', 'Nenhum pedido aqui.'))
+}
+
+function cartaoPedido(p) {
+  const li = el('li', 'pedido')
+  const topo = el('div', 'admin__barra')
+  topo.append(el('b', '', `Pedido ${p.numero}`), el('span', 'admin__status', SITUACOES[p.situacao] || p.situacao))
+  const e = p.endereco
+  const linhasDoPedido = [
+    p.itens.map((i) => `${i.quantidade} × ${i.nome}`).join(', '),
+    p.personalizacao && `Na peça: ${p.personalizacao}`,
+    `${emReais(p.valor_total)} (frete ${p.valor_frete ? emReais(p.valor_frete) : 'grátis'}) · ${new Date(p.pago_em || p.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`,
+    `${p.cliente.nome} · CPF ${p.cliente.cpf} · ${p.cliente.email}`,
+    e ? `${p.frete.nome}: ${e.rua}, ${e.numero}${e.complemento ? `, ${e.complemento}` : ''}, ${e.bairro}, ${e.cidade}/${e.uf}, CEP ${e.cep}` : p.frete.nome,
+  ]
+  li.append(topo, ...linhasDoPedido.filter(Boolean).map((t) => el('p', '', t)))
+
+  const acoes = el('div', 'pedido__acoes')
+  const situacao = document.createElement('select')
+  situacao.setAttribute('aria-label', `Situação do pedido ${p.numero}`)
+  situacao.append(...Object.entries(SITUACOES).map(([v, r]) => new Option(r, v)))
+  situacao.value = p.situacao
+  const rastreio = document.createElement('input')
+  rastreio.placeholder = 'Código de rastreio'
+  rastreio.setAttribute('aria-label', `Rastreio do pedido ${p.numero}`)
+  rastreio.maxLength = 60
+  rastreio.value = p.rastreio || ''
+  rastreio.hidden = !e
+  const salvarPedido = el('button', 'botao botao--pequeno', 'Salvar')
+  salvarPedido.type = 'button'
+  salvarPedido.addEventListener(
+    'click',
+    comErro(async () => {
+      const mudanca = { situacao: situacao.value, rastreio: rastreio.value.trim() || null }
+      const salvo = await api(`/rest/v1/pedidos?id=eq.${encodeURIComponent(p.id)}`, { metodo: 'PATCH', corpo: JSON.stringify(mudanca), cabecalhos: json })
+      if (!salvo?.length) throw new ErroApi('O banco não confirmou a mudança.')
+      Object.assign(p, mudanca)
+      avisar(`Pedido ${p.numero} salvo.`)
+      desenharPedidos()
+    }),
+  )
+  const zap = el('a', 'botao botao--leve botao--pequeno', 'WhatsApp')
+  const recado = p.rastreio ? `o seu pedido ${p.numero} da P&C TEC 3D foi postado! Código de rastreio: ${p.rastreio}` : `é sobre o seu pedido ${p.numero} da P&C TEC 3D.`
+  zap.href = `https://wa.me/55${p.cliente.telefone}?text=${encodeURIComponent(`Olá, ${p.cliente.nome.split(' ')[0]}! ${recado[0].toUpperCase()}${recado.slice(1)}`)}`
+  zap.target = '_blank'
+  zap.rel = 'noopener'
+  acoes.append(situacao, rastreio, salvarPedido, zap)
+  li.append(acoes)
+  return li
 }
 
 // ---------------- início ----------------
@@ -608,6 +712,8 @@ $('form-entrar').addEventListener(
   }),
 )
 $('sair').addEventListener('click', sair)
+$('ir-pedidos').addEventListener('click', comErro(abrirPedidos))
+$('ir-produtos').addEventListener('click', comErro(abrirLista))
 $('novo-qr').addEventListener('click', comErro(cadastrarApp))
 for (const id of ['form-2fa', 'form-2fa-cadastro']) {
   $(id).addEventListener(

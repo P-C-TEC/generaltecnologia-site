@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Seu pedido — P&amp;C TEC 3D</title>
+  <meta name="description" content="Acompanhe a confirmação do seu pedido." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#f3e9df" />
+  <link rel="canonical" href="https://pectecs.com.br/3d/pedido" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="P&amp;C TEC 3D" />
+  <meta property="og:url" content="https://pectecs.com.br/3d/pedido" />
+  <meta property="og:title" content="Seu pedido — P&amp;C TEC 3D" />
+  <meta property="og:description" content="Acompanhe a confirmação do seu pedido." />
+  <meta property="og:image" content="https://pectecs.com.br/3d/og-pec3d.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/3d/icone-64.png" />
+  <link rel="apple-touch-icon" href="/3d/icone-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&amp;family=Fredoka:wght@500;600;700&amp;family=Nunito:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/3d/p3d.css" />
+  <link rel="stylesheet" href="/3d/comprar.css" />
+  <script src="/3d/mov-cedo.js"></script>
+  <script type="module" src="/3d/pedido.js"></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo__in">
+      <a class="marca" href="/3d" aria-label="P&amp;C TEC 3D, início">
+        <img src="/3d/logo-sm.webp" width="120" height="107" alt="" />
+        <span class="marca__nome">P&amp;C TEC 3D</span>
+      </a>
+      <nav class="topo__menu" aria-label="Páginas">
+        <a href="/3d">Início</a>
+        <a href="/3d/catalogo">Peças</a>
+        <a href="/3d/personalizar">Personalizar</a>
+        <a class="topo__insta" href="https://instagram.com/pectec3d" target="_blank" rel="noopener" aria-label="Instagram @pectec3d"><svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg></a>
+      </nav>
+      <a class="topo__botao" href="/3d/personalizar">Encomendar</a>
+    </div>
+  </header>
+
+  <main id="conteudo" class="compra">
+    <section class="compra__bloco compra__centro" aria-live="polite">
+      <svg class="compra__selo" id="selo" viewBox="0 0 48 48" aria-hidden="true" hidden><circle cx="24" cy="24" r="23" fill="#7a5236" /><path d="m13 25 8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <h1 id="titulo">Conferindo o pagamento…</h1>
+      <p id="texto">Leva só alguns segundos. Não feche esta página.</p>
+      <div id="resumo" hidden>
+        <dl class="compra__conta">
+          <dt>Pedido</dt><dd id="p-numero"></dd>
+          <dt>Peças</dt><dd id="p-itens"></dd>
+          <dt>Entrega</dt><dd id="p-entrega"></dd>
+          <dt class="total">Total</dt><dd class="total" id="p-total"></dd>
+        </dl>
+      </div>
+      <p class="redes"><a class="botao" href="/3d/catalogo">Ver mais peças</a> <a class="botao botao--leve" id="zap" href="https://wa.me/5573981063937?text=Quero%20encomendar%20uma%20pe%C3%A7a%20da%20P%26C%20TEC%203D" target="_blank" rel="noopener">Falar no WhatsApp</a></p>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape__in">
+      <a class="marca" href="/3d" aria-label="P&amp;C TEC 3D, início"><img src="/3d/logo-sm.webp" width="120" height="107" alt="" loading="lazy" /><span class="marca__nome">P&amp;C TEC 3D</span></a>
+      <nav class="rodape__menu" aria-label="Rodapé">
+        <a href="/3d">Início</a>
+        <a href="/3d/catalogo">Peças</a>
+        <a href="/3d/personalizar">Personalizar</a>
+        <a href="/3d/trocas">Trocas e devoluções</a>
+        <a class="link-insta" href="https://instagram.com/pectec3d" target="_blank" rel="noopener"><svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1" /></svg>@pectec3d</a>
+      </nav>
+      <p class="rodape__empresa">P&amp;C TEC 3D é uma marca da <a href="/">P&amp;C Tec</a> · Perdigão &amp; Carneiro Tecnologias LTDA · CNPJ 68.508.547/0001-36</p>
+    </div>
+  </footer>
+</body>
+</html>

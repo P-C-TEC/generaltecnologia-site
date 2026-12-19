@@ -11,6 +11,10 @@ export const WHATSAPP = '5573981063937'
 export const linkWhatsApp = (texto) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`
 export const mensagemCompra = (p) => `Olá! Quero a peça “${p.nome}” da P&C TEC 3D: https://pectecs.com.br/3d/produto?p=${encodeURIComponent(p.slug)}`
 
+// Peça com preço e com a compra online ligada no gestor é comprada aqui no site; as outras, pelo
+// WhatsApp. O servidor confere de novo (api/_loja.ts).
+export const compraOnline = (p) => p.vende_online === true && p.status === 'ativo' && Number(p.preco) >= 1
+
 // Ícone do WhatsApp em traço (mesmo SVG da página; a classe é a dos ícones de rede)
 export const ICONE_ZAP =
   '<svg class="ico-insta" viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></svg>'
@@ -63,6 +67,12 @@ export const urlProduto = (slug) => `/3d/produto?p=${encodeURIComponent(slug)}`
 export function botaoComprar(p, classe = 'botao botao--pequeno') {
   const botao = document.createElement('a')
   botao.className = classe
+  if (compraOnline(p)) {
+    botao.href = `/3d/comprar?p=${encodeURIComponent(p.slug)}`
+    botao.dataset.comprar = p.nome
+    botao.textContent = 'Comprar'
+    return botao
+  }
   botao.href = linkWhatsApp(mensagemCompra(p))
   botao.target = '_blank'
   botao.rel = 'noopener'
@@ -141,7 +151,7 @@ export async function lerProdutos(espera = 6000) {
   const ctrl = new AbortController()
   const tempo = setTimeout(() => ctrl.abort(), espera)
   try {
-    const url = `${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`
+    const url = `${SUPABASE_URL}/rest/v1/produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria,vende_online&status=not.in.(pausado,rascunho)&order=ordem.asc,nome.asc`
     const resp = await fetch(url, { headers: { apikey: SUPABASE_CHAVE }, signal: ctrl.signal })
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
     const lista = await resp.json()

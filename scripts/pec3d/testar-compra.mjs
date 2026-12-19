@@ -1,0 +1,167 @@
+// Testes de navegador da compra no site da P&C TEC 3D, do botão até o pedido pago, e da tela de
+// pedidos do gestor. Frete, pagamento e banco são de mentira (LOJA_MODO_TESTE, ligado pelo vite dev).
+// Uso: npx vite --port 5193 --strictPort (em outro terminal)
+//      node scripts/pec3d/testar-compra.mjs [pasta para as imagens]
+import { chromium } from 'playwright'
+
+const BASE = 'http://localhost:5193'
+const SB = 'https://wxhbcgqnscrxkntrpoyb.supabase.co'
+const FOTOS = process.argv[2]
+const SLUG = 'suporte-celular-coracao'
+let falhas = 0
+const ok = (cond, msg) => {
+  console.log(`${cond ? 'ok  ' : 'FALHA'} ${msg}`)
+  if (!cond) falhas++
+}
+const PECA = {
+  id: '1', slug: SLUG, nome: 'Suporte de celular Coração', descricao: 'Firme na mesa.', preco: 19.9, status: 'ativo', ordem: 1, categoria: 'Acessórios', cores: [], variacoes: [],
+  personalizacao: ['Nome ou frase em relevo'], vende_online: true, peso_g: 100, caixa_comprimento_cm: 16, caixa_largura_cm: 11, caixa_altura_cm: 8, dias_producao: 3,
+  fotos: [{ tipo: 'foto', caminho: '/3d/fotos/suporte-celular-coracao-lado.webp', largura: 1200, altura: 1200 }],
+}
+const SEM_PRECO = { ...PECA, id: '2', slug: 'kit-canto-de-fe', nome: 'Kit Canto de Fé', preco: null, status: 'sob_encomenda', vende_online: false }
+
+const navegador = await chromium.launch()
+async function nova(largura, altura = 900) {
+  const c = await navegador.newContext({ locale: 'pt-BR', viewport: { width: largura, height: altura }, reducedMotion: 'reduce' })
+  const p = await c.newPage()
+  p.on('pageerror', (e) => ok(false, `erro na página: ${e.message}`))
+  await p.route(`${SB}/rest/v1/produtos**`, (r) => {
+    const slug = /slug=eq\.([a-z0-9-]+)/.exec(r.request().url())?.[1]
+    const lista = [PECA, SEM_PRECO].filter((x) => !slug || x.slug === slug).filter((x) => !r.request().url().includes('status=eq.ativo') || x.status === 'ativo')
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(lista) })
+  })
+  return p
+}
+const semRolagem = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+const foto = (p, nome) => FOTOS && p.screenshot({ path: `${FOTOS}/${nome}.png`, fullPage: true })
+const abrir = (p) => p.goto(`${BASE}/3d/comprar/index.html?p=${SLUG}`)
+
+// 1) botão: com preço compra no site; sem preço, WhatsApp
+{
+  const p = await nova(390)
+  await p.goto(`${BASE}/3d/catalogo/index.html`)
+  await p.waitForFunction(() => document.querySelector('.catalogo')?.dataset.fonte === 'supabase')
+  const links = await p.$$eval('.produto a.botao', (l) => l.map((a) => a.getAttribute('href')))
+  ok(links[0] === `/3d/comprar?p=${SLUG}` && links[1].startsWith('https://wa.me/'), 'peça com preço compra no site; sem preço, abre o WhatsApp')
+  await p.context().close()
+}
+
+// 2) compra inteira, no celular
+{
+  const p = await nova(390)
+  await abrir(p)
+  await p.waitForSelector('#form-compra:not([hidden])')
+  ok(await p.isDisabled('#pagar'), 'sem entrega escolhida, não dá para pagar')
+  await p.fill('#personalizacao', '1 com o nome Ana, em rosa; 1 com o nome Beto, em azul')
+  await p.click('#mais')
+  await p.fill('#cep', '01001000')
+  await p.waitForSelector('#fretes .opcao')
+  ok((await p.inputValue('#cep')) === '01001-000', 'CEP ganha o traço')
+  ok((await p.$$('#fretes .opcao')).length === 3, 'mostra PAC, SEDEX e retirada (o serviço com erro fica de fora)')
+  await p.check('input[name=frete][value="1"]')
+  ok(/61,70/.test(await p.textContent('#r-total')), 'total: 2 × 19,90 + 21,90 = 61,70')
+  await p.click('#pagar')
+  await p.waitForSelector('#erro:not([hidden])')
+  ok((await p.textContent('#erro')).includes('nome e sobrenome'), 'campo faltando: diz qual é')
+  for (const [k, v] of Object.entries({ rua: 'Praça da Sé', numero: '100', bairro: 'Sé', cidade: 'São Paulo', uf: 'SP', nome: 'Ana Exemplo', email: 'ana@exemplo.com', telefone: '(73) 90000-0000', cpf: '529.982.247-24' })) await p.fill(`#${k}`, v)
+  await p.click('#pagar')
+  await p.waitForFunction(() => document.activeElement?.id === 'cpf')
+  ok((await p.textContent('#erro')).includes('CPF'), 'CPF errado: avisa e leva até o campo')
+  await p.fill('#cpf', '529.982.247-25')
+  ok(await p.isHidden('#erro'), 'ao corrigir, o aviso de erro some')
+  ok(await semRolagem(p), 'compra sem rolagem lateral no celular')
+  await foto(p, 'compra-celular')
+  ok(!(await p.evaluate(() => JSON.stringify(sessionStorage))).includes('529'), 'o CPF não fica guardado no navegador')
+  await p.click('#pagar')
+  await p.waitForSelector('#resumo:not([hidden])')
+  ok((await p.textContent('#titulo')) === 'Pagamento confirmado!' && /61,70/.test(await p.textContent('#p-total')), 'volta do pagamento: confirmado, com o resumo')
+  ok(await semRolagem(p), 'página do pedido sem rolagem lateral')
+  await foto(p, 'pedido-celular')
+  await p.context().close()
+}
+
+// 3) servidor: preço adulterado, outra origem, peça sem venda e robô
+{
+  const p = await nova(1280)
+  await abrir(p)
+  await p.waitForSelector('#form-compra:not([hidden])')
+  const pedir = (corpo) =>
+    p.evaluate(async (c) => {
+      const r = await fetch('/api/lojapedido', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
+      return { status: r.status, ...(await r.json()) }
+    }, corpo)
+  const bom = { slug: SLUG, quantidade: 1, personalizacao: 'Ana', nome: 'Ana Exemplo', email: 'ana@exemplo.com', telefone: '73900000000', cpf: '52998224725', frete: 'retirada', total: 1990, site: '' }
+  ok((await pedir(bom)).status === 200, 'retirada não pede endereço')
+  ok((await pedir({ ...bom, total: 1 })).status === 409, 'total adulterado no navegador é recusado')
+  ok((await pedir({ ...bom, quantidade: -5 })).status === 400, 'quantidade negativa é recusada')
+  ok((await pedir({ ...bom, slug: 'kit-canto-de-fe' })).status === 404, 'peça sem preço não vende pelo site')
+  ok((await pedir({ ...bom, personalizacao: '' })).campo === 'personalizacao', 'peça personalizada exige o nome e as cores')
+  ok((await pedir({ ...bom, site: 'x' })).status === 400, 'robô que preenche o campo escondido é recusado')
+  const fora = await fetch(`${BASE}/api/lojapedido`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://outro.com' }, body: JSON.stringify(bom) })
+  ok(fora.status === 403, 'outro site não consegue criar pedido')
+
+  await p.fill('#cep', '01001000')
+  await p.waitForSelector('#fretes .opcao')
+  await p.check('input[name=frete][value="1"]')
+  ok(await semRolagem(p), 'compra sem rolagem lateral no computador')
+  await foto(p, 'compra-computador')
+  await p.goto(`${BASE}/3d/comprar/index.html?p=kit-canto-de-fe`)
+  await p.waitForSelector('#fechado:not([hidden])')
+  ok((await p.getAttribute('#fechado-zap', 'href')).startsWith('https://wa.me/'), 'peça sem compra online oferece o WhatsApp')
+  await p.goto(`${BASE}/3d/trocas/index.html`)
+  ok((await p.textContent('h1')) === 'Trocas e devoluções' && (await semRolagem(p)), 'página de trocas e devoluções')
+  await p.context().close()
+}
+
+// 4) gestor: pedidos e dados da embalagem (API simulada)
+{
+  const p = await nova(390)
+  const parte = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
+  const token = `${parte({ alg: 'x' })}.${parte({ email: 'admin@exemplo.com', aal: 'aal2' })}.x`
+  await p.addInitScript((t) => localStorage.setItem('pec3d-gestor-sessao', JSON.stringify({ access_token: t, refresh_token: 'r', expira_em: Date.now() + 3.6e6 })), token)
+  await p.route(`${SB}/rest/v1/admins**`, (r) => r.fulfill({ contentType: 'application/json', body: '[{"email":"admin@exemplo.com"}]' }))
+  let mudou = null
+  let gravou = null
+  const pedido = {
+    id: 'abc', numero: 1001, situacao: 'pago', itens: [{ nome: '<img src=x onerror=alert(1)>', quantidade: 2, preco: 1990 }], personalizacao: 'Ana em rosa', valor_itens: 3980, valor_frete: 2190, valor_total: 6170,
+    cliente: { nome: 'Ana Exemplo', email: 'ana@exemplo.com', telefone: '73900000000', cpf: '52998224725' }, endereco: { cep: '01001000', rua: 'Praça da Sé', numero: '100', complemento: '', bairro: 'Sé', cidade: 'São Paulo', uf: 'SP' },
+    frete: { nome: 'Correios PAC' }, criado_em: '2026-12-19T15:00:00Z', pago_em: '2026-12-19T15:02:00Z', rastreio: null,
+  }
+  await p.route(`${SB}/rest/v1/pedidos**`, (r) => {
+    if (r.request().method() === 'PATCH') mudou = r.request().postDataJSON()
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify([pedido]) })
+  })
+  await p.route(`${SB}/rest/v1/produtos?id=**`, (r) => {
+    gravou = r.request().postDataJSON()
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify([PECA]) })
+  })
+  await p.goto(`${BASE}/gestor3d/index.html`)
+  await p.click('#ir-pedidos')
+  await p.waitForSelector('.pedido')
+  ok((await p.textContent('.pedido')).includes('Ana em rosa') && (await p.$$('.pedido img')).length === 0, 'gestor mostra o pedido, e o texto do cliente nunca vira código')
+  ok(await semRolagem(p), 'pedidos sem rolagem lateral no celular')
+  await foto(p, 'gestor-pedidos')
+  await p.selectOption('.pedido select', 'enviado')
+  await p.fill('.pedido input', 'AB123456789BR')
+  await p.click('.pedido button')
+  await p.waitForFunction(() => /salvo/.test(document.getElementById('aviso').textContent))
+  ok(mudou?.situacao === 'enviado' && mudou?.rastreio === 'AB123456789BR' && Object.keys(mudou).length === 2, 'gestor grava só a situação e o rastreio')
+  await p.click('#p-filtro button:nth-child(2)')
+  ok(decodeURIComponent(await p.getAttribute('.pedido a', 'href')).includes('AB123456789BR'), 'recado do WhatsApp já leva o rastreio')
+  await p.click('#ir-produtos')
+  await p.click('#lista button')
+  await p.fill('[name=peso_g]', '')
+  await p.click('#salvar')
+  await p.waitForFunction(() => /embalada/.test(document.getElementById('aviso').textContent))
+  ok(gravou === null, 'não deixa ligar a compra sem o peso')
+  await p.fill('[name=peso_g]', '120')
+  await foto(p, 'gestor-produto')
+  await p.click('#salvar')
+  await p.waitForSelector('#tela-lista:not([hidden])')
+  ok(gravou?.vende_online === true && gravou?.peso_g === 120 && gravou?.caixa_altura_cm === 8, 'gestor grava a compra online, o peso e a caixa')
+  await p.context().close()
+}
+
+await navegador.close()
+console.log(falhas ? `\n${falhas} falha(s)` : '\ntudo certo')
+process.exit(falhas ? 1 : 0)

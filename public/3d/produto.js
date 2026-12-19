@@ -157,7 +157,7 @@ async function iniciar() {
     if (!p) return naoEncontrado('Esta peça não está mais no catálogo.')
     let relacionados = []
     if (p.categoria) {
-      relacionados = await buscar(`produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria&categoria=eq.${encodeURIComponent(p.categoria)}&slug=neq.${encodeURIComponent(slug)}&status=not.in.(pausado,rascunho)&order=ordem.asc&limit=4`).catch(() => [])
+      relacionados = await buscar(`produtos?select=slug,nome,descricao,preco,status,credito,fotos,ordem,categoria,vende_online&categoria=eq.${encodeURIComponent(p.categoria)}&slug=neq.${encodeURIComponent(slug)}&status=not.in.(pausado,rascunho)&order=ordem.asc&limit=4`).catch(() => [])
     }
     montar(p, relacionados)
     history.replaceState(null, '', urlProduto(p.slug))
