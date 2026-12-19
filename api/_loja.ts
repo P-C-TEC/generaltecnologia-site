@@ -287,32 +287,37 @@ async function cotar(p: ProdutoLoja, quantidade: number, cep: string): Promise<A
   return Array.isArray(lido) ? lido : []
 }
 
+/** Quanto (em centavos) outra transportadora precisa economizar para aparecer ao lado dos Correios. */
+const ECONOMIA_MINIMA = 500
+
 /**
- * Correios e retirada; outra transportadora só quando os Correios não atendem o CEP. As outras
- * exigem postar em pontos próprios, e os Correios têm agência em Itabuna. O prazo já soma os dias
- * para produzir a peça.
+ * Correios, retirada e as transportadoras que saem bem mais baratas. Com preço parecido ficam só os
+ * Correios, que têm agência em Itabuna; as outras exigem postar em pontos próprios. Para longe a
+ * diferença é grande (São Paulo: PAC R$ 52, outras R$ 17). O prazo já soma os dias de produção.
  */
 export async function calcularFrete(p: ProdutoLoja, quantidade: number, cep: string): Promise<OpcaoFrete[]> {
-  const cotacao = await cotar(p, quantidade, cep)
-  const ehCorreios = (s: Record<string, unknown>) => (s.company as { name?: string } | undefined)?.name === 'Correios' && !s.error
-  const envios = (cotacao.some(ehCorreios) ? cotacao.filter(ehCorreios) : cotacao).flatMap((s): OpcaoFrete[] => {
+  const envios = (await cotar(p, quantidade, cep)).flatMap((s): OpcaoFrete[] => {
     const preco = Math.round(Number(s.custom_price ?? s.price) * 100)
     if (s.error || !(preco > 0)) return []
     const faixa = (s.custom_delivery_range ?? s.delivery_range) as { min?: number; max?: number } | undefined
     const max = Number(faixa?.max ?? s.custom_delivery_time ?? s.delivery_time)
     const min = Number(faixa?.min ?? max)
     const empresa = (s.company as { name?: string } | undefined)?.name ?? ''
+    const servico = String(s.name).replace(/^\./, '')
     return [
       {
         id: String(s.id),
-        nome: `${empresa} ${String(s.name).replace(/^\./, '')}`.trim(),
+        nome: servico.startsWith(empresa) ? servico : `${empresa} ${servico}`,
         preco,
         prazo: Number.isFinite(max) ? `Chega em ${min < max ? `${min + p.dias} a ` : ''}${dias(max + p.dias)}, já com a produção` : 'Prazo a confirmar',
       },
     ]
   })
   envios.sort((a, b) => a.preco - b.preco)
-  return [...envios.slice(0, 4), opcaoRetirada(p)]
+  const correios = envios.filter((e) => e.nome.startsWith('Correios'))
+  const outras = envios.filter((e) => !e.nome.startsWith('Correios') && (!correios.length || e.preco <= correios[0].preco - ECONOMIA_MINIMA))
+  const escolhidas = [...outras.slice(0, correios.length ? 2 : 4), ...correios.slice(0, 2)].sort((a, b) => a.preco - b.preco)
+  return [...escolhidas, opcaoRetirada(p)]
 }
 
 /** Completa rua e cidade pelo CEP. É um conforto: se falhar, a pessoa digita. */
