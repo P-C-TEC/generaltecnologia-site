@@ -109,3 +109,8 @@ body.admin { min-height: 100vh; }
 .p-embalagem { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
 .p-embalagem .admin__liga { flex: 1; min-width: 0; }
 .admin__form .p-embalagem > input { width: 64px; flex: none; text-align: center; }
+.embalagem { overflow: hidden; }
+.embalagem > img { float: left; width: 84px; height: 84px; object-fit: cover; border-radius: 12px; margin: 0 14px 4px 0; background: var(--bege); }
+.e-foto { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.e-foto img { width: 110px; height: 110px; object-fit: cover; border-radius: 14px; background: var(--bege); }
+.p-embalagem img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; flex: none; }

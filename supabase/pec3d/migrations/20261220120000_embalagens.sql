@@ -12,6 +12,7 @@ create table public.embalagens (
   largura_cm integer not null check (largura_cm between 1 and 100),
   altura_cm integer not null check (altura_cm between 1 and 100),
   peso_g integer not null check (peso_g between 0 and 10000),           -- vazia
+  foto text check (length(foto) <= 200),                                -- caminho no bucket produtos
   ativa boolean not null default true,
   ordem integer not null default 0,
   criado_em timestamptz not null default now()

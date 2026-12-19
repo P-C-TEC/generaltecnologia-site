@@ -1,7 +1,7 @@
 // P&C TEC 3D — página de compra (/3d/comprar?p=<slug>): quantidade, frete, dados e pagamento.
 // O preço mostrado aqui é só para a pessoa ver: quem calcula de verdade é o servidor (api/lojapedido.ts).
 // O pagamento é na página da InfinitePay; nenhum dado de cartão passa por este site.
-import { SUPABASE_URL, SUPABASE_CHAVE, compraOnline, fotosDaPeca, urlMiniatura, urlProduto, linkWhatsApp, mensagemCompra } from './sb.js'
+import { SUPABASE_URL, SUPABASE_CHAVE, compraOnline, fotosDaPeca, urlFoto, urlMiniatura, urlProduto, linkWhatsApp, mensagemCompra } from './sb.js'
 import './movimento.js'
 
 const $ = (id) => document.getElementById(id)
@@ -88,7 +88,14 @@ function opcao(grupo, o, marcada) {
   t.append(n, o.detalhe)
   const p = document.createElement('strong')
   p.textContent = o.valor
-  l.append(i, t, p)
+  l.append(i)
+  if (o.foto) {
+    const img = document.createElement('img')
+    img.src = urlFoto(o.foto)
+    img.alt = ''
+    l.append(img)
+  }
+  l.append(t, p)
   return l
 }
 
@@ -226,7 +233,7 @@ async function iniciar() {
     }
     const [[achada], todas] = await Promise.all([
       ler(`produtos?select=*&slug=eq.${slug}&status=eq.ativo&limit=1`),
-      ler('embalagens?select=id,nome,descricao,preco&ativa=eq.true&order=ordem.asc,nome.asc'),
+      ler('embalagens?select=id,nome,descricao,preco,foto&ativa=eq.true&order=ordem.asc,nome.asc'),
     ])
     peca = achada || null
     const cabem = new Map((peca?.embalagens || []).map((l) => [l.id, Number(l.cabem)]))

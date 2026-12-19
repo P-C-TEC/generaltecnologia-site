@@ -22,7 +22,7 @@ const PECA = {
 // as mesmas do modo de teste do servidor (api/_loja.ts)
 const EMBALAGENS = [
   { id: '11111111-1111-4111-8111-111111111111', nome: 'Embalagem padrão', descricao: 'Caixa simples.', preco: 0, comprimento_cm: 16, largura_cm: 11, altura_cm: 8, peso_g: 62, ativa: true, ordem: 10 },
-  { id: '22222222-2222-4222-8222-222222222222', nome: 'Caixa de presente', descricao: 'Com laço e cartão.', preco: 6.5, comprimento_cm: 20, largura_cm: 20, altura_cm: 10, peso_g: 150, ativa: true, ordem: 20 },
+  { id: '22222222-2222-4222-8222-222222222222', nome: 'Caixa de presente', descricao: 'Com laço e cartão.', preco: 6.5, comprimento_cm: 20, largura_cm: 20, altura_cm: 10, peso_g: 150, ativa: true, ordem: 20, foto: '/3d/icone-180.png' },
 ]
 const SEM_PRECO = { ...PECA, id: '2', slug: 'kit-canto-de-fe', nome: 'Kit Canto de Fé', preco: null, status: 'sob_encomenda', vende_online: false }
 
@@ -69,6 +69,7 @@ const abrir = (p) => p.goto(`${BASE}/3d/comprar/index.html?p=${SLUG}`)
   ok(/61,70/.test(await p.textContent('#r-total')), 'total: 2 × 19,90 + 21,90 = 61,70')
   ok(await p.isHidden('#r-embalagem'), 'embalagem padrão não aparece como custo')
   const pedidoFrete = p.waitForRequest('**/api/lojafrete')
+  ok((await p.$$('#embalagens img')).length === 1, 'embalagem com foto mostra a foto ao cliente')
   await p.check('input[name=embalagem][value^="2222"]')
   ok((await pedidoFrete).postDataJSON().embalagem.startsWith('2222'), 'trocar a embalagem calcula o frete de novo')
   ok(/74,70/.test(await p.textContent('#r-total')) && /13,00/.test(await p.textContent('#r-embalagem')), 'caixa de presente: mais 2 × 6,50, total 74,70')
@@ -225,11 +226,32 @@ const abrir = (p) => p.goto(`${BASE}/3d/comprar/index.html?p=${SLUG}`)
   await p.waitForFunction(() => /altura/.test(document.getElementById('aviso').textContent))
   ok(gravada === null, 'medida zerada não é aceita')
   await p.fill('#form-embalagem [name=altura_cm]', '3')
+  const noBucket = []
+  await p.route(`${SB}/storage/v1/object/produtos**`, (r) => {
+    noBucket.push([r.request().method(), new URL(r.request().url()).pathname.split('/produtos')[1], r.request().postData()])
+    return r.fulfill({ contentType: 'application/json', body: '{}' })
+  })
+  await p.setInputFiles('#e-arquivo', 'public/3d/icone-180.png')
+  await p.waitForSelector('#e-foto:not([hidden])')
+  ok((await p.$$('#embalagens li img')).length === 1, 'lista de embalagens mostra a foto')
   ok(await semRolagem(p), 'embalagens sem rolagem lateral no celular')
   await foto(p, 'gestor-embalagens')
   await p.click('#form-embalagem [type=submit]')
   await p.waitForFunction(() => /Embalagem salva/.test(document.getElementById('aviso').textContent))
   ok(gravada?.metodo === 'POST' && gravada.preco === 1004.9 && gravada.altura_cm === 3 && gravada.ativa === true && gravada.ordem === 30, 'embalagem nova gravada')
+  ok(noBucket.length === 1 && noBucket[0][1] === `/${gravada.foto}` && /^embalagens\/\d+\.webp$/.test(gravada.foto), 'foto da embalagem enviada e ligada a ela')
+  ok(await p.isHidden('#e-foto'), 'depois de salvar, o formulário volta vazio')
+  // trocar só o nome não mexe na foto; tirar a foto grava sem ela
+  await p.click('#embalagens li:nth-child(2) button')
+  ok(await p.isVisible('#e-foto'), 'ao editar, a foto atual aparece')
+  await p.click('#form-embalagem [type=submit]')
+  await p.waitForFunction(() => document.getElementById('embalagem-titulo').textContent === 'Nova embalagem')
+  ok(gravada.metodo === 'PATCH' && gravada.foto === '/3d/icone-180.png' && noBucket.length === 1, 'editar sem trocar mantém a foto')
+  await p.click('#embalagens li:nth-child(2) button')
+  await p.click('#e-tirar')
+  await p.click('#form-embalagem [type=submit]')
+  await p.waitForFunction(() => document.getElementById('embalagem-titulo').textContent === 'Nova embalagem')
+  ok(gravada.foto === null, 'tirar a foto grava sem ela')
   await p.context().close()
 }
 

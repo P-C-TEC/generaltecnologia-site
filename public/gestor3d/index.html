@@ -141,6 +141,11 @@
           <label>Altura (cm)<input name="altura_cm" inputmode="numeric" /></label>
           <label>Ordem<input name="ordem" inputmode="numeric" /></label>
         </div>
+        <div class="e-foto">
+          <img id="e-foto" alt="Foto da embalagem" hidden />
+          <label class="botao botao--leve botao--pequeno admin__enviar"><span id="e-foto-rotulo">+ Foto</span><input type="file" accept="image/*" id="e-arquivo" /></label>
+          <button class="botao botao--leve botao--pequeno" type="button" id="e-tirar" hidden>Tirar foto</button>
+        </div>
         <label class="admin__liga"><input type="checkbox" name="ativa" /> Em uso (aparece para o cliente)</label>
         <p class="admin__dica">Use as medidas de fora, com a embalagem fechada, e arredonde para cima.</p>
         <div class="pedido__acoes">

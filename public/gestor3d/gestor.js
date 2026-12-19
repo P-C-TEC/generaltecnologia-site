@@ -517,6 +517,12 @@ function desenharEmbalagensDaPeca(p) {
         cabem.inputMode = 'numeric'
         cabem.value = ligadas.get(e.id) || 1
         cabem.setAttribute('aria-label', `Quantas peças cabem em ${e.nome}`)
+        if (e.foto) {
+          const img = document.createElement('img')
+          img.src = urlFoto(e.foto)
+          img.alt = ''
+          linha.append(img)
+        }
         linha.append(rotulo, el('span', '', 'cabem'), cabem)
         return linha
       }),
@@ -700,6 +706,16 @@ function cartaoPedido(p) {
 
 // ---------------- embalagens ----------------
 let embalagemAtual = null
+let fotoDaEmbalagem = null // caminho já salvo, { blob, ext, previa } para uma nova, ou null
+
+function mudarFoto(f) {
+  if (fotoDaEmbalagem?.previa) URL.revokeObjectURL(fotoDaEmbalagem.previa)
+  fotoDaEmbalagem = f
+  $('e-foto').hidden = $('e-tirar').hidden = !f
+  if (f) $('e-foto').src = f.previa || urlFoto(f)
+  else $('e-foto').removeAttribute('src')
+  $('e-foto-rotulo').textContent = f ? 'Trocar foto' : '+ Foto'
+}
 
 async function abrirEmbalagens() {
   embalagens = (await listarEmbalagens()) || []
@@ -711,7 +727,14 @@ async function abrirEmbalagens() {
 function desenharEmbalagens() {
   $('embalagens').replaceChildren(
     ...embalagens.map((e) => {
-      const li = el('li', 'pedido')
+      const li = el('li', 'pedido embalagem')
+      if (e.foto) {
+        const img = document.createElement('img')
+        img.src = urlFoto(e.foto)
+        img.alt = ''
+        img.loading = 'lazy'
+        li.append(img)
+      }
       const topo = el('div', 'admin__barra')
       const bt = el('button', 'botao botao--leve botao--pequeno', 'Editar')
       bt.type = 'button'
@@ -737,6 +760,7 @@ function editarEmbalagem(e) {
   f.preco.value = e ? String(e.preco).replace('.', ',') : ''
   f.ordem.value = e ? e.ordem : Math.max(0, ...embalagens.map((x) => x.ordem)) + 10
   f.ativa.checked = e ? e.ativa : true
+  mudarFoto(e?.foto || null)
 }
 
 async function salvarEmbalagem() {
@@ -750,10 +774,16 @@ async function salvarEmbalagem() {
     if (!/^\d{1,5}$/.test(n) || Number(n) > max || (c.endsWith('_cm') && Number(n) < 1)) throw new ErroApi(`Confira ${nome}: use um número inteiro, até ${max}.`)
     d[c] = Number(n)
   }
+  if (fotoDaEmbalagem?.blob) {
+    d.foto = `embalagens/${Date.now()}.${fotoDaEmbalagem.ext}`
+    await enviarFoto(d.foto, fotoDaEmbalagem.blob)
+  } else d.foto = fotoDaEmbalagem
+  const antiga = embalagemAtual?.foto
   const salvo = embalagemAtual
     ? await api(`/rest/v1/embalagens?id=eq.${encodeURIComponent(embalagemAtual.id)}`, { metodo: 'PATCH', corpo: JSON.stringify(d), cabecalhos: json })
     : await api('/rest/v1/embalagens', { metodo: 'POST', corpo: JSON.stringify(d), cabecalhos: json })
   if (!salvo?.length) throw new ErroApi('O banco não confirmou a gravação.')
+  if (antiga && antiga !== d.foto) await apagarFotos([antiga])
   avisar('Embalagem salva. O site já usa a mudança.')
   await abrirEmbalagens()
 }
@@ -812,6 +842,17 @@ $('ir-produtos').addEventListener('click', comErro(abrirLista))
 $('ir-embalagens').addEventListener('click', comErro(abrirEmbalagens))
 $('embalagens-voltar').addEventListener('click', comErro(abrirLista))
 $('embalagem-limpar').addEventListener('click', () => editarEmbalagem(null))
+$('e-tirar').addEventListener('click', () => mudarFoto(null))
+$('e-arquivo').addEventListener(
+  'change',
+  comErro(async (ev) => {
+    const [arquivo] = ev.target.files
+    ev.target.value = ''
+    if (!arquivo) return
+    const r = await reduzir(arquivo)
+    mudarFoto({ ...r, previa: URL.createObjectURL(r.blob) })
+  }),
+)
 $('form-embalagem').addEventListener('submit', comErro(salvarEmbalagem))
 $('novo-qr').addEventListener('click', comErro(cadastrarApp))
 for (const id of ['form-2fa', 'form-2fa-cadastro']) {
