@@ -39,6 +39,7 @@
 .compra__conta dd { margin: 0; text-align: right; }
 .compra__conta .total { font-family: var(--titulo); font-weight: 700; font-size: 1.3rem; color: var(--chocolate2); padding-top: 8px; border-top: 1px solid var(--linha); }
 .compra__resumo .botao { width: 100%; border: 0; cursor: pointer; min-height: 54px; font-size: 1.12rem; text-align: center; }
+.compra button.botao { border: 0; cursor: pointer; }
 .compra .botao:disabled { opacity: .5; cursor: default; }
 .compra__erro { background: #f8e3df; color: #8a2b1d; font-weight: 700; border-radius: 12px; padding: 11px 14px; margin: 0 0 14px; }
 .compra__legal { font-size: .85rem; line-height: 1.5; color: var(--suave); margin: 14px 0 0; }
