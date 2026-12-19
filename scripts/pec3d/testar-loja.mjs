@@ -163,3 +163,11 @@ test('modo de teste nunca vale na Vercel', async () => {
   assert.equal(pedido.pago_em, null)
   assert.ok(chamadas.some((c) => c.url.endsWith('/payment_check')))
 })
+
+test('e-mail do cliente: o que a pessoa digitou nunca vira código, e o CPF não vai', () => {
+  const e = loja.montarEmails({ ...pedido, personalizacao: '<img src=x onerror=alert(1)>', cliente: { ...cliente, nome: '<b>Ana</b> X' } }, 'Pix')
+  assert.ok(!/<img|<b>Ana/.test(e.cliente.html))
+  assert.ok(e.cliente.html.includes('&lt;img') && e.cliente.html.includes('R$ 61,70'))
+  assert.ok(!(e.cliente.html + e.cliente.texto).includes(cliente.cpf))
+  assert.ok(e.loja.texto.includes(cliente.cpf))
+})

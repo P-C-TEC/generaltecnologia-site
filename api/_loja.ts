@@ -8,6 +8,9 @@
 //   MELHOR_ENVIO_TOKEN      token da conta no Melhor Envio
 //   SMTP_USER / SMTP_PASS   as mesmas do formulário de contato
 //   LOJA_PARA               quem recebe os pedidos (opcional; padrão pec3d@pectecs.com.br)
+//   LOJA_DE                 remetente (opcional; padrão pec3d@pectecs.com.br). Precisa estar em
+//                           "Enviar e-mail como" no Gmail da conta SMTP_USER; enquanto não estiver,
+//                           o Gmail troca sozinho pelo endereço da conta.
 //
 // Regra que vale para tudo aqui: preço, frete e total são sempre calculados no servidor. O que
 // vem do navegador só escolhe a peça, a quantidade e o tipo de envio.
@@ -488,12 +491,41 @@ export async function confirmarPagamento(dados: { pedido: unknown; transacao: un
 // ---------- e-mails ----------
 const reais = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00a0/g, ' ')
 
+const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+
+/** E-mail do cliente com a cara da loja. Tudo o que a pessoa digitou passa por escapar(). */
+function htmlDoCliente(p: Pedido, forma: string, proximo: string): string {
+  const linha = (rotulo: string, valor: string, forte = false) =>
+    `<tr><td style="padding:6px 12px 6px 0;color:#8a6f5c">${rotulo}</td><td style="padding:6px 0;text-align:right${forte ? ';font-weight:bold;font-size:18px' : ''}">${valor}</td></tr>`
+  const e = p.endereco
+  const entrega = e
+    ? `${escapar(p.frete.nome)}. ${escapar(p.frete.prazo)}.<br>${escapar(`${e.rua}, ${e.numero}${e.complemento ? `, ${e.complemento}` : ''}, ${e.bairro}, ${e.cidade}/${e.uf}, CEP ${e.cep}`)}`
+    : `${escapar(p.frete.nome)}. ${escapar(p.frete.prazo)}`
+  return `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f6efe7;padding:24px 12px;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#5b4334">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px">
+<p style="margin:0 0 4px;font-weight:bold;color:#7a5236">P&amp;C TEC 3D</p>
+<h1 style="margin:0 0 14px;font-size:24px;color:#5e3d27">Pedido ${p.numero} confirmado</h1>
+<p style="margin:0 0 14px">Olá, ${escapar(p.cliente.nome.split(' ')[0])}! Recebemos o seu pagamento, e já vamos preparar a sua peça.</p>
+<table role="presentation" style="width:100%;border-collapse:collapse">
+${p.itens.map((i) => linha(`${i.quantidade} × ${escapar(i.nome)}`, reais(i.preco * i.quantidade))).join('\n')}
+${linha('Frete', p.valor_frete ? reais(p.valor_frete) : 'grátis')}
+${linha(`Total (${forma})`, reais(p.valor_total), true)}
+</table>
+${p.personalizacao ? `<p style="margin:14px 0 0"><b>Na peça:</b> ${escapar(p.personalizacao)}</p>` : ''}
+<p style="margin:14px 0 0"><b>Entrega:</b> ${entrega}</p>
+<p style="margin:14px 0 0">${proximo}</p>
+<p style="margin:20px 0 0;font-size:14px;color:#8a6f5c">Dúvidas? Responda este e-mail ou <a href="https://wa.me/5573981063937" style="color:#7a5236">chame no WhatsApp</a>. Veja também as <a href="${SITE}/3d/trocas" style="color:#7a5236">trocas e devoluções</a>.</p>
+<p style="margin:14px 0 0;font-size:12px;color:#8a6f5c">Perdigão &amp; Carneiro Tecnologias LTDA · CNPJ 68.508.547/0001-36 · Itabuna/BA</p>
+</div></body></html>`
+}
+
 export function montarEmails(p: Pedido, forma: string) {
   const itens = p.itens.map((i) => `${i.quantidade} x ${i.nome} (${reais(i.preco)} cada)`).join('\n')
   const e = p.endereco
   const entrega = e
     ? `${p.frete.nome}. ${p.frete.prazo}.\n${e.rua}, ${e.numero}${e.complemento ? `, ${e.complemento}` : ''}\n${e.bairro}, ${e.cidade}/${e.uf}, CEP ${e.cep}`
     : `${p.frete.nome}. ${p.frete.prazo}`
+  const proximo = e ? 'Quando o pedido for postado, mandamos o código de rastreio pelo WhatsApp.' : 'Quando a peça ficar pronta, combinamos a retirada pelo WhatsApp.'
   const resumo =
     `${itens}\n${p.personalizacao ? `\nNa peça: ${p.personalizacao}\n` : ''}\nPeças: ${reais(p.valor_itens)}\n` +
     `Frete: ${p.valor_frete ? reais(p.valor_frete) : 'grátis'}\nTotal: ${reais(p.valor_total)} (${forma})\n\nEntrega\n${entrega}`
@@ -505,10 +537,11 @@ export function montarEmails(p: Pedido, forma: string) {
         `WhatsApp: https://wa.me/55${p.cliente.telefone}\n\nGestor: ${SITE}/gestor3d`,
     },
     cliente: {
-      assunto: `Recebemos o seu pedido ${p.numero} 🤎`,
+      assunto: `P&C TEC 3D: pedido ${p.numero} confirmado`,
+      html: htmlDoCliente(p, forma, proximo),
       texto:
         `Olá, ${p.cliente.nome.split(' ')[0]}!\n\nO pagamento do pedido ${p.numero} foi confirmado, e já vamos preparar a sua peça.\n\n${resumo}\n\n` +
-        `${e ? 'Quando o pedido for postado, mandamos o código de rastreio pelo WhatsApp.' : 'Quando a peça ficar pronta, combinamos a retirada pelo WhatsApp.'}\n\n` +
+        `${proximo}\n\n` +
         `Trocas e devoluções: ${SITE}/3d/trocas\nDúvidas? Responda este e-mail ou chame em https://wa.me/5573981063937\n\n` +
         `P&C TEC 3D\nPerdigão & Carneiro Tecnologias LTDA, CNPJ 68.508.547/0001-36`,
     },
@@ -534,11 +567,11 @@ async function avisarPorEmail(p: Pedido, forma: string): Promise<void> {
     secure: true,
     auth: { user: usuario, pass: SMTP_PASS.replace(/\s+/g, '') },
   })
-  const from = { name: 'P&C TEC 3D', address: usuario }
+  const from = { name: 'P&C TEC 3D', address: (process.env.LOJA_DE || 'pec3d@pectecs.com.br').trim() }
   // Um não depende do outro. Se falhar, o pedido já está pago e aparece no gestor.
   const envios = await Promise.allSettled([
     transporte.sendMail({ from, to: loja, replyTo: p.cliente.email, subject: e.loja.assunto, text: e.loja.texto }),
-    transporte.sendMail({ from, to: p.cliente.email, replyTo: loja, subject: e.cliente.assunto, text: e.cliente.texto }),
+    transporte.sendMail({ from, to: p.cliente.email, replyTo: loja, subject: e.cliente.assunto, text: e.cliente.texto, html: e.cliente.html }),
   ])
   envios.forEach((r, i) => {
     if (r.status === 'rejected') console.error(`[loja] e-mail do pedido ${p.numero} para ${i ? 'o cliente' : 'a loja'} falhou:`, (r.reason as Error)?.message ?? '')
