@@ -30,9 +30,17 @@ const pagina = (c, busca = '') => `${BASE}/3d${c ? `/${c}` : ''}${local ? '/inde
   const fonte = await p.$eval('.catalogo', (e) => e.dataset.fonte)
   const n = await p.$$eval('.catalogo .produto', (l) => l.length)
   ok(fonte === 'supabase' && n > 0, `catálogo lido do Supabase (${n} produtos)`)
-  ok(await p.$$eval('.produto a.botao', (l) => l.every((a) => a.href.startsWith('https://wa.me/5573981063937?text=') && new URL(a.href).searchParams.get('text').includes(`“${a.dataset.comprar}” da P&C TEC 3D: https://pectecs.com.br/3d/produto?p=`) && a.target === '_blank')), 'todo "Comprar" abre o WhatsApp em nova aba, com o nome e o link da peça')
+  ok(
+    await p.$$eval('.produto a.botao', (l) =>
+      l.every((a) => {
+        if (a.hostname !== 'wa.me') return a.pathname === '/3d/comprar' && new URL(a.href).searchParams.get('p') && a.target === ''
+        return a.pathname === '/5573981063937' && new URL(a.href).searchParams.get('text').includes(`“${a.dataset.comprar}” da P&C TEC 3D: https://pectecs.com.br/3d/produto?p=`) && a.target === '_blank'
+      }),
+    ),
+    'todo "Comprar" abre a compra no site ou o WhatsApp em nova aba, com o nome e o link da peça',
+  )
   ok(await p.$$eval('.produto', (l) => l.every((c) => c.querySelector('a.produto__midia, .produto__midia a.galeria__trilho')?.getAttribute('href')?.startsWith('/3d/produto?p='))), 'foto de cada produto leva à página do produto')
-  ok((await p.$$eval('.produto .ico-insta', (l) => l.length)) === n, 'ícone do WhatsApp em cada botão')
+  ok(await p.$$eval('.produto a.botao', (l) => l.every((a) => Boolean(a.querySelector('.ico-insta')) === (a.hostname === 'wa.me'))), 'ícone do WhatsApp só nos botões que abrem o WhatsApp')
   const cats = await p.$$eval('#filtro button', (l) => l.map((b) => b.textContent))
   ok(cats[0] === 'Todas' && cats.length > 2, `filtro por categoria: ${cats.join(' · ')}`)
   await p.click('#filtro button:nth-child(2)')

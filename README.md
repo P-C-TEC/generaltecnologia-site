@@ -269,6 +269,8 @@ e chocolate). A Vitrine de nichos (fundo escuro) e a passagem rolando entre pág
     regras e a lista de variáveis de ambiente estão em `api/_loja.ts`.
   - Preço, frete e total são calculados no servidor. O aviso da InfinitePay não é assinado: o pedido
     só vira "pago" depois de conferir lá (`payment_check`) e se o valor bater.
+  - **Meus pedidos** (`/3d/pedidos`), sem cadastro: os feitos no aparelho (só número e código, no
+    navegador) ou número + e-mail (`api/lojaconsulta.ts`). A página do pedido não mostra dado pessoal.
   - Pedidos na tabela `pedidos` do Supabase `pc-tec-3d`, vistos em `/gestor3d` › Pedidos. Não pago
     some em 30 dias.
   - O token do Melhor Envio vence. Se o frete parar, renove `MELHOR_ENVIO_TOKEN` na Vercel.

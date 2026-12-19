@@ -31,7 +31,7 @@ beforeEach(() => {
         Object.assign(pedido, corpo)
         return json([pedido])
       }
-      return json(url.includes(ID) ? [{ ...pedido }] : [])
+      return json(url.includes(ID) || url.includes('numero=eq.1001&') ? [{ ...pedido }] : [])
     }
     if (url.endsWith('/payment_check')) return json(respostas.check, respostas.checkStatus)
     if (url.endsWith('/links')) return json({ url: respostas.link ?? 'https://checkout.infinitepay.com.br/lojateste?lenc=x' })
@@ -170,4 +170,16 @@ test('e-mail do cliente: o que a pessoa digitou nunca vira código, e o CPF não
   assert.ok(e.cliente.html.includes('&lt;img') && e.cliente.html.includes('R$ 61,70'))
   assert.ok(!(e.cliente.html + e.cliente.texto).includes(cliente.cpf))
   assert.ok(e.loja.texto.includes(cliente.cpf))
+})
+
+test('meus pedidos: só com o número e o e-mail certos, e sem dizer qual errou', async () => {
+  assert.equal(await loja.acharPedido('1001', ' ANA@exemplo.com '), ID)
+  const erros = []
+  for (const [n, e] of [['1001', 'outra@exemplo.com'], ['9999', 'ana@exemplo.com'], ['1001', ''], ['', 'ana@exemplo.com'], [null, null]]) {
+    await assert.rejects(loja.acharPedido(n, e), (x) => (erros.push(`${x.status} ${x.message}`), true))
+  }
+  assert.equal(new Set(erros).size, 1)
+  chamadas.length = 0
+  await loja.acharPedido('1001&select=*', 'x@x.com').catch(() => {})
+  assert.ok(chamadas.every((c) => c.url.endsWith('/pedidos?numero=eq.1001&limit=1')), 'só números chegam ao banco')
 })

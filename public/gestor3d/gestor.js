@@ -654,7 +654,7 @@ function cartaoPedido(p) {
     }),
   )
   const zap = el('a', 'botao botao--leve botao--pequeno', 'WhatsApp')
-  const recado = p.rastreio ? `o seu pedido ${p.numero} da P&C TEC 3D foi postado! Código de rastreio: ${p.rastreio}` : `é sobre o seu pedido ${p.numero} da P&C TEC 3D.`
+  const recado = p.rastreio ? `o seu pedido ${p.numero} da P&C TEC 3D foi postado! Código de rastreio: ${p.rastreio}. Acompanhe: https://pectecs.com.br/3d/pedido?order_nsu=${p.id}` : `é sobre o seu pedido ${p.numero} da P&C TEC 3D.`
   zap.href = `https://wa.me/55${p.cliente.telefone}?text=${encodeURIComponent(`Olá, ${p.cliente.nome.split(' ')[0]}! ${recado[0].toUpperCase()}${recado.slice(1)}`)}`
   zap.target = '_blank'
   zap.rel = 'noopener'

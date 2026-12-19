@@ -351,8 +351,9 @@ export interface Pedido {
   valor_frete: number
   valor_total: number
   pago_em?: string | null
+  rastreio?: string | null
 }
-export type NovoPedido = Omit<Pedido, 'id' | 'numero' | 'situacao' | 'pago_em'>
+export type NovoPedido = Omit<Pedido, 'id' | 'numero' | 'situacao' | 'pago_em' | 'rastreio'>
 
 const guardados = globalThis as { __pedidosTeste?: Map<string, Pedido> }
 const deMentira = (guardados.__pedidosTeste ??= new Map<string, Pedido>())
@@ -385,6 +386,20 @@ async function buscarPedido(id: unknown): Promise<Pedido | null> {
   if (typeof id !== 'string' || !UUID.test(id)) return null
   if (teste()) return deMentira.get(id) ?? null
   return (await banco('GET', `?id=eq.${id}&limit=1`))[0] ?? null
+}
+
+/**
+ * "Meus pedidos", sem cadastro: o número mais o e-mail da compra. O número é sequencial, então sem o
+ * e-mail certo a resposta é a mesma de um pedido que não existe.
+ */
+export async function acharPedido(numeroBruto: unknown, emailBruto: unknown): Promise<string> {
+  const numero = digitos(numeroBruto)
+  const email = campo(emailBruto, 200).toLowerCase()
+  const naoAchei = new ErroLoja(404, 'Não achamos esse pedido. Confira o número e o e-mail que você usou na compra.')
+  if (!/^\d{4,9}$/.test(numero) || !email) throw naoAchei
+  const p = teste() ? [...deMentira.values()].find((x) => x.numero === Number(numero)) : (await banco('GET', `?numero=eq.${numero}&limit=1`))[0]
+  if (!p || p.cliente.email.toLowerCase() !== email) throw naoAchei
+  return p.id
 }
 
 /** Marca como pago uma vez só: o aviso e a volta da pessoa podem chegar juntos. */
@@ -516,10 +531,13 @@ ${linha(`Total (${forma})`, reais(p.valor_total), true)}
 ${p.personalizacao ? `<p style="margin:14px 0 0"><b>Na peça:</b> ${escapar(p.personalizacao)}</p>` : ''}
 <p style="margin:14px 0 0"><b>Entrega:</b> ${entrega}</p>
 <p style="margin:14px 0 0">${proximo}</p>
+<p style="margin:20px 0 0"><a href="${linkDoPedido(p)}" style="display:inline-block;background:#7a5236;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:99px">Acompanhar o pedido</a></p>
 <p style="margin:20px 0 0;font-size:14px;color:#8a6f5c">Dúvidas? Responda este e-mail ou <a href="https://wa.me/5573981063937" style="color:#7a5236">chame no WhatsApp</a>. Veja também as <a href="${SITE}/3d/trocas" style="color:#7a5236">trocas e devoluções</a>.</p>
 <p style="margin:14px 0 0;font-size:12px;color:#8a6f5c">Perdigão &amp; Carneiro Tecnologias LTDA · CNPJ 68.508.547/0001-36 · Itabuna/BA</p>
 </div></body></html>`
 }
+
+const linkDoPedido = (p: Pedido) => `${SITE}/3d/pedido?order_nsu=${p.id}`
 
 export function montarEmails(p: Pedido, forma: string) {
   const itens = p.itens.map((i) => `${i.quantidade} x ${i.nome} (${reais(i.preco)} cada)`).join('\n')
@@ -543,7 +561,7 @@ export function montarEmails(p: Pedido, forma: string) {
       html: htmlDoCliente(p, forma, proximo),
       texto:
         `Olá, ${p.cliente.nome.split(' ')[0]}!\n\nO pagamento do pedido ${p.numero} foi confirmado, e já vamos preparar a sua peça.\n\n${resumo}\n\n` +
-        `${proximo}\n\n` +
+        `${proximo}\n\nAcompanhe o pedido: ${linkDoPedido(p)}\n` +
         `Trocas e devoluções: ${SITE}/3d/trocas\nDúvidas? Responda este e-mail ou chame em https://wa.me/5573981063937\n\n` +
         `P&C TEC 3D\nPerdigão & Carneiro Tecnologias LTDA, CNPJ 68.508.547/0001-36`,
     },
