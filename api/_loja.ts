@@ -197,32 +197,75 @@ export interface ProdutoLoja {
   /** centavos */
   preco: number
   personaliza: boolean
+  /** de uma peça, sem a embalagem */
   peso_g: number
-  caixa: [number, number, number]
+  embalagens: Embalagem[]
   dias: number
 }
+
+export interface Embalagem {
+  id: string
+  nome: string
+  /** centavos, por embalagem */
+  preco: number
+  caixa: [number, number, number]
+  /** vazia */
+  peso_g: number
+  /** quantas unidades desta peça cabem */
+  cabem: number
+}
+
+async function lerDoCatalogo(consulta: string): Promise<Array<Record<string, unknown>>> {
+  const r = await fetch(`${SUPABASE}/rest/v1/${consulta}`, { headers: { apikey: CHAVE_PUBLICA }, signal: AbortSignal.timeout(6000) })
+  if (!r.ok) throw new Error(`catálogo respondeu ${r.status}`)
+  return (await r.json()) as Array<Record<string, unknown>>
+}
+
+// No teste local, valem no lugar do banco
+const EMBALAGENS_DE_TESTE = [
+  { id: '11111111-1111-4111-8111-111111111111', nome: 'Embalagem padrão', preco: 0, comprimento_cm: 16, largura_cm: 11, altura_cm: 8, peso_g: 62 },
+  { id: '22222222-2222-4222-8222-222222222222', nome: 'Caixa de presente', preco: 6.5, comprimento_cm: 20, largura_cm: 20, altura_cm: 10, peso_g: 150 },
+]
+
+/** As embalagens ligadas à peça, na ordem do gestor. Desativada ou incompleta fica de fora. */
+export function embalagensDaPeca(ligadas: unknown, todas: Array<Record<string, unknown>>): Embalagem[] {
+  const cabem = new Map((Array.isArray(ligadas) ? ligadas : []).map((l) => [String(l?.id), Math.floor(Number(l?.cabem))]))
+  return todas.flatMap((e): Embalagem[] => {
+    const n = cabem.get(String(e.id))
+    const caixa: Embalagem['caixa'] = [Number(e.comprimento_cm), Number(e.largura_cm), Number(e.altura_cm)]
+    const preco = Math.round(Number(e.preco) * 100)
+    if (!n || n < 1 || !caixa.every((x) => x > 0) || !(preco >= 0)) return []
+    return [{ id: String(e.id), nome: String(e.nome), preco, caixa, peso_g: Number(e.peso_g) || 0, cabem: n }]
+  })
+}
+
+/** A escolhida pela pessoa, ou a única que existe. */
+export function escolherEmbalagem(p: ProdutoLoja, id: unknown): Embalagem {
+  const e = p.embalagens.find((x) => x.id === id) ?? (p.embalagens.length === 1 && !id ? p.embalagens[0] : null)
+  if (!e) throw new ErroLoja(409, 'Escolha de novo a embalagem: as opções mudaram.', { campo: 'embalagem' })
+  return e
+}
+export const quantasEmbalagens = (e: Embalagem, quantidade: number) => Math.ceil(quantidade / e.cabem)
 
 export async function lerProduto(slugBruto: unknown): Promise<ProdutoLoja> {
   const slug = typeof slugBruto === 'string' ? slugBruto : ''
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new ErroLoja(400, 'Peça não encontrada.')
-  const r = await fetch(`${SUPABASE}/rest/v1/produtos?select=*&slug=eq.${slug}&status=eq.ativo&limit=1`, {
-    headers: { apikey: CHAVE_PUBLICA },
-    signal: AbortSignal.timeout(6000),
-  })
-  if (!r.ok) throw new Error(`catálogo respondeu ${r.status}`)
-  const [achado] = (await r.json()) as Array<Record<string, unknown>>
-  // No teste local, vale antes de a migração existir no banco
-  const deTeste = { vende_online: true, peso_g: 100, caixa_comprimento_cm: 16, caixa_largura_cm: 11, caixa_altura_cm: 8, dias_producao: 3 }
+  const [[achado], todas] = await Promise.all([
+    lerDoCatalogo(`produtos?select=*&slug=eq.${slug}&status=eq.ativo&limit=1`),
+    teste() ? EMBALAGENS_DE_TESTE : lerDoCatalogo('embalagens?select=*&ativa=eq.true&order=ordem.asc,nome.asc'),
+  ])
+  const deTeste = { vende_online: true, peso_g: 38, dias_producao: 3, embalagens: EMBALAGENS_DE_TESTE.map((e) => ({ id: e.id, cabem: 1 })) }
   const p = achado && teste() ? { ...achado, ...deTeste } : achado
   const preco = Math.round(Number(p?.preco) * 100)
-  if (!p || p.vende_online !== true || !(preco >= 100)) throw new ErroLoja(404, 'Esta peça não está à venda pelo site agora. Chame no WhatsApp.')
+  const embalagens = embalagensDaPeca(p?.embalagens, todas)
+  if (!p || p.vende_online !== true || !(preco >= 100) || !embalagens.length) throw new ErroLoja(404, 'Esta peça não está à venda pelo site agora. Chame no WhatsApp.')
   return {
     slug,
     nome: String(p.nome),
     preco,
     personaliza: Array.isArray(p.personalizacao) && p.personalizacao.length > 0,
     peso_g: Number(p.peso_g),
-    caixa: [Number(p.caixa_comprimento_cm), Number(p.caixa_largura_cm), Number(p.caixa_altura_cm)],
+    embalagens,
     dias: Number(p.dias_producao ?? 3),
   }
 }
@@ -251,7 +294,30 @@ const FRETE_DE_TESTE = [
   { id: 17, name: 'Mini Envios', error: 'Dimensões acima do limite', company: { name: 'Correios' } },
 ]
 
-async function cotar(p: ProdutoLoja, quantidade: number, cep: string): Promise<Array<Record<string, unknown>>> {
+/**
+ * Serviços que dá para postar em Itabuna (pontos do Melhor Envio conferidos em 20/12/2026): Correios
+ * (PAC, SEDEX, Mini Envios), Jadlog (.Package e .Com) e Azul Cargo. Total Express, Loggi, J&T e o
+ * Jadlog "Centralizado" cotam o frete, mas não têm ponto na cidade.
+ */
+const SERVICOS = new Set(['1', '2', '17', '3', '4', '16'])
+
+/** Um volume por embalagem: as cheias e, se sobrar, uma com o resto. */
+export function volumes(p: ProdutoLoja, e: Embalagem, quantidade: number) {
+  const volume = (id: string, pecas: number, quantos: number) => ({
+    id,
+    length: e.caixa[0],
+    width: e.caixa[1],
+    height: e.caixa[2],
+    weight: (p.peso_g * pecas + e.peso_g) / 1000,
+    insurance_value: (p.preco * pecas) / 100,
+    quantity: quantos,
+  })
+  const cheias = Math.floor(quantidade / e.cabem)
+  const resto = quantidade % e.cabem
+  return [...(cheias ? [volume(p.slug, e.cabem, cheias)] : []), ...(resto ? [volume(`${p.slug}-resto`, resto, 1)] : [])]
+}
+
+async function cotar(p: ProdutoLoja, e: Embalagem, quantidade: number, cep: string): Promise<Array<Record<string, unknown>>> {
   if (teste()) return FRETE_DE_TESTE
   const fora = new ErroLoja(503, 'O cálculo do frete está fora do ar. Tente daqui a pouco ou chame no WhatsApp.')
   const token = process.env.MELHOR_ENVIO_TOKEN?.trim()
@@ -268,17 +334,7 @@ async function cotar(p: ProdutoLoja, quantidade: number, cep: string): Promise<A
     body: JSON.stringify({
       from: { postal_code: CEP_ORIGEM },
       to: { postal_code: cep },
-      products: [
-        {
-          id: p.slug,
-          length: p.caixa[0],
-          width: p.caixa[1],
-          height: p.caixa[2],
-          weight: p.peso_g / 1000,
-          insurance_value: p.preco / 100,
-          quantity: quantidade,
-        },
-      ],
+      products: volumes(p, e, quantidade),
     }),
     signal: AbortSignal.timeout(10_000),
   })
@@ -296,14 +352,13 @@ async function cotar(p: ProdutoLoja, quantidade: number, cep: string): Promise<A
 const ECONOMIA_MINIMA = 500
 
 /**
- * Correios, retirada e as transportadoras que saem bem mais baratas. Com preço parecido ficam só os
- * Correios, que têm agência em Itabuna; as outras exigem postar em pontos próprios. Para longe a
- * diferença é grande (São Paulo: PAC R$ 52, outras R$ 17). O prazo já soma os dias de produção.
+ * Correios, retirada e a transportadora que sai bem mais barata. Com preço parecido ficam só os
+ * Correios, para levar tudo a um lugar. O prazo já soma os dias de produção.
  */
-export async function calcularFrete(p: ProdutoLoja, quantidade: number, cep: string): Promise<OpcaoFrete[]> {
-  const envios = (await cotar(p, quantidade, cep)).flatMap((s): OpcaoFrete[] => {
+export async function calcularFrete(p: ProdutoLoja, e: Embalagem, quantidade: number, cep: string): Promise<OpcaoFrete[]> {
+  const envios = (await cotar(p, e, quantidade, cep)).flatMap((s): OpcaoFrete[] => {
     const preco = Math.round(Number(s.custom_price ?? s.price) * 100)
-    if (s.error || !(preco > 0)) return []
+    if (s.error || !(preco > 0) || !SERVICOS.has(String(s.id))) return []
     const faixa = (s.custom_delivery_range ?? s.delivery_range) as { min?: number; max?: number } | undefined
     const max = Number(faixa?.max ?? s.custom_delivery_time ?? s.delivery_time)
     const min = Number(faixa?.min ?? max)
@@ -319,8 +374,8 @@ export async function calcularFrete(p: ProdutoLoja, quantidade: number, cep: str
     ]
   })
   envios.sort((a, b) => a.preco - b.preco)
-  const correios = envios.filter((e) => e.nome.startsWith('Correios'))
-  const outras = envios.filter((e) => !e.nome.startsWith('Correios') && (!correios.length || e.preco <= correios[0].preco - ECONOMIA_MINIMA))
+  const correios = envios.filter((x) => x.nome.startsWith('Correios'))
+  const outras = envios.filter((x) => !x.nome.startsWith('Correios') && (!correios.length || x.preco <= correios[0].preco - ECONOMIA_MINIMA))
   const escolhidas = [...outras.slice(0, correios.length ? 2 : 4), ...correios.slice(0, 2)].sort((a, b) => a.preco - b.preco)
   return [...escolhidas, opcaoRetirada(p)]
 }
@@ -344,6 +399,8 @@ export interface Pedido {
   situacao: string
   itens: Array<{ slug: string; nome: string; quantidade: number; preco: number }>
   personalizacao: string
+  /** ex.: "2 × Caixa de presente" */
+  embalagem?: string
   cliente: Cliente
   endereco: Endereco | null
   frete: { id: string; nome: string; prazo: string }
@@ -547,7 +604,7 @@ export function montarEmails(p: Pedido, forma: string) {
     : `${p.frete.nome}. ${p.frete.prazo}`
   const proximo = e ? 'Quando o pedido for postado, mandamos o código de rastreio pelo WhatsApp.' : 'Quando a peça ficar pronta, combinamos a retirada pelo WhatsApp.'
   const resumo =
-    `${itens}\n${p.personalizacao ? `\nNa peça: ${p.personalizacao}\n` : ''}\nPeças: ${reais(p.valor_itens)}\n` +
+    `${itens}\n${p.personalizacao ? `\nNa peça: ${p.personalizacao}\n` : ''}${p.embalagem ? `\nEmbalagem: ${p.embalagem}\n` : ''}\nSubtotal: ${reais(p.valor_itens)}\n` +
     `Frete: ${p.valor_frete ? reais(p.valor_frete) : 'grátis'}\nTotal: ${reais(p.valor_total)} (${forma})\n\nEntrega\n${entrega}`
   return {
     loja: {

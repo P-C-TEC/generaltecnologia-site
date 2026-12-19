@@ -23,6 +23,7 @@
         <span class="marca__nome">Gestor 3D</span>
       </a>
       <span class="admin__quem" id="quem" hidden></span>
+      <button class="botao botao--leve botao--pequeno" type="button" id="ir-embalagens" hidden>Embalagens</button>
       <button class="botao botao--leve botao--pequeno" type="button" id="ir-pedidos" hidden>Pedidos</button>
       <button class="botao botao--leve botao--pequeno" type="button" id="sair" hidden>Sair</button>
     </div>
@@ -120,6 +121,40 @@
       <p class="admin__dica">Pedido não pago some sozinho depois de 30 dias. Para devolver dinheiro, use o app da InfinitePay.</p>
     </section>
 
+    <!-- embalagens -->
+    <section id="tela-embalagens" hidden>
+      <div class="admin__barra">
+        <h1>Embalagens</h1>
+        <button class="botao botao--leve botao--pequeno" type="button" id="embalagens-voltar">Produtos</button>
+      </div>
+      <p class="admin__dica">Cadastre aqui e ligue em cada peça, em “Compra no site”. O cliente escolhe na hora da compra, e o frete usa o tamanho e o peso dela.</p>
+      <ul class="admin__lista" id="embalagens"></ul>
+      <form id="form-embalagem" class="admin__form admin__cartao" novalidate>
+        <h2 id="embalagem-titulo">Nova embalagem</h2>
+        <label>Nome<input name="nome" maxlength="60" placeholder="Caixa de presente" /></label>
+        <label>Descrição para o cliente<input name="descricao" maxlength="200" placeholder="Com laço e cartão" /></label>
+        <div class="admin__linha admin__linha--caixa">
+          <label>Preço (R$)<input name="preco" inputmode="decimal" placeholder="0 = sem custo" /></label>
+          <label>Peso vazia (g)<input name="peso_g" inputmode="numeric" /></label>
+          <label>Comprimento (cm)<input name="comprimento_cm" inputmode="numeric" /></label>
+          <label>Largura (cm)<input name="largura_cm" inputmode="numeric" /></label>
+          <label>Altura (cm)<input name="altura_cm" inputmode="numeric" /></label>
+          <label>Ordem<input name="ordem" inputmode="numeric" /></label>
+        </div>
+        <div class="e-foto">
+          <img id="e-foto" alt="Foto da embalagem" hidden />
+          <label class="botao botao--leve botao--pequeno admin__enviar"><span id="e-foto-rotulo">+ Foto</span><input type="file" accept="image/*" id="e-arquivo" /></label>
+          <button class="botao botao--leve botao--pequeno" type="button" id="e-tirar" hidden>Tirar foto</button>
+        </div>
+        <label class="admin__liga"><input type="checkbox" name="ativa" /> Em uso (aparece para o cliente)</label>
+        <p class="admin__dica">Use as medidas de fora, com a embalagem fechada, e arredonde para cima.</p>
+        <div class="pedido__acoes">
+          <button class="botao botao--pequeno" type="submit">Salvar embalagem</button>
+          <button class="botao botao--leve botao--pequeno" type="button" id="embalagem-limpar">Limpar</button>
+        </div>
+      </form>
+    </section>
+
     <!-- editor -->
     <section id="tela-editor" class="admin__cartao" hidden>
       <div class="admin__barra">
@@ -167,14 +202,13 @@
         <fieldset class="admin__fotos">
           <legend>Compra no site</legend>
           <label class="admin__liga"><input type="checkbox" name="vende_online" /> Vender esta peça direto no site</label>
-          <p class="admin__dica">Precisa de preço, status “Ativo” e os dados de uma unidade já embalada, que calculam o frete. Desligado, o “Comprar” abre o WhatsApp.</p>
+          <p class="admin__dica">Precisa de preço, status “Ativo”, o peso da peça e pelo menos uma embalagem. Desligado, o “Comprar” abre o WhatsApp.</p>
           <div class="admin__linha admin__linha--caixa">
-            <label>Peso (g)<input name="peso_g" inputmode="numeric" /></label>
-            <label>Comprimento (cm)<input name="caixa_comprimento_cm" inputmode="numeric" /></label>
-            <label>Largura (cm)<input name="caixa_largura_cm" inputmode="numeric" /></label>
-            <label>Altura (cm)<input name="caixa_altura_cm" inputmode="numeric" /></label>
+            <label>Peso da peça, sem embalagem (g)<input name="peso_g" inputmode="numeric" /></label>
             <label>Dias para produzir<input name="dias_producao" inputmode="numeric" /></label>
           </div>
+          <p class="admin__dica">Embalagens que servem nesta peça, e quantas peças cabem em cada:</p>
+          <div id="p-embalagens"></div>
         </fieldset>
         <label>Crédito / licença (aparece pequeno no produto)
           <input name="credito" maxlength="300" />

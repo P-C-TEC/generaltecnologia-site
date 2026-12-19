@@ -101,3 +101,16 @@ body.admin { min-height: 100vh; }
 .pedido p { margin: 5px 0 0; font-size: .93rem; line-height: 1.45; overflow-wrap: anywhere; }
 .pedido__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .pedido__acoes select, .pedido__acoes input { font: inherit; font-size: 16px; min-height: 42px; padding: 6px 10px; border: 1.5px solid var(--nude2); border-radius: 12px; background: var(--fundo); color: var(--texto); flex: 1 1 150px; min-width: 0; }
+
+/* embalagens */
+.admin .topo__in { flex-wrap: wrap; }
+#form-embalagem { margin-top: 16px; }
+#form-embalagem h2 { margin: 0; font-family: var(--titulo); font-size: 1.2rem; color: var(--chocolate); }
+.p-embalagem { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.p-embalagem .admin__liga { flex: 1; min-width: 0; }
+.admin__form .p-embalagem > input { width: 64px; flex: none; text-align: center; }
+.embalagem { overflow: hidden; }
+.embalagem > img { float: left; width: 84px; height: 84px; object-fit: cover; border-radius: 12px; margin: 0 14px 4px 0; background: var(--bege); }
+.e-foto { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.e-foto img { width: 110px; height: 110px; object-fit: cover; border-radius: 14px; background: var(--bege); }
+.p-embalagem img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; flex: none; }

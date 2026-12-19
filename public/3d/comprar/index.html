@@ -81,6 +81,11 @@
             </label>
           </section>
 
+          <section class="compra__bloco" id="bloco-embalagem" hidden>
+            <h2>Embalagem</h2>
+            <div id="embalagens" role="radiogroup" aria-label="Embalagem"></div>
+          </section>
+
           <section class="compra__bloco">
             <h2>Entrega</h2>
             <label>CEP
@@ -115,6 +120,7 @@
           <h2>Resumo</h2>
           <dl class="compra__conta">
             <dt>Peças</dt><dd id="r-pecas"></dd>
+            <dt id="r-embalagem-rotulo" hidden></dt><dd id="r-embalagem" hidden></dd>
             <dt>Frete</dt><dd id="r-frete"></dd>
             <dt class="total">Total</dt><dd class="total" id="r-total" aria-live="polite"></dd>
           </dl>
