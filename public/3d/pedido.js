@@ -40,7 +40,7 @@ async function iniciar() {
       if (!ultimo) return mostrar('Pedido não encontrado', 'Se você pagou, chame a gente no WhatsApp que resolvemos.')
       if (ultimo.pago) {
         document.title = `Pedido ${ultimo.numero} — P&C TEC 3D`
-        $('selo').hidden = false
+        $('selo').removeAttribute('hidden') // em SVG, .hidden não existe
         return mostrar(
           'Pagamento confirmado!',
           ultimo.retirada
