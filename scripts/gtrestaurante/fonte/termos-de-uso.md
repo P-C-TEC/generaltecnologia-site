@@ -1,6 +1,6 @@
 # Termos de Uso
 
-Última atualização: 28 de novembro de 2026
+Última atualização: 20 de dezembro de 2026
 
 ## 1. Aceitação
 
@@ -14,7 +14,11 @@ O GTRestaurante é um sistema de gestão por assinatura para estabelecimentos de
 
 ## 3. Teste grátis
 
-A conta nova começa com 14 dias de teste grátis, com todos os módulos e sem cartão de crédito. Ao fim do teste, o acesso é bloqueado até a contratação de um plano. Os dados registrados durante o teste são preservados e voltam a ficar disponíveis com a assinatura.
+A conta é criada por um link pessoal, enviado pelo GTRestaurante a quem teve o teste liberado ou contratou um plano.
+
+O teste grátis de 14 dias, com todos os módulos de gestão e sem cartão de crédito, é liberado pelo GTRestaurante, a seu critério, depois de uma conversa com o interessado, uma vez por CNPJ. O caixa com nota fiscal e o delivery são contratados à parte. Ao fim do teste, o acesso é bloqueado até a contratação de um plano. Os dados registrados durante o teste são preservados e voltam a ficar disponíveis com a assinatura.
+
+O cadastro deve ser feito por quem representa o estabelecimento. O uso do CNPJ de terceiro sem autorização encerra o teste.
 
 ## 4. Assinatura, pagamento, suspensão e cancelamento
 
