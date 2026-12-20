@@ -469,6 +469,13 @@ html.tema-escuro .topo {
   gap: calc(22 * var(--u));
   flex-wrap: wrap;
 }
+/* A oferta do teste, logo abaixo dos botões; as telas descem um pouco para ela caber (20/12/2026). */
+.hero__nota {
+  margin-top: calc(12 * var(--u));
+  font-size: max(13px, calc(13 * var(--u)));
+  line-height: 1.4;
+  color: #c4ccd8;
+}
 .automa .botao {
   font-size: max(11px, calc(13 * var(--u)));
   padding: calc(14 * var(--u)) calc(22 * var(--u));
@@ -506,9 +513,14 @@ html.tema-escuro .topo {
 
 .illo {
   position: absolute;
-  inset: 0;
+  inset: calc(34 * var(--u)) 0 calc(-34 * var(--u));
   z-index: 2;
   pointer-events: none;
+}
+@media (max-width: 1260px) {
+  .illo {
+    inset: calc(56 * var(--u)) 0 calc(-56 * var(--u));
+  }
 }
 .win {
   position: absolute;
