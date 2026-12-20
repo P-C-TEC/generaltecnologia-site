@@ -83,7 +83,7 @@ O aplicativo não usa cookies de publicidade nem de rastreamento. A sessão de l
 
 ### Cookies na página do produto e nas páginas de campanha {#cookies}
 
-A página do GTRestaurante (pectecs.com.br/gtrestaurante) e as páginas de campanha, para onde levam os nossos anúncios, mostram um aviso com as opções **Aceitar** e **Recusar**. Só se a pessoa aceitar, a página carrega o Pixel da Meta, que grava cookies no navegador e envia à Meta dados técnicos da visita (como endereço IP, navegador, página vista, o anúncio de origem e o clique no botão do teste grátis). Usamos isso apenas para saber quais anúncios trazem interessados e para mostrar os anúncios a quem tem mais chance de se interessar. A Meta trata esses dados também conforme a política de privacidade dela.
+A página do GTRestaurante (pectecs.com.br/gtrestaurante) e as páginas de campanha, para onde levam os nossos anúncios, mostram um aviso com as opções **Aceitar** e **Recusar**. Só se a pessoa aceitar, a página carrega o Pixel da Meta, que grava cookies no navegador e envia à Meta dados técnicos da visita (como endereço IP, navegador, página vista, o anúncio de origem e o clique no botão do WhatsApp). Usamos isso apenas para saber quais anúncios trazem interessados e para mostrar os anúncios a quem tem mais chance de se interessar. A Meta trata esses dados também conforme a política de privacidade dela.
 
 Quem recusa, ou não responde, usa a página normalmente e nada é enviado à Meta. A escolha fica guardada no navegador; para mudar de ideia, basta limpar os dados do site no navegador, e o aviso aparece de novo. Também é possível pedir a eliminação dos dados pelos canais da seção 13.
 
