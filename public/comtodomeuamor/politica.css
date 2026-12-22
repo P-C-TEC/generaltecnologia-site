@@ -83,6 +83,9 @@
   color: var(--texto-suave);
   margin: 0;
 }
+.folha section p + p {
+  margin-top: 16px;
+}
 
 .folha footer {
   border-top: 1px solid rgba(237, 237, 237, 0.1);
