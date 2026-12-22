@@ -80,7 +80,7 @@ export const PRODUTOS: Produto[] = [
   },
   {
     nome: 'Com todo meu amor…',
-    status: 'Em breve',
+    status: 'Disponível agora',
     resumo:
       'Um lugar para escrever, gravar a voz e guardar fotos de quem partiu. Gratuito, e sem falar com a internet: tudo fica criptografado no aparelho de quem usa.',
     href: '/comtodomeuamor',
