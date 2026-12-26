@@ -1,21 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://pectecs.com.br/</loc><lastmod>2026-09-23</lastmod><priority>1.0</priority></url>
-  <url><loc>https://pectecs.com.br/privacidade</loc><lastmod>2026-09-23</lastmod><priority>0.3</priority></url>
-  <url><loc>https://pectecs.com.br/gtrestaurante</loc><lastmod>2026-10-04</lastmod><priority>0.8</priority></url>
-  <url><loc>https://pectecs.com.br/gtrestaurante/termos</loc><lastmod>2026-10-04</lastmod><priority>0.3</priority></url>
-  <url><loc>https://pectecs.com.br/gtrestaurante/privacidade</loc><lastmod>2026-10-04</lastmod><priority>0.3</priority></url>
-  <url><loc>https://pectecs.com.br/plantemo</loc><lastmod>2026-09-22</lastmod><priority>0.8</priority></url>
-  <url><loc>https://pectecs.com.br/plantemo/termos</loc><lastmod>2026-09-22</lastmod><priority>0.3</priority></url>
-  <url><loc>https://pectecs.com.br/plantemo/privacidade</loc><lastmod>2026-09-22</lastmod><priority>0.3</priority></url>
-  <url><loc>https://pectecs.com.br/comtodomeuamor</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pectecs.com.br/</loc><lastmod>2026-12-25</lastmod><priority>1.0</priority></url>
+  <url><loc>https://pectecs.com.br/privacidade</loc><lastmod>2026-12-25</lastmod><priority>0.3</priority></url>
+  <url><loc>https://pectecs.com.br/gtrestaurante</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pectecs.com.br/gtrestaurante/sistema-restaurante</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://pectecs.com.br/gtrestaurante/cmv-fecha-mes</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://pectecs.com.br/gtrestaurante/quanto-custa-verdade-prato</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://pectecs.com.br/gtrestaurante/requisicao-sumico-estoque</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://pectecs.com.br/gtrestaurante/checklist-equipe-cumpre</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://pectecs.com.br/gtrestaurante/abra-casa-tudo-conferido</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://pectecs.com.br/gtrestaurante/termos</loc><lastmod>2026-12-20</lastmod><priority>0.3</priority></url>
+  <url><loc>https://pectecs.com.br/gtrestaurante/privacidade</loc><lastmod>2026-12-25</lastmod><priority>0.3</priority></url>
+  <url><loc>https://pectecs.com.br/plantemo</loc><lastmod>2026-11-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pectecs.com.br/plantemo/termos</loc><lastmod>2026-11-28</lastmod><priority>0.3</priority></url>
+  <url><loc>https://pectecs.com.br/plantemo/privacidade</loc><lastmod>2026-11-28</lastmod><priority>0.3</priority></url>
+  <url><loc>https://pectecs.com.br/comtodomeuamor</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://pectecs.com.br/comtodomeuamor/privacidade</loc><lastmod>2026-12-22</lastmod><priority>0.3</priority></url>
-  <url><loc>https://pectecs.com.br/caradepau</loc><lastmod>2026-11-23</lastmod><priority>0.8</priority></url>
-  <url><loc>https://pectecs.com.br/pgdistribuicao</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
-  <url><loc>https://pectecs.com.br/pgdistribuicao/termos</loc><lastmod>2026-12-02</lastmod><priority>0.3</priority></url>
-  <url><loc>https://pectecs.com.br/pgdistribuicao/privacidade</loc><lastmod>2026-12-02</lastmod><priority>0.3</priority></url>
-  <url><loc>https://pectecs.com.br/3d</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
-  <url><loc>https://pectecs.com.br/3d/catalogo</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
-  <url><loc>https://pectecs.com.br/3d/vitrine</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://pectecs.com.br/3d/personalizar</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://pectecs.com.br/caradepau</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pectecs.com.br/pgdistribuicao</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pectecs.com.br/pgdistribuicao/termos</loc><lastmod>2026-12-03</lastmod><priority>0.3</priority></url>
+  <url><loc>https://pectecs.com.br/pgdistribuicao/privacidade</loc><lastmod>2026-12-18</lastmod><priority>0.3</priority></url>
+  <url><loc>https://pectecs.com.br/3d</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pectecs.com.br/3d/catalogo</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://pectecs.com.br/3d/personalizar</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://pectecs.com.br/3d/trocas</loc><lastmod>2026-12-25</lastmod><priority>0.4</priority></url>
 </urlset>
