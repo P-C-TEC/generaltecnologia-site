@@ -26,8 +26,8 @@ Se você é cliente de um restaurante que usa o GTRestaurante, quem responde pel
 
 - **Pessoas usuárias:** nome, e-mail, telefone quando informado, perfil e permissões de acesso, foto de perfil quando enviada, registros de acesso e das ações feitas no sistema, e os dados de configuração da verificação em duas etapas.
 - **Quem cria a conta:** nome, e-mail e WhatsApp informados no cadastro e, como prova do aceite destes Termos e desta Política, a versão aceita, a data e a hora, o endereço IP e a identificação do navegador usado, registrados pelo nosso servidor no momento do aceite.
-- **Estabelecimento:** razão social, CNPJ, endereço, telefone, responsável e situação da assinatura. Os dados do cartão de pagamento são informados diretamente à Stripe e não chegam até nós.
-- **Colaboradores:** nome, cargo, setor, escala, presença, atestados enviados como anexo e salário, quando o estabelecimento os registra.
+- **Estabelecimento:** razão social, CNPJ, endereço, telefone, responsável e situação da assinatura. No cadastro, consultamos a situação e a atividade do CNPJ por meio de um prestador de serviço. Os dados do cartão de pagamento são informados diretamente à Stripe e não chegam até nós.
+- **Colaboradores:** nome, e-mail, telefone, cargo, setor, escala com o valor da diária, presença, atestados enviados como anexo e salário, quando o estabelecimento os registra. O atestado é dado de saúde, uma categoria sensível pela LGPD.
 - **Clientes do estabelecimento:** nome, telefone, e-mail quando informado, data, horário e número de pessoas da reserva, observações, avaliações e comentários, nota de satisfação, orçamentos e pedidos, e as solicitações de direitos feitas pelo formulário de privacidade.
 - **Operação do estabelecimento:** checklists e as fotos anexadas como evidência, estoque, notas fiscais importadas, lançamentos financeiros, relatórios de vendas importados, documentos e licenças, e contratos de eventos.
 - **Dados técnicos:** endereço IP, usado para limitar tentativas repetidas e proteger os formulários públicos, e registros de erro do sistema.
@@ -64,10 +64,13 @@ Contamos com fornecedores que tratam dados em nosso nome, cada um apenas para a 
 - **Stripe** — processamento de pagamentos e gestão da assinatura.
 - **Resend** — envio de e-mails transacionais, como o de boas-vindas.
 - **Z-API** — envio de mensagens por WhatsApp, quando o estabelecimento conecta a integração.
-- **Sentry** — monitoramento de erros do aplicativo, quando ativado.
+- **Focus NFe** — emissão da nota fiscal ao consumidor (NFC-e), quando o estabelecimento a usa. Recebe os dados da nota, como itens, valores e o CPF do consumidor quando ele pede, e guarda o certificado digital do estabelecimento para assinar as notas.
+- **Sentry** — monitoramento de erros e de velocidade do aplicativo, quando ativado.
 - **Google Fonts** — as fontes do aplicativo são carregadas dos servidores do Google, que recebem o endereço IP de quem acessa.
 - **Serviços de notificação dos navegadores** (como Google, Apple e Mozilla) — entregam as notificações do aplicativo a quem as ativa.
 - **Meta (Facebook e Instagram)** — mede os resultados dos nossos anúncios na página do produto e nas páginas de campanha, apenas para quem aceita os cookies, conforme a seção 8.
+
+Quando o estabelecimento liga o sistema ao seu PDV xMenu (NetControll), o GTRestaurante lê do xMenu, com a chave que o próprio estabelecimento gera, as vendas de cada caixa fechado: produtos, valores, formas de pagamento e o nome de quem atendeu, cancelou ou deu desconto. Não guardamos o CPF do cliente, as observações dos pedidos nem dados de cartão, mesmo quando o xMenu os envia. A chave fica guardada protegida e é apagada quando o estabelecimento desliga a integração.
 
 Também podemos compartilhar dados com autoridades públicas quando houver obrigação legal ou ordem judicial.
 
@@ -94,7 +97,9 @@ A contagem de visitas dessas páginas, feita sem cookies e sem identificar a pes
 - Enquanto a conta existe — em teste ou com assinatura —, os dados são mantidos para a prestação do serviço.
 - Quando o teste termina sem assinatura, ou quando a assinatura é suspensa ou cancelada, o acesso ao sistema é bloqueado e os dados são preservados, para que tudo volte como estava se o estabelecimento assinar.
 - O estabelecimento pode pedir a exclusão definitiva dos dados da conta pelo e-mail privacidade@pectecs.com.br. Mantemos apenas o que a lei nos obriga a guardar, como registros fiscais, pelo prazo legal.
+- Depois da exclusão da conta, guardamos um código gerado a partir do CNPJ, apenas para impedir a repetição do teste grátis.
 - Os pedidos de exclusão ou anonimização feitos por clientes do estabelecimento são executados pelo próprio estabelecimento no sistema. O registro de cada pedido é mantido como comprovação do atendimento.
+- Os dados de colaboradores ligados ao trabalho — presença, escala, atestados e valor da diária — são mantidos pelo estabelecimento pelo prazo que a legislação trabalhista e previdenciária exige, também depois do desligamento.
 - Os PDFs de orçamento enviados por link são apagados depois que o link expira, e as fotos do cardápio que ficaram sem uso — de seção e de prato — são apagadas periodicamente.
 - A prova do aceite destes Termos e desta Política (versão, data e hora, endereço IP e navegador) é guardada enquanto a conta existir e apagada junto com ela.
 - Registros técnicos e de erro são mantidos pelo tempo necessário para segurança e diagnóstico.
@@ -109,7 +114,7 @@ Em caso de incidente de segurança que possa causar risco ou dano relevante, com
 
 Você pode pedir confirmação de que tratamos seus dados, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade, informação sobre com quem compartilhamos, informação sobre a possibilidade de não consentir e revogação do consentimento (art. 18 da LGPD).
 
-Pessoas usuárias e estabelecimentos: escreva para privacidade@pectecs.com.br. Clientes de um restaurante: use o formulário de privacidade do próprio restaurante ou escreva para o mesmo e-mail, que encaminhamos. Respondemos em até 15 dias.
+Pessoas usuárias e estabelecimentos: escreva para privacidade@pectecs.com.br. Clientes de um restaurante: use o formulário de privacidade do próprio restaurante ou escreva para o mesmo e-mail, que encaminhamos. Colaboradores de um restaurante: façam o pedido ao próprio restaurante, que é o responsável pelos seus dados e o registra no sistema, ou escrevam para o mesmo e-mail, que encaminhamos. Respondemos em até 15 dias.
 
 Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).
 
