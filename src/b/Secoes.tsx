@@ -9,10 +9,10 @@ import { Formulario, useContato } from './Contato'
 // Telas reais dos produtos, trocando sozinhas no lugar do vídeo tingido da referência
 const TELAS_SOBRE = [
   { src: '/telas/gtrestaurante-desk-1.webp', nome: 'GTRestaurante' },
-  { src: '/telas/mordomo-desk-1.webp', nome: 'Mordomo Tec' },
+  { src: '/telas/ctma-site-desk-2.webp', nome: 'Com todo meu amor…' },
   { src: '/telas/plantemo-site-desk-1.webp', nome: 'Plantemo' },
   { src: '/telas/gtrestaurante-desk-3.webp', nome: 'GTRestaurante' },
-  { src: '/telas/mordomo-desk-2.webp', nome: 'Mordomo Tec' },
+  { src: '/telas/caradepau-desk-1.webp', nome: 'Cara de Pau' },
   { src: '/telas/plantemo-site-desk-5.webp', nome: 'Plantemo' },
 ]
 
@@ -233,12 +233,6 @@ export function SecaoContato() {
 // Um grupo por produto, cada um com o próprio site, termos e privacidade
 const PRODUTOS_RODAPE = [
   { nome: 'GTRestaurante', site: '/gtrestaurante', termos: '/gtrestaurante/termos', privacidade: '/gtrestaurante/privacidade' },
-  {
-    nome: 'Mordomo Tec',
-    site: 'https://mordomotec.com.br',
-    termos: 'https://mordomotec.com.br/termos-de-uso',
-    privacidade: 'https://mordomotec.com.br/politica-de-privacidade',
-  },
   { nome: 'Plantemo', site: '/plantemo', termos: '/plantemo/termos', privacidade: '/plantemo/privacidade' },
   { nome: 'PG Distribuição', site: '/pgdistribuicao', termos: '/pgdistribuicao/termos', privacidade: '/pgdistribuicao/privacidade' },
 ]

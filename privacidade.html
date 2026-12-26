@@ -52,11 +52,14 @@
       <section>
         <h2><b>1.</b> A que esta política se aplica</h2>
         <p>
-          Ao site institucional da P&amp;C Tec (pectecs.com.br), incluindo o formulário de contato e a loja da P&amp;C TEC 3D (pectecs.com.br/3d). Os produtos da empresa têm políticas próprias,
+          Ao site institucional da P&amp;C Tec (pectecs.com.br), incluindo o formulário de contato, a loja da P&amp;C TEC 3D (pectecs.com.br/3d) e o
+          atendimento pelo WhatsApp (73) 98106-3937, para onde levam os botões de WhatsApp do site. Os produtos da empresa têm políticas próprias,
           que valem para quem os usa:
           <a href="/gtrestaurante/privacidade">GTRestaurante</a>,
-          <a href="https://mordomotec.com.br/politica-de-privacidade" rel="noopener">Mordomo Tec</a> e
-          <a href="/plantemo/privacidade">Plantemo</a>.
+          <a href="/plantemo/privacidade">Plantemo</a>,
+          <a href="/comtodomeuamor/privacidade">Com todo meu amor…</a>,
+          <a href="/pgdistribuicao/privacidade">PG Distribuição</a> e
+          <a href="https://caradepau.app.br/privacidade/" rel="noopener">Cara de Pau</a>.
         </p>
       </section>
 
@@ -91,10 +94,25 @@
           A página do GTRestaurante (pectecs.com.br/gtrestaurante) e as páginas de campanha, para onde levam os nossos anúncios (por exemplo, pectecs.com.br/gtrestaurante/cmv-fecha-mes),
           mostram um aviso com as opções <strong>Aceitar</strong> e <strong>Recusar</strong>. Só se você aceitar, a página carrega o
           <strong>Pixel da Meta</strong>, que grava cookies no navegador e envia à Meta dados técnicos da visita: endereço IP, navegador,
-          página vista, o anúncio de origem e o clique no botão do teste grátis. Se você recusar ou não responder, nada é enviado. A escolha
+          página vista, o anúncio de origem e o clique nos botões do WhatsApp. Se você recusar ou não responder, nada é enviado. A escolha
           fica guardada no seu navegador; para mudar de ideia, limpe os dados do site no navegador e o aviso aparece de novo.
         </p>
-        <h3>O que não fazemos</h3>
+        <!-- Trecho do atendimento por WhatsApp: texto legal novo, mostrado ao dono em separado antes de publicar. -->
+        <h3>Quando você fala com a gente pelo WhatsApp</h3>
+        <p>
+          O WhatsApp (73) 98106-3937 é respondido primeiro por um <strong>atendimento automático, com inteligência artificial</strong>, que se
+          apresenta assim na primeira resposta. Ele só responde a quem escreve; não manda mensagem por conta própria. Guardamos o seu número, o
+          nome do seu perfil no WhatsApp, o que você escrever, as fotos que mandar e o que você contar sobre o seu interesse, como o tipo de
+          negócio, a cidade e, para quem quer testar o GTRestaurante, o CNPJ e o e-mail. De um áudio, guardamos só o texto transcrito. Se você
+          chegou por um anúncio, guardamos também qual foi.
+        </p>
+        <p>
+          Quando você quer fechar, pede para falar com uma pessoa ou traz um problema, o atendimento passa um resumo da conversa para o nosso
+          consultor, que continua por WhatsApp. Se você escrever <strong>SAIR</strong>, apagamos a conversa e não respondemos mais; guardamos só
+          um código feito a partir do seu número, que não permite recuperá-lo, para cumprir esse pedido. Para voltar a ser atendido, escreva
+          VOLTAR.
+        </p>
+
         <p>
           Fora dessas páginas, o site <strong>não usa cookies</strong> nem pixels de publicidade. Não acompanhamos o que você faz em outros
           sites nem montamos perfil seu. A proteção contra robôs do formulário é um cálculo feito no seu próprio navegador e não coleta
@@ -139,6 +157,11 @@
                 <td>Saber quais anúncios trazem interessados e mostrar os anúncios a quem tem mais chance de se interessar.</td>
                 <td>Consentimento (art. 7º, I), dado no aviso de cookies da página e revogável a qualquer momento.</td>
               </tr>
+              <tr>
+                <td>Conversa no WhatsApp</td>
+                <td>Responder às suas perguntas, apresentar nossos produtos, marcar uma demonstração e passar o seu contato ao consultor.</td>
+                <td>Procedimentos preliminares a um contrato, a pedido do titular (art. 7º, V) e legítimo interesse (art. 7º, IX).</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -152,7 +175,16 @@
           <li><strong>Vercel</strong>: hospedagem do site, processamento do formulário e contagem de visitas.</li>
           <li><strong>Google (Google Workspace)</strong>: a caixa de e-mail onde as mensagens do formulário chegam.</li>
           <li><strong>InfinitePay</strong>: recebe o pagamento das compras da P&amp;C TEC 3D.</li>
-          <li><strong>Supabase</strong>: banco de dados dos pedidos, em São Paulo.</li>
+          <li><strong>Supabase</strong>: banco de dados dos pedidos e das conversas do WhatsApp, em São Paulo.</li>
+          <li><strong>Meta (WhatsApp)</strong>: entrega as mensagens do atendimento.</li>
+          <li>
+            <strong>OpenAI</strong>: escreve as respostas do atendimento automático, transcreve os áudios e descreve as fotos que você manda. Para isso,
+            recebe o trecho recente da conversa.
+          </li>
+          <li>
+            <strong>Upstash, Sentry, Resend e os serviços de notificação do navegador</strong>: no atendimento, controlam o limite de mensagens
+            por número, registram erros e avisam o consultor, por notificação no celular dele ou por e-mail, com o resumo da conversa.
+          </li>
           <li><strong>Melhor Envio e transportadoras</strong>: cálculo do frete, etiqueta e entrega. O <strong>ViaCEP</strong> recebe só o CEP, para completar o endereço.</li>
           <li>
             <strong>Google Fonts</strong>: as fontes do site são carregadas dos servidores do Google, que recebem o endereço IP do seu navegador ao
@@ -180,6 +212,10 @@
         <p>
           Os pedidos pagos da P&amp;C TEC 3D ficam guardados pelo prazo das obrigações fiscais e de defesa do consumidor. Pedido que não foi pago é
           apagado em 30 dias.
+        </p>
+        <p>
+          As conversas do WhatsApp que não seguiram para uma demonstração ou para o consultor são apagadas depois de 180 dias sem mensagens.
+          As que seguiram ficam guardadas pelo tempo do relacionamento que resultar delas, ou até você pedir a eliminação.
         </p>
       </section>
 

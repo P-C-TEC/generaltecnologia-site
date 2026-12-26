@@ -60,16 +60,6 @@ export const PRODUTOS: Produto[] = [
     cor: '#FF8A1F',
   },
   {
-    nome: 'Mordomo Tec',
-    status: 'Disponível agora',
-    resumo:
-      'Assistente pessoal para a vida de casa, direto no WhatsApp: finanças, compromissos, documentos, saúde e carro organizados só de conversar.',
-    href: 'https://mordomotec.com.br',
-    externo: true,
-    imagens: [tela('mordomo-desk-2'), tela('mordomo-desk-1'), tela('mordomo-cel-1')],
-    cor: '#D4AF5A',
-  },
-  {
     nome: 'Plantemo',
     status: 'Em teste',
     resumo:
@@ -82,7 +72,7 @@ export const PRODUTOS: Produto[] = [
     nome: 'Com todo meu amor…',
     status: 'Disponível agora',
     resumo:
-      'Um lugar para escrever, gravar a voz e guardar fotos de quem partiu. Gratuito, e sem falar com a internet: tudo fica criptografado no aparelho de quem usa.',
+      'Um lugar para escrever, gravar a voz e guardar fotos de quem partiu. Gratuito, na Google Play e na App Store, e sem falar com a internet: tudo fica criptografado no aparelho de quem usa.',
     href: '/comtodomeuamor',
     imagens: [tela('ctma-site-desk-2'), tela('ctma-site-desk-3'), tela('ctma-site-cel-1')],
     cor: '#D4AF37',
@@ -91,15 +81,15 @@ export const PRODUTOS: Produto[] = [
     nome: 'Cara de Pau',
     status: 'Disponível agora',
     resumo:
-      'Jogo de cartas de blefe para jogar com a família e os amigos: mesa 3D, câmera e voz na mesa e quatro temas. Já dá para jogar pelo navegador, no computador ou no celular.',
+      'Jogo de cartas de blefe para jogar com a família e os amigos: mesa 3D, câmera e voz na mesa e cinco temas. No iPhone, pela App Store, e no navegador do computador ou do celular.',
     href: '/caradepau',
     imagens: [tela('caradepau-desk-1'), tela('caradepau-desk-2'), tela('caradepau-cel-1')],
     cor: '#E3B862',
   },
   {
     nome: 'PG Distribuição',
-    status: 'Em teste',
-    resumo: 'Gestão do botijão, do sêmen e do rebanho para o produtor, com recarga e pedido em poucos toques.',
+    status: 'Disponível agora',
+    resumo: 'Gestão do botijão, do sêmen e do rebanho para o produtor, com recarga e pedido em poucos toques. App na Google Play e versão no navegador.',
     href: '/pgdistribuicao',
     imagens: [tela('pgdistribuicao-desk-1'), tela('pgdistribuicao-desk-2'), tela('pgdistribuicao-cel-1')],
     cor: '#FF5000',
