@@ -279,6 +279,11 @@
   ],
   "redirects": [
     {
+      "source": "/links",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/3d/vitrine",
       "destination": "/3d/catalogo",
       "permanent": true
