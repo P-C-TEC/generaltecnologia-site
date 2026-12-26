@@ -89,7 +89,6 @@ function pagina({ arquivo, caminho, descricao, outro }) {
         <a href="/gtrestaurante">Página do produto</a>
         <a href="${outro.caminho}">${outro.nome}</a>
       </nav>
-      <a class="botao botao--peq" href="https://gtrestaurante.app" rel="noopener">Entrar no app</a>
     </div>
   </header>
 
