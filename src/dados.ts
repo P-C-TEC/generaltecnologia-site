@@ -64,7 +64,8 @@ export const PRODUTOS: Produto[] = [
     status: 'Em teste',
     resumo:
       'Consultor de plantio de bolso para o pequeno produtor: época oficial, quanto a cidade costuma colher e o passo a passo da Embrapa, com a fonte na tela.',
-    href: '/plantemo',
+    href: 'https://plantemo.com.br',
+    externo: true,
     imagens: [tela('plantemo-site-desk-5'), tela('plantemo-site-desk-1'), tela('plantemo-site-cel-1')],
     cor: '#6FCF8B',
   },

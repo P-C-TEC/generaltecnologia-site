@@ -17,7 +17,8 @@ horizontal. As páginas de produto e as legais continuam estáticas em `public/`
 - `api/contato.ts` e `api/desafio.ts` — funções da Vercel do formulário de contato (ver abaixo).
 - `public/gtrestaurante/` — página de vendas do GTRestaurante (HTML, `gtr.css` e `gtr.js` próprios, sem
   framework), termos e privacidade (gerados, ver abaixo) e as telas do app em `telas/`.
-- `public/plantemo/` — página do Plantemo, termos e privacidade (as legais são geradas, ver abaixo).
+- `public/plantemo/` — página antiga do Plantemo, **fora do ar**: `/plantemo`, `/plantemo/termos` e
+  `/plantemo/privacidade` levam para plantemo.com.br (ver abaixo). Só as imagens ainda são servidas.
 - `public/3d/` — loja da P&C TEC 3D, a marca de peças impressas em 3D (`p3d.css` próprio): início (destaques à
   venda), `catalogo/` e `produto/` (lidos do Supabase) e `personalizar/`. O gestor é `public/gestor3d/`.
   As imagens saem dos arquivos finais da marca pelo `scripts/pec3d/gerar-imagens.mjs` (ver abaixo).
@@ -119,7 +120,11 @@ múltiplos de 45°, "&" e "Tec" com curvas limpas e a cauda do "&" com degradê 
 marinho `#05264B`. O script lê a imagem original de `../materiais/logo-registro/` (fora do
 repositório). É uma versão limpa para a web; para o registro no INPI, vale o arquivo original.
 
-## As páginas legais do Plantemo são geradas
+## O Plantemo mora em plantemo.com.br
+
+Desde 25/12/2026 os endereços `/plantemo` deste site só redirecionam (`redirects` no `vercel.json`). A
+cópia que ficava aqui tinha parado em setembro e publicava a política de privacidade antiga. **Não
+atualize as páginas daqui**: o texto certo é o do repositório do Plantemo. O que segue é histórico.
 
 Os mesmos textos existem em dois lugares por motivos diferentes: a Google Play exige um endereço
 público, e o aplicativo precisa mostrar a política **sem internet**. Dois documentos escritos à
