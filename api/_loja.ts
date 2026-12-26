@@ -590,7 +590,7 @@ ${p.personalizacao ? `<p style="margin:14px 0 0"><b>Na peça:</b> ${escapar(p.pe
 <p style="margin:14px 0 0">${proximo}</p>
 <p style="margin:20px 0 0"><a href="${linkDoPedido(p)}" style="display:inline-block;background:#7a5236;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:99px">Acompanhar o pedido</a></p>
 <p style="margin:20px 0 0;font-size:14px;color:#8a6f5c">Dúvidas? Responda este e-mail ou <a href="https://wa.me/5573981063937" style="color:#7a5236">chame no WhatsApp</a>. Veja também as <a href="${SITE}/3d/trocas" style="color:#7a5236">trocas e devoluções</a>.</p>
-<p style="margin:14px 0 0;font-size:12px;color:#8a6f5c">Perdigão &amp; Carneiro Tecnologias LTDA · CNPJ 68.508.547/0001-36 · Itabuna/BA</p>
+<p style="margin:14px 0 0;font-size:12px;color:#8a6f5c">Perdigão &amp; Carneiro Tecnologias LTDA · CNPJ 68.508.547/0001-36</p>
 </div></body></html>`
 }
 
