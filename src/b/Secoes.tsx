@@ -233,7 +233,7 @@ export function SecaoContato() {
 // Um grupo por produto, cada um com o próprio site, termos e privacidade
 const PRODUTOS_RODAPE = [
   { nome: 'GTRestaurante', site: '/gtrestaurante', termos: '/gtrestaurante/termos', privacidade: '/gtrestaurante/privacidade' },
-  { nome: 'Plantemo', site: '/plantemo', termos: '/plantemo/termos', privacidade: '/plantemo/privacidade' },
+  { nome: 'Plantemo', site: 'https://plantemo.com.br', termos: 'https://plantemo.com.br/termos', privacidade: 'https://plantemo.com.br/privacidade' },
   { nome: 'PG Distribuição', site: '/pgdistribuicao', termos: '/pgdistribuicao/termos', privacidade: '/pgdistribuicao/privacidade' },
 ]
 

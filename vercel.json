@@ -279,6 +279,21 @@
   ],
   "redirects": [
     {
+      "source": "/plantemo",
+      "destination": "https://www.plantemo.com.br/",
+      "permanent": true
+    },
+    {
+      "source": "/plantemo/privacidade",
+      "destination": "https://www.plantemo.com.br/privacidade",
+      "permanent": true
+    },
+    {
+      "source": "/plantemo/termos",
+      "destination": "https://www.plantemo.com.br/termos",
+      "permanent": true
+    },
+    {
       "source": "/links",
       "destination": "/",
       "permanent": false
